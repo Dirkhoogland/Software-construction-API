@@ -45,9 +45,10 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b"Missing credentials")
                 return
-            hashed_password = hashlib.md5(password.encode()).hexdigest()
-            users = load_json('data/users.json')
+            hashed_password = password
+            users = load_json('C://Software-construction-API/api/data/users.json') # make sure directory is is correct
             for user in users:
+
                 if user.get("username") == username and user.get("password") == hashed_password:
                     token = str(uuid.uuid4())
                     add_session(token, user)
@@ -56,16 +57,10 @@ class RequestHandler(BaseHTTPRequestHandler):
                     self.end_headers()
                     self.wfile.write(json.dumps({"message": "User logged in", "session_token": token}).encode('utf-8'))
                     return
-                else:
-                    self.send_response(401)
-                    self.send_header("Content-type", "application/json")
-                    self.end_headers()
-                    self.wfile.write(b"Invalid credentials")
-                    return
             self.send_response(401)
             self.send_header("Content-type", "application/json")
             self.end_headers()
-            self.wfile.write(b"User not found")
+            self.wfile.write(b"Invalid credentials")
 
 
         elif self.path.startswith("/parking-lots"):
@@ -920,5 +915,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             
 
 server = HTTPServer(('localhost', 8000), RequestHandler)
+print(hashlib.md5("secret123".encode()).hexdigest()) # example for password
+print(hashlib.md5("welcome123".encode()).hexdigest()) # example for password
 print("Server running on http://localhost:8000")
 server.serve_forever()
