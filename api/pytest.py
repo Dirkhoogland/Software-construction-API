@@ -1,6 +1,7 @@
 import unittest
 import pytest
 import requests
+import json
 
 class TestAPI(unittest.TestCase):
     def test_Unautorized_Vehicles(self):
@@ -50,6 +51,36 @@ class TestAPI(unittest.TestCase):
 
         # Verify that the status code is 401 (Unoutorized)
         assert status_code == 401
+
+    def test_Login(self):
+        # Setup login data
+        url = "http://localhost:8000/login"
+        login_data = {
+            "username": "cindy.leenders42",
+            "password": "6b37d1ec969838d29cb611deaff50a6b"
+        }
+
+        # Send POST request to the login endpoint
+        response = requests.post(
+            url,
+            data=json.dumps(login_data),
+            headers={"Content-Type": "application/json"}
+        )
+
+        # Extract status code and response
+        status_code = response.status_code
+        response_json = {}
+        try:
+            response_json = response.json()
+        except Exception:
+            pass  # In case response is not JSON, we just ignore it
+
+        # Assert that login succeeds with HTTP 200
+        self.assertEqual(status_code, 200, f"Expected 200, got {status_code}: {response.text}")
+
+        # Optionally check that a session token is returned
+        self.assertIn("session_token", response_json, "No session token found in response.")
+        print("Login successful:", response_json)
 
     # def test_Unautorized_Reservation(self):
     #     _data = {
