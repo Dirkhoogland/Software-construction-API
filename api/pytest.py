@@ -82,36 +82,39 @@ class TestAPI(unittest.TestCase):
         self.assertIn("session_token", response_json, "No session token found in response.")
         print("Login successful:", response_json)
 
-    # def test_Unautorized_Reservation(self):
-    #     _data = {
-    #         'url': 'http://localhost:8000/reservations',
-    #         'api_key': 'a1b2c3d4e5',
-    #     }
-    #     url = _data['url']
+    def test_retrieve_vehicle(self):
+        # Setup login data
+        url = "http://localhost:8000/login"
+        login_data = {
+            "username": "cindy.leenders42",
+            "password": "6b37d1ec969838d29cb611deaff50a6b"
+        }
 
-    #     # Send a GET request to the API
-    #     response = requests.get(url, headers={'API_KEY': _data['api_key']})
+        # Send POST request to the login endpoint
+        response = requests.post(
+            url,
+            data=json.dumps(login_data),
+            headers={"Content-Type": "application/json"}
+        )
 
-    #     # Get the status code and response data
-    #     status_code = response.status_code
+        data = response.json()
+        token = data["session_token"]
 
-    #     # Verify that the status code is 401 (Unoutorized)
-    #     assert status_code == 401
-        
-    # def test_GET_User_vehicle(self):
+        print("Session token:", token)
 
-    
-    # def test_GET_Payment(self):
+        # Step 2: Use token in Authorization header for /vehicles
+        vehicles_url = "http://localhost:8000/vehicles"
 
-    
-    # def test_GET_User(self):
+        response = requests.get(
+            vehicles_url,
+            headers={
+                "Authorization": token, 
+                "Content-Type": "application/json"
+            }
+        )
 
-
-    # def test_GET_Reservation(self):
-
-
-    # def test_GET_parking_lot(self):
-
+        print("Status Code:", response.status_code)
+        self.assertEqual(response.status_code, 200)
 
 
 if __name__ == '__main__':
