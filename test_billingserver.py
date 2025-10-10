@@ -85,3 +85,6 @@ def test_admin_can_query_user_billing():
     r = requests.get(f"{BASE}/billing/dirk", headers={"Authorization": token})
     assert r.status_code == 200
     assert isinstance(r.json(), list)
+
+
+
