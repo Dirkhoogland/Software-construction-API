@@ -1,0 +1,19 @@
+using System.ComponentModel.DataAnnotations;
+namespace Mobypark_api_v2.Models
+{
+    public class User
+    {
+        [Key]
+        public int ID { get; set; }
+
+        [Required]
+        public required string Username { get; set; }
+
+        [Required]
+        [EmailAddress]
+        public required string Email { get; set; }
+
+        [Required]
+        public required string Password { get; set; }
+    }
+}

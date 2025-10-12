@@ -1,0 +1,9 @@
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.csproj.AssemblyReference.cache
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.AssemblyInfoInputs.cache
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.AssemblyInfo.cs
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.csproj.CoreCompileInputs.cache
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.sourcelink.json
