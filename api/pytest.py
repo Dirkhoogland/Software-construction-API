@@ -82,7 +82,7 @@ class TestAPI(unittest.TestCase):
         self.assertIn("session_token", response_json, "No session token found in response.")
         print("Login successful:", response_json)
 
-    def test_retrieve_vehicle(self):
+    def test_retrieve_vehicle_status(self):
         # Setup login data
         url = "http://localhost:8000/login"
         login_data = {
@@ -116,6 +116,114 @@ class TestAPI(unittest.TestCase):
         print("Status Code:", response.status_code)
         self.assertEqual(response.status_code, 200)
 
+    def test_retrieve_vehicle_UserId(self):
+        # Setup login data
+        url = "http://localhost:8000/login"
+        login_data = {
+            "username": "cindy.leenders42",
+            "password": "6b37d1ec969838d29cb611deaff50a6b"
+        }
+
+        # Send POST request to the login endpoint
+        response = requests.post(
+            url,
+            data=json.dumps(login_data),
+            headers={"Content-Type": "application/json"}
+        )
+
+        data = response.json()
+        token = data["session_token"]
+
+        print("Session token:", token)
+
+        # Step 2: Use token in Authorization header for /vehicles
+        vehicles_url = "http://localhost:8000/vehicles"
+
+        response = requests.get(
+            vehicles_url,
+            headers={
+                "Authorization": token, 
+                "Content-Type": "application/json"
+            }
+        )
+
+        data2 = response.json()
+        self.assertGreaterEqual(data.Count, 1) # check if it contains data.
+        self.assertEqual(data2[0]["user_id"], 1)
+
+    #  "cindy.leenders42" == "76-KQQ-7"
+    def test_retrive_vehicle_licenseplate(self): 
+        # Setup login data
+        url = "http://localhost:8000/login"
+        login_data = {
+            "username": "cindy.leenders42",
+            "password": "6b37d1ec969838d29cb611deaff50a6b"
+        }
+
+        # Send POST request to the login endpoint
+        response = requests.post(
+            url,
+            data=json.dumps(login_data),
+            headers={"Content-Type": "application/json"}
+        )
+
+        data = response.json()
+        token = data["session_token"]
+
+        print("Session token:", token)
+
+        # Step 2: Use token in Authorization header for /vehicles
+        vehicles_url = "http://localhost:8000/vehicles"
+
+        response = requests.get(
+            vehicles_url,
+            headers={
+                "Authorization": token, 
+                "Content-Type": "application/json"
+            }
+        )
+
+        data2 = response.json()
+        self.assertGreaterEqual(data.Count, 1) # check if it contains data.
+        self.assertEqual(data2[0]["license_plate"], "76-KQQ-7")
+
+
+    # "cindy.leenders42" == "make":"Peugeot", "model":"308"
+    def test_retrive_vehicle_make_and_model(self): 
+        # Setup login data
+        url = "http://localhost:8000/login"
+        login_data = {
+            "username": "cindy.leenders42",
+            "password": "6b37d1ec969838d29cb611deaff50a6b"
+        }
+
+        # Send POST request to the login endpoint
+        response = requests.post(
+            url,
+            data=json.dumps(login_data),
+            headers={"Content-Type": "application/json"}
+        )
+
+        data = response.json()
+        token = data["session_token"]
+
+        print("Session token:", token)
+
+        # Step 2: Use token in Authorization header for /vehicles
+        vehicles_url = "http://localhost:8000/vehicles"
+
+        response = requests.get(
+            vehicles_url,
+            headers={
+                "Authorization": token, 
+                "Content-Type": "application/json"
+            }
+        )
+
+        data2 = response.json()
+        self.assertGreaterEqual(data.Count, 1) # check if it contains data.
+        self.assertEqual(data2[0]["make"], "Peugeot")
+        self.assertEqual(data2[0]["model"], "308")
 
 if __name__ == '__main__':
     unittest.main()
