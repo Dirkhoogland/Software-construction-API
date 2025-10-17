@@ -8,8 +8,8 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "payment",
-        "Type": "Mobypark_api_v2.Models.Payment",
+        "Name": "dto",
+        "Type": "Mobypark_api_v2.Models.PaymentCreateDto",
         "IsRequired": true
       }
     ],
