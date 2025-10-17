@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users { get; set; }
     public DbSet<Payment> Payments { get; set; }
+    public DbSet<BillingInformation> BillingInformations { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +30,23 @@ public class AppDbContext : DbContext
              .WithMany(u => u.Payments)
              .HasForeignKey(p => p.InitiatorId)
              .OnDelete(DeleteBehavior.SetNull);
+
+            // one-to-one to BillingInformation (BillingInformation has the FK PaymentId)
+            b.HasOne(p => p.BillingInformation)
+             .WithOne(bi => bi.Payment)
+             .HasForeignKey<BillingInformation>(bi => bi.PaymentId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BillingInformation>(b =>
+        {
+            b.HasKey(bi => bi.Id);
+            b.Property(bi => bi.Amount).HasPrecision(18, 2).IsRequired();
+            b.Property(bi => bi.Date).IsRequired();
+            b.Property(bi => bi.Method).HasMaxLength(64);
+            b.Property(bi => bi.Issuer).HasMaxLength(128);
+            b.Property(bi => bi.Bank).HasMaxLength(128);
+            b.HasIndex(bi => bi.PaymentId).IsUnique();
         });
 
         // Seed users first (principal)

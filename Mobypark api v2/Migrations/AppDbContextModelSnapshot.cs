@@ -16,6 +16,42 @@ namespace Mobypark_api_v2.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.9");
 
+            modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Bank")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Issuer")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Method")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("PaymentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique();
+
+                    b.ToTable("BillingInformations");
+                });
+
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
                 {
                     b.Property<long>("Id")
@@ -175,6 +211,17 @@ namespace Mobypark_api_v2.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
+                {
+                    b.HasOne("Mobypark_api_v2.Models.Payment", "Payment")
+                        .WithOne("BillingInformation")
+                        .HasForeignKey("Mobypark_api_v2.Models.BillingInformation", "PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
+                });
+
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
                 {
                     b.HasOne("Mobypark_api_v2.Models.User", "InitiatorUser")
@@ -183,6 +230,11 @@ namespace Mobypark_api_v2.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("InitiatorUser");
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
+                {
+                    b.Navigation("BillingInformation");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.User", b =>
