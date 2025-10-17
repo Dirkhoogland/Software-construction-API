@@ -1,3 +1,4 @@
+using System;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Models;
 
@@ -9,4 +10,127 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<User> Users { get; set; }
+    public DbSet<Payment> Payments { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Payment>(b =>
+        {
+            b.HasKey(p => p.Id);
+            b.HasIndex(p => p.Transaction).IsUnique();
+            b.Property(p => p.Transaction).HasMaxLength(128).IsRequired();
+            b.Property(p => p.Amount).HasPrecision(18, 2).IsRequired();
+            b.Property(p => p.Hash).HasMaxLength(256);
+
+            // configure the FK relationship to User.ID
+            b.HasOne(p => p.InitiatorUser)
+             .WithMany(u => u.Payments)
+             .HasForeignKey(p => p.InitiatorId)
+             .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // Seed users first (principal)
+        modelBuilder.Entity<User>().HasData(
+            new User
+            {
+                ID = 1,
+                Username = "alice",
+                Email = "alice@example.com",
+                Password = "Password123!"
+            },
+            new User
+            {
+                ID = 2,
+                Username = "bob",
+                Email = "bob@example.com",
+                Password = "Password123!"
+            }
+        );
+
+        // Seed payments (references InitiatorId -> Users.ID)
+        modelBuilder.Entity<Payment>().HasData(
+            new Payment
+            {
+                Id = 1,
+                Transaction = "tx-alice-001",
+                Amount = 10.50m,
+                InitiatorId = 1,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 08, 00, 00, TimeSpan.Zero),
+                Completed = false,
+                Hash = "hash-alice-001"
+            },
+            new Payment
+            {
+                Id = 2,
+                Transaction = "tx-alice-002",
+                Amount = 25.00m,
+                InitiatorId = 1,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 09, 15, 00, TimeSpan.Zero),
+                Completed = true,
+                Hash = "hash-alice-002"
+            },
+            new Payment
+            {
+                Id = 3,
+                Transaction = "tx-alice-003",
+                Amount = 100.99m,
+                InitiatorId = 1,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 10, 30, 00, TimeSpan.Zero),
+                Completed = true,
+                Hash = "hash-alice-003"
+            },
+            new Payment
+            {
+                Id = 4,
+                Transaction = "tx-alice-004",
+                Amount = 5.00m,
+                InitiatorId = 1,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 11, 45, 00, TimeSpan.Zero),
+                Completed = false,
+                Hash = "hash-alice-004"
+            },
+            new Payment
+            {
+                Id = 5,
+                Transaction = "tx-bob-001",
+                Amount = 12.75m,
+                InitiatorId = 2,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 08, 30, 00, TimeSpan.Zero),
+                Completed = true,
+                Hash = "hash-bob-001"
+            },
+            new Payment
+            {
+                Id = 6,
+                Transaction = "tx-bob-002",
+                Amount = 42.00m,
+                InitiatorId = 2,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 09, 45, 00, TimeSpan.Zero),
+                Completed = false,
+                Hash = "hash-bob-002"
+            },
+            new Payment
+            {
+                Id = 7,
+                Transaction = "tx-bob-003",
+                Amount = 7.20m,
+                InitiatorId = 2,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 10, 50, 00, TimeSpan.Zero),
+                Completed = true,
+                Hash = "hash-bob-003"
+            },
+            new Payment
+            {
+                Id = 8,
+                Transaction = "tx-bob-004",
+                Amount = 250.00m,
+                InitiatorId = 2,
+                CreatedAt = new DateTimeOffset(2025, 10, 17, 12, 00, 00, TimeSpan.Zero),
+                Completed = false,
+                Hash = "hash-bob-004"
+            }
+        );
+    }
 }
