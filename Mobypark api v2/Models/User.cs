@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.InteropServices;
 namespace Mobypark_api_v2.Models
 {
     public class User
@@ -15,5 +16,7 @@ namespace Mobypark_api_v2.Models
 
         [Required]
         public required string Password { get; set; }
+
+        public string Role { get; set; }
     }
 }
