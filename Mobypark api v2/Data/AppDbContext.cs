@@ -13,7 +13,8 @@ namespace Mobypark_api_v2.Data
         }
 
         // DbSets
-        public DbSet<User> Users { get; set; } = null!;
+        public DbSet<User> Users { get; set; }
+        public DbSet<Mobypark_api_v2.Models.Session> Sessions { get; set; }
         public DbSet<Payment> Payments { get; set; } = null!;
         public DbSet<BillingInformation> BillingInformations { get; set; } = null!;
         public DbSet<ParkingSession> ParkingSessions { get; set; } = null!;
@@ -177,4 +178,5 @@ namespace Mobypark_api_v2.Data
             );
         }
     }
+    
 }
