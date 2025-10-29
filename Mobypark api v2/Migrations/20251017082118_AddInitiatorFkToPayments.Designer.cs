@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Mobypark_api_v2.Migrations
 {
-    [DbContext(typeof(AppDbContext))]
     [Migration("20251017082118_AddInitiatorFkToPayments")]
     partial class AddInitiatorFkToPayments
     {

@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Mobypark_api_v2.Models;
-using Mobypark_api_v2.Services.Security;
-using Mobypark_api_v2.Services.Stores;
-
-namespace Mobypark_api_v2.Controllers
+namespace Mobypark_api_v2
 {
 	[ApiController]
 	[Route("")]

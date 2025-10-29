@@ -1,6 +1,6 @@
 using BCrypt.Net;
 
-namespace Mobypark_api_v2.Services.Security
+namespace Mobypark_api_v2
 {
     public class BcryptPasswordHasher : IPasswordHasher
     {
