@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Mobypark api v2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7382a920e19af29fe9030c1b40b559c462d5825e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bfe50ab8852f28e2244e62fc0f6200474e69931c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Mobypark api v2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Mobypark api v2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

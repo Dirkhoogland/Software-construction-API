@@ -159,3 +159,14 @@ C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net
 C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.pdb
 C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.genruntimeconfig.cache
 C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\ref\Mobypark api v2.dll
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.csproj.AssemblyReference.cache
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.AssemblyInfoInputs.cache
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.AssemblyInfo.cs
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.csproj.CoreCompileInputs.cache
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.sourcelink.json
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.dll
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\refint\Mobypark api v2.dll
+C:\Users\ammar\Documents\projectD\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.pdb
