@@ -3,3 +3,5 @@
 *.db-shm
 *.db
 *.db-wal
+/Mobypark api v2/bin/
+/Mobypark api v2/obj/
