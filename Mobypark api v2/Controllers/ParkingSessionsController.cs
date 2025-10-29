@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using ParkingAPI.Models;
-using ParkingAPI.Services;
+using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Services;
 
-namespace ParkingAPI.Controllers
+namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
     [Route("parking-lots/{lotId}/sessions")]
@@ -15,9 +15,9 @@ namespace ParkingAPI.Controllers
             _service = service;
         }
 
-        // POST /parking-lots/{id}/sessions/start
+        // POST /parking-lots/{lotId}/sessions/start
         [HttpPost("start")]
-        public IActionResult StartSession(int lotId, [FromBody] StartSessionRequest request)
+        public async Task<IActionResult> StartSession(int lotId, [FromBody] StartSessionRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.LicensePlate))
                 return BadRequest(new { error = "Missing required field: licensePlate" });
@@ -26,7 +26,7 @@ namespace ParkingAPI.Controllers
             {
                 // In echte versie: haal user uit JWT-token
                 var username = "testuser";
-                var session = _service.StartSession(lotId, request.LicensePlate, username);
+                var session = await _service.StartSessionAsync(lotId, request.LicensePlate, username);
                 return Ok(new { message = "Session started", session });
             }
             catch (InvalidOperationException ex)
@@ -35,21 +35,17 @@ namespace ParkingAPI.Controllers
             }
         }
 
-        // POST /parking-lots/{id}/sessions/stop
+        // POST /parking-lots/{lotId}/sessions/stop
         [HttpPost("stop")]
-        public IActionResult StopSession(int lotId, [FromBody] StartSessionRequest request)
+        public async Task<IActionResult> StopSession(int lotId, [FromBody] StartSessionRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.LicensePlate))
                 return BadRequest(new { error = "Missing required field: licensePlate" });
 
             try
             {
-                var session = _service.StopSession(lotId, request.LicensePlate);
+                var session = await _service.StopSessionAsync(lotId, request.LicensePlate);
                 return Ok(new { message = "Session stopped", session });
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(new { error = ex.Message });
             }
             catch (InvalidOperationException ex)
             {
@@ -57,34 +53,41 @@ namespace ParkingAPI.Controllers
             }
         }
 
-        // GET /parking-lots/{id}/sessions
+        // GET /parking-lots/{lotId}/sessions
         [HttpGet]
-        public IActionResult GetSessions(int lotId)
+        public async Task<IActionResult> GetSessions(int lotId)
         {
-            var sessions = _service.GetAll(lotId);
+            var sessions = await _service.GetAllAsync(lotId);
             return Ok(sessions);
         }
 
-        // GET /parking-lots/{id}/sessions/{sessionId}
+        // GET /parking-lots/{lotId}/sessions/{sessionId}
         [HttpGet("{sessionId}")]
-        public IActionResult GetSession(int lotId, int sessionId)
+        public async Task<IActionResult> GetSession(int lotId, int sessionId)
         {
-            var session = _service.GetById(lotId, sessionId);
+            var session = await _service.GetByIdAsync(lotId, sessionId);
             if (session == null)
                 return NotFound(new { error = "Session not found" });
+
             return Ok(session);
         }
 
-        // DELETE /parking-lots/{id}/sessions/{sessionId}
+        // DELETE /parking-lots/{lotId}/sessions/{sessionId}
         [HttpDelete("{sessionId}")]
-        public IActionResult DeleteSession(int lotId, int sessionId)
+        public async Task<IActionResult> DeleteSession(int lotId, int sessionId)
         {
             // In echte versie: controleer of user ADMIN is
-            bool deleted = _service.DeleteSession(lotId, sessionId);
+            bool deleted = await _service.DeleteSessionAsync(lotId, sessionId);
             if (!deleted)
                 return NotFound(new { error = "Session not found" });
 
             return Ok(new { status = "Deleted" });
         }
+    }
+
+    // DTO voor start/stop requests
+    public class StartSessionRequest
+    {
+        public string LicensePlate { get; set; } = null!;
     }
 }

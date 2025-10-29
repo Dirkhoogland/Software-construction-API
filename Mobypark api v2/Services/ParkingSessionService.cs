@@ -1,70 +1,86 @@
-using ParkingAPI.Models;
-using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
+using ParkingAPI.Models; // Zorg dat dit je ParkingSession model bevat
+using Mobypark_api_v2.Data;
 
-namespace ParkingAPI.Services
+
+
+namespace Mobypark_api_v2.Services
 {
     public class ParkingSessionService
     {
-        private readonly ConcurrentDictionary<int, List<ParkingSession>> _sessions 
-            = new ConcurrentDictionary<int, List<ParkingSession>>();
+        private readonly AppDbContext _context;
 
-        private int _nextId = 1;
-
-        public ParkingSession StartSession(int lotId, string plate, string username)
+        public ParkingSessionService(AppDbContext context)
         {
-            var sessions = _sessions.GetOrAdd(lotId, new List<ParkingSession>());
+            _context = context;
+        }
 
-            if (sessions.Any(s => s.LicensePlate == plate && s.Stopped == null))
+        // Start een nieuwe parking sessie
+        public async Task<ParkingSession> StartSessionAsync(int lotId, string plate, string username)
+        {
+            // Controleer of er al een actieve sessie is voor deze auto
+            if (await _context.ParkingSessions.AnyAsync(s => s.LicensePlate == plate 
+                && s.Stopped == null 
+                && s.ParkingLotId == lotId))
+            {
                 throw new InvalidOperationException("Session already active for this license plate.");
+            }
 
             var session = new ParkingSession
             {
-                Id = _nextId++,
                 LicensePlate = plate,
                 Started = DateTime.UtcNow,
                 ParkingLotId = lotId,
                 User = username
             };
 
-            sessions.Add(session);
+            _context.ParkingSessions.Add(session);
+            await _context.SaveChangesAsync();
+
             return session;
         }
 
-        public ParkingSession StopSession(int lotId, string plate)
+        // Stop een actieve parking sessie
+        public async Task<ParkingSession> StopSessionAsync(int lotId, string plate)
         {
-            if (!_sessions.TryGetValue(lotId, out var sessions))
-                throw new KeyNotFoundException("No sessions for this parking lot.");
+            var session = await _context.ParkingSessions
+                .FirstOrDefaultAsync(s => s.LicensePlate == plate && s.Stopped == null && s.ParkingLotId == lotId);
 
-            var session = sessions.FirstOrDefault(s => s.LicensePlate == plate && s.Stopped == null);
             if (session == null)
                 throw new InvalidOperationException("No active session found for this plate.");
 
             session.Stopped = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
             return session;
         }
 
-        public IEnumerable<ParkingSession> GetAll(int lotId)
+        // Haal alle sessies op voor een bepaald parking lot
+        public async Task<IEnumerable<ParkingSession>> GetAllAsync(int lotId)
         {
-            _sessions.TryGetValue(lotId, out var sessions);
-            return sessions ?? Enumerable.Empty<ParkingSession>();
+            return await _context.ParkingSessions
+                .Where(s => s.ParkingLotId == lotId)
+                .ToListAsync();
         }
 
-        public ParkingSession? GetById(int lotId, int sessionId)
+        // Haal sessie op via ID
+        public async Task<ParkingSession?> GetByIdAsync(int lotId, int sessionId)
         {
-            if (_sessions.TryGetValue(lotId, out var sessions))
-                return sessions.FirstOrDefault(s => s.Id == sessionId);
-            return null;
+            return await _context.ParkingSessions
+                .FirstOrDefaultAsync(s => s.ParkingLotId == lotId && s.Id == sessionId);
         }
 
-        public bool DeleteSession(int lotId, int sessionId)
+        // Verwijder een sessie
+        public async Task<bool> DeleteSessionAsync(int lotId, int sessionId)
         {
-            if (!_sessions.TryGetValue(lotId, out var sessions))
-                return false;
+            var session = await _context.ParkingSessions
+                .FirstOrDefaultAsync(s => s.ParkingLotId == lotId && s.Id == sessionId);
 
-            var session = sessions.FirstOrDefault(s => s.Id == sessionId);
             if (session == null) return false;
 
-            sessions.Remove(session);
+            _context.ParkingSessions.Remove(session);
+            await _context.SaveChangesAsync();
+
             return true;
         }
     }
