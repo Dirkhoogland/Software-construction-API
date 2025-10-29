@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "N18paFc3gPs=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 2\\Software-construction-API\\api\\api - v2\\Mobypark\\Mobypark.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\borag\\.nuget\\packages\\microsoft.aspnetcore.openapi\\9.0.6\\microsoft.aspnetcore.openapi.9.0.6.nupkg.sha512",
+    "C:\\Users\\borag\\.nuget\\packages\\microsoft.openapi\\1.6.17\\microsoft.openapi.1.6.17.nupkg.sha512"
+  ],
+  "logs": []
+}
