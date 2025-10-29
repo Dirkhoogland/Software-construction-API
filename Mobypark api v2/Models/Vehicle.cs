@@ -1,0 +1,32 @@
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Runtime.InteropServices;
+
+namespace Mobypark_api_v2.Models
+{
+    public class Vehicle
+    {
+        [Key]
+        public int ID { get; set; }
+
+        // Foreign key property
+        [Required]
+        public int UserId { get; set; }
+
+        // Navigation property
+        [ForeignKey(nameof(UserId))]
+        public User? User { get; set; }
+
+        [Required]
+        public string LicensePlate { get; set; } = string.Empty;
+
+        public string? Make { get; set; }
+        public string? Model { get; set; }
+        public string? Color { get; set; }
+        public int? Year { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+}
