@@ -14,8 +14,8 @@ namespace Mobypark_api_v2.Services
     {
         private readonly AppDbContext _context;
 
-        // In-memory session storage
-        private static readonly ConcurrentDictionary<string, Session> Sessions = new();
+    // In-memory session storage (use distinct name to avoid collision with Models.Session)
+    private static readonly ConcurrentDictionary<string, InMemorySession> Sessions = new();
         private static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(2);
 
         public AuthService(AppDbContext context)
@@ -74,7 +74,7 @@ namespace Mobypark_api_v2.Services
                 return (false, "Invalid credentials.", null);
 
             var token = Guid.NewGuid().ToString("N");
-            var session = new Session
+            var session = new InMemorySession
             {
                 Token = token,
                 Username = user.Username,
@@ -96,7 +96,7 @@ namespace Mobypark_api_v2.Services
             return Sessions.TryRemove(token, out _);
         }
 
-        public Session? ValidateSession(string token)
+        public InMemorySession? ValidateSession(string token)
         {
             if (string.IsNullOrWhiteSpace(token))
                 return null;
@@ -150,8 +150,8 @@ namespace Mobypark_api_v2.Services
         }
     }
 
-    // Voorbeeld van Session class
-    public class Session
+    // Internal in-memory session representation used by AuthService
+    public class InMemorySession
     {
         public string Token { get; set; } = null!;
         public string Username { get; set; } = null!;
