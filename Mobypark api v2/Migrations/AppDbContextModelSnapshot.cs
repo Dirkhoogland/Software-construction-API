@@ -3,11 +3,13 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Mobypark_api_v2.Data;
 
 #nullable disable
 
 namespace Mobypark_api_v2.Migrations
 {
+    [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -171,6 +173,31 @@ namespace Mobypark_api_v2.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mobypark_api_v2.Models.Session", b =>
+                {
+                    b.Property<string>("Token")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateTimeExp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Token");
+
+                    b.ToTable("Sessions");
+                });
+
             modelBuilder.Entity("Mobypark_api_v2.Models.User", b =>
                 {
                     b.Property<int>("ID")
@@ -182,6 +209,10 @@ namespace Mobypark_api_v2.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -199,6 +230,7 @@ namespace Mobypark_api_v2.Migrations
                             ID = 1,
                             Email = "alice@example.com",
                             Password = "Password123!",
+                            Role = "USER",
                             Username = "alice"
                         },
                         new
@@ -206,8 +238,39 @@ namespace Mobypark_api_v2.Migrations
                             ID = 2,
                             Email = "bob@example.com",
                             Password = "Password123!",
+                            Role = "USER",
                             Username = "bob"
                         });
+                });
+
+            modelBuilder.Entity("ParkingSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ParkingLotId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Started")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("Stopped")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("User")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ParkingSessions");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>

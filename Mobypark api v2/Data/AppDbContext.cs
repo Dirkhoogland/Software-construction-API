@@ -62,7 +62,7 @@ namespace Mobypark_api_v2.Data
             });
 
             // ----------------------
-            // ParkingSession Config (optioneel extra validatie)
+            // ParkingSession Config
             // ----------------------
             modelBuilder.Entity<ParkingSession>(b =>
             {
@@ -75,21 +75,23 @@ namespace Mobypark_api_v2.Data
             // Data seeding
             // ----------------------
 
-            // Seed Users
+            // Seed Users (✅ Role toegevoegd)
             modelBuilder.Entity<User>().HasData(
                 new User
                 {
                     ID = 1,
                     Username = "alice",
                     Email = "alice@example.com",
-                    Password = "Password123!"
+                    Password = "Password123!",
+                    Role = "USER"
                 },
                 new User
                 {
                     ID = 2,
                     Username = "bob",
                     Email = "bob@example.com",
-                    Password = "Password123!"
+                    Password = "Password123!",
+                    Role = "USER"
                 }
             );
 
@@ -178,5 +180,4 @@ namespace Mobypark_api_v2.Data
             );
         }
     }
-    
 }
