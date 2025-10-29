@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Models;
 
-namespace Mobypark_api_v2.Services.Stores
+namespace Mobypark_api_v2
 {
     public class UserStore : IUserStore
     {

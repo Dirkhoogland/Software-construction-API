@@ -1,4 +1,4 @@
-namespace Mobypark_api_v2.Services.Security
+namespace Mobypark_api_v2
 {
     public interface IPasswordHasher
     {

@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Mobypark_api_v2.Models;
 using System.Linq;
 
-namespace Mobypark_api_v2.Services.Stores
+namespace Mobypark_api_v2
 {
     public class InMemoryUserStore : IUserStore
     {
