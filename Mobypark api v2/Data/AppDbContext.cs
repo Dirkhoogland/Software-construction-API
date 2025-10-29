@@ -9,4 +9,5 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<User> Users { get; set; }
+    public DbSet<Mobypark_api_v2.Models.Session> Sessions { get; set; }
 }
