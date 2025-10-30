@@ -14,7 +14,7 @@ namespace Mobypark_api_v2.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.9");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
                 {
@@ -50,6 +50,47 @@ namespace Mobypark_api_v2.Migrations
                         .IsUnique();
 
                     b.ToTable("BillingInformations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            Amount = 25.00m,
+                            Bank = "Rabobank",
+                            Date = new DateTimeOffset(new DateTime(2025, 10, 17, 9, 20, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Issuer = "alice",
+                            Method = "card",
+                            PaymentId = 2L
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            Amount = 100.99m,
+                            Bank = "PayPal",
+                            Date = new DateTimeOffset(new DateTime(2025, 10, 17, 10, 35, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Issuer = "alice",
+                            Method = "paypal",
+                            PaymentId = 3L
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            Amount = 12.75m,
+                            Bank = "ING",
+                            Date = new DateTimeOffset(new DateTime(2025, 10, 17, 8, 35, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Issuer = "bob",
+                            Method = "card",
+                            PaymentId = 5L
+                        },
+                        new
+                        {
+                            Id = 4L,
+                            Amount = 7.20m,
+                            Date = new DateTimeOffset(new DateTime(2025, 10, 17, 10, 55, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Issuer = "bob",
+                            Method = "cash",
+                            PaymentId = 7L
+                        });
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
@@ -186,6 +227,10 @@ namespace Mobypark_api_v2.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -200,6 +245,7 @@ namespace Mobypark_api_v2.Migrations
                             ID = 1,
                             Email = "alice@example.com",
                             Password = "Password123!",
+                            Role = "User",
                             Username = "alice"
                         },
                         new
@@ -207,6 +253,7 @@ namespace Mobypark_api_v2.Migrations
                             ID = 2,
                             Email = "bob@example.com",
                             Password = "Password123!",
+                            Role = "User",
                             Username = "bob"
                         });
                 });

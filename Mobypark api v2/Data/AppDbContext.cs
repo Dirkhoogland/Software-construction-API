@@ -56,14 +56,16 @@ public class AppDbContext : DbContext
                 ID = 1,
                 Username = "alice",
                 Email = "alice@example.com",
-                Password = "Password123!"
+                Password = "Password123!",
+                Role = "User"
             },
             new User
             {
                 ID = 2,
                 Username = "bob",
                 Email = "bob@example.com",
-                Password = "Password123!"
+                Password = "Password123!",
+                Role = "User"
             }
         );
 
@@ -148,6 +150,50 @@ public class AppDbContext : DbContext
                 CreatedAt = new DateTimeOffset(2025, 10, 17, 12, 00, 00, TimeSpan.Zero),
                 Completed = false,
                 Hash = "hash-bob-004"
+            }
+        );
+
+        // Seed billing informations (one-to-one with Payments)
+        modelBuilder.Entity<BillingInformation>().HasData(
+            new BillingInformation
+            {
+                Id = 1,
+                PaymentId = 2, // links to Payment.Id == 2
+                Amount = 25.00m,
+                Date = new DateTimeOffset(2025, 10, 17, 09, 20, 00, TimeSpan.Zero),
+                Method = "card",
+                Issuer = "alice",
+                Bank = "Rabobank"
+            },
+            new BillingInformation
+            {
+                Id = 2,
+                PaymentId = 3, // links to Payment.Id == 3
+                Amount = 100.99m,
+                Date = new DateTimeOffset(2025, 10, 17, 10, 35, 00, TimeSpan.Zero),
+                Method = "paypal",
+                Issuer = "alice",
+                Bank = "PayPal"
+            },
+            new BillingInformation
+            {
+                Id = 3,
+                PaymentId = 5, // links to Payment.Id == 5
+                Amount = 12.75m,
+                Date = new DateTimeOffset(2025, 10, 17, 08, 35, 00, TimeSpan.Zero),
+                Method = "card",
+                Issuer = "bob",
+                Bank = "ING"
+            },
+            new BillingInformation
+            {
+                Id = 4,
+                PaymentId = 7, // links to Payment.Id == 7
+                Amount = 7.20m,
+                Date = new DateTimeOffset(2025, 10, 17, 10, 55, 00, TimeSpan.Zero),
+                Method = "cash",
+                Issuer = "bob",
+                Bank = null
             }
         );
     }
