@@ -18,6 +18,7 @@ namespace Mobypark_api_v2.Data
         public DbSet<Payment> Payments { get; set; } = null!;
         public DbSet<BillingInformation> BillingInformations { get; set; } = null!;
         public DbSet<ParkingSession> ParkingSessions { get; set; } = null!;
+        public DbSet<Vehicle> Vehicles { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -69,6 +70,27 @@ namespace Mobypark_api_v2.Data
                 b.HasKey(p => p.Id);
                 b.Property(p => p.LicensePlate).HasMaxLength(32).IsRequired();
                 b.Property(p => p.User).HasMaxLength(64).IsRequired();
+            });
+
+            // ----------------------
+            // Vehicle Configuration
+            // ----------------------
+            modelBuilder.Entity<Vehicle>(b =>
+            {
+                b.HasKey(v => v.ID);
+                b.Property(v => v.LicensePlate).HasMaxLength(20).IsRequired();
+                b.Property(v => v.Make).HasMaxLength(50);
+                b.Property(v => v.Model).HasMaxLength(50);
+                b.Property(v => v.Color).HasMaxLength(30);
+                
+                // Relationship with User
+                b.HasOne(v => v.User)
+                    .WithMany()
+                    .HasForeignKey(v => v.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                // Index on LicensePlate for faster lookups
+                b.HasIndex(v => v.LicensePlate);
             });
 
             // ----------------------
