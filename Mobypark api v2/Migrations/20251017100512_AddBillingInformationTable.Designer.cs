@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Mobypark_api_v2.Migrations
 {
+    [DbContext(typeof(AppDbContext))]
     [Migration("20251017100512_AddBillingInformationTable")]
     partial class AddBillingInformationTable
     {
