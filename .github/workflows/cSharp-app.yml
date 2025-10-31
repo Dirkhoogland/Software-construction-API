@@ -39,20 +39,20 @@ jobs:
         run: dotnet test --no-build --verbosity normal
         working-directory: ./Mobypark api v2
 
-    test:
-      runs-on: ubuntu-latest
-      needs: build   # ⬅ ensures build runs first
-      steps:
-        - name: Checkout repository
-          uses: actions/checkout@v4
+  test:
+    runs-on: ubuntu-latest
+    needs: build   # ⬅ ensures build runs first
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-        - name: Setup .NET
-          uses: actions/setup-dotnet@v3
-          with:
-            dotnet-version: '8.0.x'
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
 
-        - name: Run all tests
-          run: dotnet test ./tests_v2/Example --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
+      - name: Run all tests
+        run: dotnet test ./tests_v2/Example --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
       # - name: Upload test results (optional)
       #   if: always()
