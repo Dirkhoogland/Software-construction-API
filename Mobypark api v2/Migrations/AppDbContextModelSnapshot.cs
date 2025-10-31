@@ -243,6 +243,47 @@ namespace Mobypark_api_v2.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mobypark_api_v2.Models.Vehicle", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Make")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Year")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("LicensePlate");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Vehicles");
+                });
+
             modelBuilder.Entity("ParkingSession", b =>
                 {
                     b.Property<int>("Id")
@@ -292,6 +333,17 @@ namespace Mobypark_api_v2.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("InitiatorUser");
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.Vehicle", b =>
+                {
+                    b.HasOne("Mobypark_api_v2.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
