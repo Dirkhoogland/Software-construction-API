@@ -5,183 +5,159 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
 
 namespace Mobypark_api_v2.Services
 {
-	public class Auth_Service
-	{
-		private readonly AppDbContext _context;
-		private static readonly ConcurrentDictionary<string, Session> Sessions = new();
-		private static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(2);
+    public class AuthService
+    {
+        private readonly AppDbContext _context;
 
-		public Auth_Service(AppDbContext context)
-		{
-			_context = context ?? throw new ArgumentNullException(nameof(context));
-		}
+    // In-memory session storage (use distinct name to avoid collision with Models.Session)
+    private static readonly ConcurrentDictionary<string, InMemorySession> Sessions = new();
+        private static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(2);
 
-		public async Task<(bool Success, string Message)> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
-		{
-			if (request == null)
-			{
-				return (false, "Request payload is required.");
-			}
+        public AuthService(AppDbContext context)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+        }
 
-			if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
-			{
-				return (false, "Username and password are required.");
-			}
+        public async Task<(bool Success, string Message)> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
+        {
+            if (request == null)
+                return (false, "Request payload is required.");
 
-			var username = request.Username.Trim();
+            if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
+                return (false, "Username and password are required.");
 
-			var existingUser = await _context.Users
-				.AsNoTracking()
-				.AnyAsync(u => u.Username == username, cancellationToken)
-				.ConfigureAwait(false);
+            var username = request.Username.Trim();
 
-			if (existingUser)
-			{
-				return (false, "Username is already in use.");
-			}
+            bool exists = await _context.Users
+                .AsNoTracking()
+                .AnyAsync(u => u.Username == username, cancellationToken)
+                .ConfigureAwait(false);
 
-			var user = new User
-			{
-				Username = username,
-				Email = EnsureEmail(request.Username),
-				Password = HashPassword(request.Password),
-				Role = "USER"
-			};
+            if (exists)
+                return (false, "Username is already in use.");
 
-			_context.Users.Add(user);
-			await _context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            var user = new User
+            {
+                Username = username,
+                Email = EnsureEmail(username),
+                Password = HashPassword(request.Password),
+                Role = "USER"
+            };
 
-			return (true, "User registered successfully.");
-		}
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-		public async Task<(bool Success, string Message, string? Token)> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
-		{
-			if (request == null)
-			{
-				return (false, "Request payload is required.", null);
-			}
+            return (true, "User registered successfully.");
+        }
 
-			var username = request.Username?.Trim();
+        public async Task<(bool Success, string Message, string? Token)> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
+        {
+            if (request == null)
+                return (false, "Request payload is required.", null);
 
-			if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(request.Password))
-			{
-				return (false, "Username and password are required.", null);
-			}
+            var username = request.Username?.Trim();
 
-			var user = await _context.Users
-				.AsNoTracking()
-				.FirstOrDefaultAsync(u => u.Username == username, cancellationToken)
-				.ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(request.Password))
+                return (false, "Username and password are required.", null);
 
-			if (user == null)
-			{
-				return (false, "Invalid credentials.", null);
-			}
+            var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Username == username, cancellationToken)
+                .ConfigureAwait(false);
 
-			if (!VerifyPassword(request.Password, user.Password))
-			{
-				return (false, "Invalid credentials.", null);
-			}
+            if (user == null || !VerifyPassword(request.Password, user.Password))
+                return (false, "Invalid credentials.", null);
 
-			var token = Guid.NewGuid().ToString("N");
-			var session = new Session
-			{
-				Token = token,
-				Username = user.Username,
-				Role = user.Role,
-				Name = user.Username,
-				DateTimeExp = DateTime.UtcNow.Add(SessionLifetime)
-			};
+            var token = Guid.NewGuid().ToString("N");
+            var session = new InMemorySession
+            {
+                Token = token,
+                Username = user.Username,
+                Role = user.Role,
+                Name = user.Username,
+                DateTimeExp = DateTime.UtcNow.Add(SessionLifetime)
+            };
 
-			Sessions[token] = session;
+            Sessions[token] = session;
 
-			return (true, "Login successful.", token);
-		}
+            return (true, "Login successful.", token);
+        }
 
-		public bool Logout(string token)
-		{
-			if (string.IsNullOrWhiteSpace(token))
-			{
-				return false;
-			}
+        public bool Logout(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                return false;
 
-			return Sessions.TryRemove(token, out _);
-		}
+            return Sessions.TryRemove(token, out _);
+        }
 
-		public Session? ValidateSession(string token)
-		{
-			if (string.IsNullOrWhiteSpace(token))
-			{
-				return null;
-			}
+        public InMemorySession? ValidateSession(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                return null;
 
-			if (!Sessions.TryGetValue(token, out var session))
-			{
-				return null;
-			}
+            if (!Sessions.TryGetValue(token, out var session))
+                return null;
 
-			if (session.DateTimeExp <= DateTime.UtcNow)
-			{
-				Sessions.TryRemove(token, out _);
-				return null;
-			}
+            if (session.DateTimeExp <= DateTime.UtcNow)
+            {
+                Sessions.TryRemove(token, out _);
+                return null;
+            }
 
-			return session;
-		}
+            return session;
+        }
 
-		public async Task<User?> GetUserFromTokenAsync(string token, CancellationToken cancellationToken = default)
-		{
-			var session = ValidateSession(token);
-			if (session == null)
-			{
-				return null;
-			}
+        public async Task<User?> GetUserFromTokenAsync(string token, CancellationToken cancellationToken = default)
+        {
+            var session = ValidateSession(token);
+            if (session == null) return null;
 
-			return await _context.Users
-				.AsNoTracking()
-				.FirstOrDefaultAsync(u => u.Username == session.Username, cancellationToken)
-				.ConfigureAwait(false);
-		}
+            return await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Username == session.Username, cancellationToken)
+                .ConfigureAwait(false);
+        }
 
-		private static string HashPassword(string password)
-		{
-			using var sha256 = SHA256.Create();
-			var bytes = Encoding.UTF8.GetBytes(password);
-			var hash = sha256.ComputeHash(bytes);
-			return Convert.ToHexString(hash);
-		}
+        private static string HashPassword(string password)
+        {
+            using var sha256 = SHA256.Create();
+            var bytes = Encoding.UTF8.GetBytes(password);
+            var hash = sha256.ComputeHash(bytes);
+            return Convert.ToHexString(hash);
+        }
 
-		private static bool VerifyPassword(string password, string storedHash)
-		{
-			if (string.IsNullOrWhiteSpace(storedHash))
-			{
-				return false;
-			}
+        private static bool VerifyPassword(string password, string storedHash)
+        {
+            if (string.IsNullOrWhiteSpace(storedHash)) return false;
 
-			var hashedPassword = HashPassword(password);
-			return CryptographicOperations.FixedTimeEquals(
-				Encoding.UTF8.GetBytes(hashedPassword),
-				Encoding.UTF8.GetBytes(storedHash));
-		}
+            var hashedPassword = HashPassword(password);
+            return CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(hashedPassword),
+                Encoding.UTF8.GetBytes(storedHash)
+            );
+        }
 
-		private static string EnsureEmail(string username)
-		{
-			if (string.IsNullOrWhiteSpace(username))
-			{
-				return "unknown@example.local";
-			}
+        private static string EnsureEmail(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return "unknown@example.local";
+            return username.Contains('@') ? username : $"{username}@example.local";
+        }
+    }
 
-			return username.Contains('@', StringComparison.Ordinal)
-				? username
-				: $"{username}@example.local";
-		}
-	}
+    // Internal in-memory session representation used by AuthService
+    public class InMemorySession
+    {
+        public string Token { get; set; } = null!;
+        public string Username { get; set; } = null!;
+        public string Role { get; set; } = null!;
+        public string Name { get; set; } = null!;
+        public DateTime DateTimeExp { get; set; }
+    }
 }
-public class Auth_Service
-{
-    
-}
+
