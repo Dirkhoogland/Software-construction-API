@@ -53,15 +53,15 @@ jobs:
 
       - name: Restore dependencies
         run: dotnet restore
-        working-directory: ./tests_v2/Example
+        working-directory: ./tests_v2/Example # this directory was used for testing workflow, rename this to diffrent dir if you want.
 
       - name: Build tests
         run: dotnet build --configuration Release --no-restore
-        working-directory: ./tests_v2/Example
+        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
 
       - name: Run all tests
         run: dotnet test --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
-        working-directory: ./tests_v2/Example
+        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
         continue-on-error: false
 
       - name: Upload test results
