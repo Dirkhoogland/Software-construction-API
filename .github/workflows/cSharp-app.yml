@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development" ]
+    branches: [ "Development", "CI_initialization" ]
   pull_request:
-    branches: [ "Development" ]
+    branches: [ "Development", "CI_initialization" ]
 
 jobs:
   build:
