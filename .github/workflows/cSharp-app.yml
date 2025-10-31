@@ -64,9 +64,9 @@ jobs:
         working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
         continue-on-error: false
 
-      - name: Upload test results
-        if: always()  # Upload even if tests fail
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: "**/TestResults/*.trx"
+      # - name: Upload test results
+      #   if: always()  # Upload even if tests fail
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: test-results
+      #     path: "**/TestResults/*.trx"
