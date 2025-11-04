@@ -50,7 +50,7 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("PaymentId")
                         .IsUnique();
 
-                    b.ToTable("BillingInformations");
+                    b.ToTable("BillingInformations", (string)null);
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
@@ -88,7 +88,7 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("Transaction")
                         .IsUnique();
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", (string)null);
 
                     b.HasData(
                         new
@@ -195,7 +195,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("Token");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.User", b =>
@@ -222,7 +222,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
 
                     b.HasData(
                         new
@@ -281,7 +281,8 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Vehicles");
+                    b.ToTable("Vehicles", (string)null);
+
                 });
 
             modelBuilder.Entity("ParkingSession", b =>
@@ -311,7 +312,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ParkingSessions");
+                    b.ToTable("ParkingSessions", (string)null);
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>

@@ -85,9 +85,5 @@ namespace Mobypark_api_v2.Controllers
         }
     }
 
-    // DTO voor start/stop requests
-    public class StartSessionRequest
-    {
-        public string LicensePlate { get; set; } = null!;
-    }
+    // DTO is defined in Models/StartSessionRequest.cs
 }

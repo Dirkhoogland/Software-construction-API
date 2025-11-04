@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using ParkingAPI.Models; // Zorg dat dit je ParkingSession model bevat
 using Mobypark_api_v2.Data;
-
+using Mobypark_api_v2.Models;
 
 
 namespace Mobypark_api_v2.Services

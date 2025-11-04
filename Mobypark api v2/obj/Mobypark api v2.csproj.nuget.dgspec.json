@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {}
+    "C:\\Users\\Ziyab\\Desktop\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {}
   },
   "projects": {
-    "C:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
+    "C:\\Users\\Ziyab\\Desktop\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
+        "projectUniqueName": "C:\\Users\\Ziyab\\Desktop\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
         "projectName": "Mobypark api v2",
-        "projectPath": "C:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
-        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\obj\\",
+        "projectPath": "C:\\Users\\Ziyab\\Desktop\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
+        "packagesPath": "C:\\Users\\Ziyab\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Ziyab\\Desktop\\Software-construction-API\\Mobypark api v2\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Ziyab\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -44,6 +44,10 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "dependencies": {
+            "BCrypt.Net-Next": {
+              "target": "Package",
+              "version": "[4.0.3, )"
+            },
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
               "version": "[9.0.9, )"
@@ -70,6 +74,24 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.14, 8.0.14]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[8.0.14, 8.0.14]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.14, 8.0.14]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.14, 8.0.14]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -78,7 +100,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

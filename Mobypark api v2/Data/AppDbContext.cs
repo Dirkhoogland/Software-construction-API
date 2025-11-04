@@ -1,7 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Models;
-using ParkingAPI.Models;
+
 
 namespace Mobypark_api_v2.Data
 {
@@ -82,7 +82,7 @@ namespace Mobypark_api_v2.Data
                 b.Property(v => v.Make).HasMaxLength(50);
                 b.Property(v => v.Model).HasMaxLength(50);
                 b.Property(v => v.Color).HasMaxLength(30);
-                
+
                 // Relationship with User
                 b.HasOne(v => v.User)
                     .WithMany()

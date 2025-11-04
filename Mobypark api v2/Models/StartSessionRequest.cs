@@ -1,4 +1,4 @@
-namespace ParkingAPI.Models
+namespace Mobypark_api_v2.Models
 {
     public class StartSessionRequest
     {
