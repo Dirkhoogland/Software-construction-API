@@ -282,6 +282,7 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Vehicles", (string)null);
+
                 });
 
             modelBuilder.Entity("ParkingSession", b =>

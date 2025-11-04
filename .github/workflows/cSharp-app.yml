@@ -1,0 +1,72 @@
+name: .NET CI
+
+on:
+  push:
+    branches: [ "Development", "CI_initialization" ]
+  pull_request:
+    branches: [ "Development", "CI_initialization" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore
+        working-directory: ./Mobypark api v2
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore --verbosity minimal
+        working-directory: ./Mobypark api v2
+        
+
+      - name: Run tests
+        run: dotnet test --no-build --verbosity normal
+        working-directory: ./Mobypark api v2
+
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+        working-directory: ./tests_v2/Example # this directory was used for testing workflow, rename this to diffrent dir if you want.
+
+      - name: Build tests
+        run: dotnet build --configuration Release --no-restore
+        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
+
+      - name: Run all tests
+        run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
+        continue-on-error: false
+
+      - name: Upload test results
+        if: always()  # Upload even if tests fail
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
