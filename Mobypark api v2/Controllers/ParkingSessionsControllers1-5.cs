@@ -6,7 +6,8 @@ using System.Security.Claims;
 namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
-    [Route("parking-lots/{lotId}/sessions")]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    [Route("internal/parking-lots/{lotId}/sessions")]
     public class ParkingLotSessionsController : ControllerBase
     {
         private readonly ParkingSessionService _parkingSessionService;
