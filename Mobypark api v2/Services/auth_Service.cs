@@ -14,8 +14,8 @@ namespace Mobypark_api_v2.Services
     {
         private readonly AppDbContext _context;
 
-    // In-memory session storage (use distinct name to avoid collision with Models.Session)
-    private static readonly ConcurrentDictionary<string, InMemorySession> Sessions = new();
+        // In-memory session storage (use distinct name to avoid collision with Models.Session)
+        private static readonly ConcurrentDictionary<string, InMemorySession> Sessions = new();
         private static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(2);
 
         public AuthService(AppDbContext context)

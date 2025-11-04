@@ -50,7 +50,7 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("PaymentId")
                         .IsUnique();
 
-                    b.ToTable("BillingInformations");
+                    b.ToTable("BillingInformations", (string)null);
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
@@ -88,7 +88,7 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("Transaction")
                         .IsUnique();
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", (string)null);
 
                     b.HasData(
                         new
@@ -195,7 +195,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("Token");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.User", b =>
@@ -222,7 +222,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
 
                     b.HasData(
                         new
@@ -241,6 +241,47 @@ namespace Mobypark_api_v2.Migrations
                             Role = "USER",
                             Username = "bob"
                         });
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.Vehicle", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Make")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Year")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("LicensePlate");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Vehicles", (string)null);
                 });
 
             modelBuilder.Entity("ParkingSession", b =>
@@ -270,7 +311,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ParkingSessions");
+                    b.ToTable("ParkingSessions", (string)null);
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
@@ -292,6 +333,17 @@ namespace Mobypark_api_v2.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("InitiatorUser");
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.Vehicle", b =>
+                {
+                    b.HasOne("Mobypark_api_v2.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>

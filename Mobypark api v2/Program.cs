@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Mobypark_api_v2.Data;
 using Mobypark_api_v2;
 using Mobypark_api_v2.Services;
 
@@ -6,7 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=MobyparkDatabase.db"));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")!));
 builder.Services.AddControllers();
 // Auth-related services (in-memory stores & hashing)
 builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
@@ -16,14 +17,19 @@ builder.Services.AddScoped<ISessionStore, SessionStore>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Register database (optioneel)
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=MobyparkDatabase.db"));
+// Remove duplicate AddDbContext; DB creation/updates are handled via EF Core migrations only
 
 // ✅ Register ParkingSessionService
 builder.Services.AddScoped<ParkingSessionService>();
 
 var app = builder.Build();
+
+// Apply EF Core migrations at startup (no EnsureCreated) so schema comes from migrations
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {
