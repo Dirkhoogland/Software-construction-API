@@ -1,10 +1,12 @@
-﻿namespace Example;
-
-public class UnitTest2
+﻿namespace Example
 {
-    [Fact]
-    public void Test2()
+    public class UnitTest2
     {
-        Assert.NotEqual(122, 624);
+        [Fact]
+        public void Test2()
+        {
+            Assert.NotEqual(122, 624);
+        }
     }
 }
+

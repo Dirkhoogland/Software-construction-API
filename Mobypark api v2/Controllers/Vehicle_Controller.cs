@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using Mobypark_api_v2.Data;
+using System.Text.RegularExpressions;
 
 namespace Mobypark_api_v2.Controllers
 {
@@ -19,6 +20,15 @@ namespace Mobypark_api_v2.Controllers
         {
             _context = context;
         }
+        private bool IsValidPlate(string licensePlate)
+        {
+            // All NL licenceplate formats
+            Regex IsValid = new Regex(
+                @"^(?:[A-Z]{2}-\d{2}-\d{2}|\d{2}-\d{2}-[A-Z]{2}|\d{2}-[A-Z]{2}-\d{2}|[A-Z]{2}-\d{2}-[A-Z]{2}|[A-Z]{2}-[A-Z]{2}-\d{2}|\d{2}-[A-Z]{2}-[A-Z]{2}|[A-Z]{2}-\d{3}-[A-Z]|\d-\d{3}-[A-Z]{2}|[A-Z]{3}-\d{2}-[A-Z]|\d-\d{2}-[A-Z]{3})$"
+            );
+            return IsValid.IsMatch(licensePlate); 
+        }
+
         [HttpGet("ByUserId/{user_id}")]
         public async Task<IActionResult> GetByUserId(long user_id)
         {
@@ -55,6 +65,26 @@ namespace Mobypark_api_v2.Controllers
         // }
         public async Task<IActionResult> NewVechicle([FromBody] Vehicle vehicle)
         {
+            string[] format_displays =
+            {
+                "XX-99-99", "99-99-XX", "XX-99-99",
+                "XX-99-XX", "XX-XX-99", "99-XX-XX",
+                "XX-999-X", "X-999-XX", "XX-999-X",
+                "X-999-XX", "XXX-99-X", "X-99-XXX"
+            };
+
+            User? user = _context.Users.Find(vehicle.UserId);
+            bool _IsValidPlate = IsValidPlate(vehicle.LicensePlate);
+
+            if (user == null && !_IsValidPlate)  { return BadRequest($"User with ID: {vehicle.UserId} does not exist \n&&\nNot a valid License Plate format.\nValid formats: \n{string.Join(", \n", format_displays)}"); }
+
+            if (user == null) { return NotFound($"User with ID: {vehicle.UserId} does not exist"); }
+
+            if(!_IsValidPlate) 
+            { 
+                return BadRequest($"Not a valid License Plate format.\nValid formats: \n{string.Join(", \n", format_displays)}");
+            }
+
             try
             {
                 _context.Vehicles.Add(vehicle);
