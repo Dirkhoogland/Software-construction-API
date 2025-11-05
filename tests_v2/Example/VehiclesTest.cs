@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
+using System.Reflection;
+using Microsoft.EntityFrameworkCore.Query;
 
 
 namespace Example
@@ -180,8 +182,15 @@ namespace Example
             Assert.Equal(4, _context.Vehicles.Count());
 
             var Mario_car = await _controller.GetByVehicleId(1) as ObjectResult; // Mario's car
-            var Luigi_car = await _controller.GetByVehicleId(2) as ObjectResult; // Mario's car
-            var Mario_alt = await
+            var Luigi_car = await _controller.GetByVehicleId(2) as ObjectResult; // Luigi's car
+            var Mario_alt = await _controller.GetByVehicleId(3) as ObjectResult; // Mario's alt
+            var Mario_light = await _controller.GetByVehicleId(4) as ObjectResult; // Mario's alt2
+
+            Assert.IsType(typeof(Vehicle), Mario_car.Value);
+            Vehicle Mario1 = Mario_car.Value as Vehicle;
+            Vehicle Luigi1 = Luigi_car.Value as Vehicle;
+            Assert.Equal(Mario1.UserId, 1);
+            Assert.Equal(Luigi1.UserId, 2);
         }
 
         [Fact]
