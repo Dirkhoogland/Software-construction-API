@@ -77,7 +77,7 @@ namespace Mobypark_api_v2.Controllers
         //"initiatorId": 1,
         //"createdAt": "2025-10-17T12:00:00Z",
         //"completed": true,
-        //"hash": "sha256:abcd1234ef..."
+        //"hash": "sha256:abcd-1234ef..."
 
 
         // POST api/payments
@@ -88,7 +88,7 @@ namespace Mobypark_api_v2.Controllers
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
             // make sure the initiator exists (do not accept a full User payload)
-            var user = await _db.Users.FindAsync(dto.InitiatorId);
+            var user = await _db.Users.FindAsync(dto.InitiatorId); 
             if (user is null) return BadRequest(new { error = "Initiator user not found" });
 
             // optional: reject duplicate transaction early
