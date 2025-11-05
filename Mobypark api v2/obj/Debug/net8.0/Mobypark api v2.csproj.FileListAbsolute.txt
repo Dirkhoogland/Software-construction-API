@@ -166,3 +166,4 @@ C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net
 C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.pdb
 C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\Mobypark api v2.genruntimeconfig.cache
 C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\ref\Mobypark api v2.dll
+C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
