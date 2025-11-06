@@ -46,7 +46,7 @@ namespace Mobypark_api_v2.Controllers
                 .Where(V => V.UserId == user_id)
                 .ToArrayAsync();
 
-            if (Vehicles is null || Vehicles.Length == 0) return NotFound();
+            if (Vehicles is null || Vehicles.Length == 0) return NotFound("No vehicles found");
 
             return Ok(Vehicles);
         }
@@ -58,7 +58,7 @@ namespace Mobypark_api_v2.Controllers
                 .Where(V => V.ID == id)
                 .FirstOrDefaultAsync();
 
-            if (Vehicle is null) return NotFound();
+            if (Vehicle is null) return NotFound("No vehicles found");
 
             return Ok(Vehicle);
         }

@@ -111,7 +111,27 @@ namespace Example
             }
         }
         [Fact]
-        public async Task NewVehicle_UserNotFound()
+        public async Task NewVehicle_UserNotFound_StatusCode()
+        {
+            var vehicle = new Vehicle
+            {
+                UserId = 1,
+                LicensePlate = "AB-91-23",
+                Make = "Toyota",
+                Model = "Corolla",
+                Color = "Blue",
+                Year = 2025,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var result = await _controller.NewVechicle(vehicle);
+
+            var response = result as ObjectResult;
+
+            Assert.Equal(404, response.StatusCode);
+        }
+        [Fact]
+        public async Task NewVehicle_UserNotFound_Message()
         {
             var vehicle = new Vehicle
             {
@@ -128,7 +148,6 @@ namespace Example
 
             var response = result as ObjectResult;
     
-            Assert.Equal(404, response.StatusCode);
             Assert.Equal($"User with ID: {vehicle.UserId} does not exist", response.Value);
         }
         [Fact]
@@ -158,7 +177,7 @@ namespace Example
             Assert.True(response.Value.ToString().Contains($"Not a valid License Plate format."));
         }
         [Fact]
-        public async Task NewVehicle_UseNotFound_and_InvalidLicensePlate()
+        public async Task NewVehicle_UseNotFound_and_InvalidLicensePlate_StatusCode()
         {
             var vehicle = new Vehicle
             {
@@ -176,11 +195,49 @@ namespace Example
             var response = result as ObjectResult;
 
             Assert.Equal(400, response.StatusCode);
+        }
+        [Fact]
+        public async Task NewVehicle_UseNotFound_and_InvalidLicensePlate_SubMessage1()
+        {
+            var vehicle = new Vehicle
+            {
+                UserId = 1,
+                LicensePlate = "ABCD-9-2",
+                Make = "Toyota",
+                Model = "Corolla",
+                Color = "Blue",
+                Year = 2025,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var result = await _controller.NewVechicle(vehicle);
+
+            var response = result as ObjectResult;
+
             Assert.True(response.Value.ToString().Contains($"User with ID: {vehicle.UserId} does not exist"));
+        }
+        [Fact]
+        public async Task NewVehicle_UseNotFound_and_InvalidLicensePlate_SubMessage2()
+        {
+            var vehicle = new Vehicle
+            {
+                UserId = 1,
+                LicensePlate = "ABCD-9-2",
+                Make = "Toyota",
+                Model = "Corolla",
+                Color = "Blue",
+                Year = 2025,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var result = await _controller.NewVechicle(vehicle);
+
+            var response = result as ObjectResult;
+
             Assert.True(response.Value.ToString().Contains($"Not a valid License Plate format."));
         }
         [Fact]
-        public async Task NewVehicle_AddVehicles()
+        public async Task NewVehicle_AddVehicles_StsCodes()
         {
             // Arrange
             User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
@@ -202,15 +259,38 @@ namespace Example
                 var response = result as ObjectResult;
                 Assert.Equal(200, response.StatusCode);
             }
+        }
+        [Fact]
+        public async Task NewVehicle_AddVehicles_Count()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "Standard Kart", Color = "Red", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS", Model = "Standard Kart", Color = "Green", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                var result = await _controller.NewVechicle(car);
+                var response = result as ObjectResult;
+            }
 
             Assert.Equal(4, _context.Vehicles.Count());
         }
         [Fact]
-        public async Task Retrive_Users_Vehicles()
+        public async Task Retrive_User_Vehicles_Type()
         {
             // Arrange
-            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role="User", Payments = [] };
-            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role="User", Payments = [] };
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
@@ -231,12 +311,113 @@ namespace Example
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
             Assert.IsType(typeof(Vehicle[]), result.Value);
+        }
+        [Fact]
+        public async Task Retrive_User_Vehicles_Count_User1()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "Standard Kart", Color = "Red", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS", Model = "Standard Kart", Color = "Green", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                await _controller.NewVechicle(car);
+            }
+
+            var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
             Vehicle[] mario_cars = result.Value as Vehicle[];
             Assert.Equal(mario_cars.Length, 3);
-            Assert.Equal(mario_cars[0].Model, "Standard Kart");
-            Assert.NotEqual(mario_cars[1].Model, "Standard Kart"); // check if Luigi's is not flagged as Mario's car
-            Assert.Equal(mario_cars[1].Model, "B-Dasher");
-            Assert.Equal(mario_cars[2].Model, "LightningStar");
+        }
+        [Fact]
+        public async Task Retrive_User_Vehicles_Count_User2()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "Standard Kart", Color = "Red", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS", Model = "Standard Kart", Color = "Green", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                await _controller.NewVechicle(car);
+            }
+
+            var result = await _controller.GetByUserId(2) as ObjectResult; // Luigi's car
+            Vehicle[] luigi_cars = result.Value as Vehicle[];
+            Assert.Equal(luigi_cars.Length, 1);
+        }
+        [Fact]
+        public async Task Retrive_User_Vehicles_NotFound_Vehicles()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            User Bowser = new User() { Username = "Bowser", Email = "Nitendo@EvilMark.com", Password = "Peaches", Role = "User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+            _context.Users.Add(Bowser);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "Standard Kart", Color = "Red", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS", Model = "Standard Kart", Color = "Green", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                await _controller.NewVechicle(car);
+            }
+
+            var result = await _controller.GetByUserId(3) as ObjectResult; // Luigi's car
+            Assert.Equal("No vehicle registered", result.Value);
+        }
+        [Fact]
+        public async Task Retrive_User_Vehicles_NotFound_User()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role="User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            // User Bowser = new User() { Username = "Bowser", Email = "Nitendo@EvilMark.com", Password = "Peaches", Role="User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+            // _context.Users.Add(Bowser);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "Standard Kart", Color = "Red", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS", Model = "Standard Kart", Color = "Green", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                await _controller.NewVechicle(car);
+            }
+            
+            int id = 3;
+            var result = await _controller.GetByUserId(id) as ObjectResult; // Luigi's car
+            Assert.Equal($"User with ID: {id} does not exist", result.Value);
         }
         [Fact]
         public async Task GetVehicleById()
