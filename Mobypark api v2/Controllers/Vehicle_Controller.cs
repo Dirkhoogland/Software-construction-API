@@ -23,10 +23,20 @@ namespace Mobypark_api_v2.Controllers
         private bool IsValidPlate(string licensePlate)
         {
             // All NL licenceplate formats
+            licensePlate = licensePlate.ToUpper();
+            string[] forbiden_frag = { "0", "00", "000" }; // forbiden to have all 0's in licence plate frag
             Regex IsValid = new Regex(
-                @"^(?:[A-Z]{2}-\d{2}-\d{2}|\d{2}-\d{2}-[A-Z]{2}|\d{2}-[A-Z]{2}-\d{2}|[A-Z]{2}-\d{2}-[A-Z]{2}|[A-Z]{2}-[A-Z]{2}-\d{2}|\d{2}-[A-Z]{2}-[A-Z]{2}|[A-Z]{2}-\d{3}-[A-Z]|\d-\d{3}-[A-Z]{2}|[A-Z]{3}-\d{2}-[A-Z]|\d-\d{2}-[A-Z]{3})$"
+                @"^(?:[A-Z]{2}-\d{2}-\d{2}|\d{2}-\d{2}-[A-Z]{2}|\d{2}-[A-Z]{2}-\d{2}|[A-Z]{2}-\d{2}-[A-Z]{2}|[A-Z]{2}-[A-Z]{2}-\d{2}|\d{2}-[A-Z]{2}-[A-Z]{2}|[A-Z]{2}-\d{3}-[A-Z]|\d-\d{3}-[A-Z]{2}|[A-Z]{3}-\d{2}-[A-Z]|\d-\d{2}-[A-Z]{3})|[A-Z]-\d{3}-[A-Z]{2}$"
             );
-            return IsValid.IsMatch(licensePlate); 
+            string[] frags = licensePlate.Split('-');
+            if (frags.Length != 3 ||
+                    forbiden_frag.Contains(frags[0]) ||
+                    forbiden_frag.Contains(frags[1]) ||
+                    forbiden_frag.Contains(frags[2]) ||
+                    frags.Any(f => f.Contains('Q')) // No Q's in dutch licensePltes allowed appearently
+                ) 
+                { return false; }
+            return  IsValid.IsMatch(licensePlate);
         }
 
         [HttpGet("ByUserId/{user_id}")]
@@ -70,7 +80,8 @@ namespace Mobypark_api_v2.Controllers
                 "XX-99-99", "99-99-XX", "XX-99-99",
                 "XX-99-XX", "XX-XX-99", "99-XX-XX",
                 "XX-999-X", "X-999-XX", "XX-999-X",
-                "X-999-XX", "XXX-99-X", "X-99-XXX"
+                "X-999-XX", "XXX-99-X", "X-99-XXX",
+                "No Q and 0 only between spaces allowed"
             };
 
             User? user = _context.Users.Find(vehicle.UserId);

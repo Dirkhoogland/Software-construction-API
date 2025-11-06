@@ -28,6 +28,89 @@ namespace Example
             _controller = new VehicleController(_context);
         }
         [Fact]
+        public async Task Valid_Plate_Testing()
+        {
+            User Example = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role="User", Payments = [] };
+            _context.Users.Add(Example);
+            await _context.SaveChangesAsync();
+
+            // Arrange
+            var validPlates = new[]
+            {
+                "AB-12-34",   // XX-99-99
+                "12-AB-34",   // 99-XX-99
+                "AB-12-CD",   // XX-99-XX
+                "A-123-BC",   // X-999-XX
+                "12-AB-CD",   // 99-XX-XX
+                "ABC-12-D"    // XXX-99-X
+            };
+
+            // Act + Assert
+            foreach (var plate in validPlates)
+            {
+                var vehicle = new Vehicle
+                {
+                    UserId = 1,
+                    LicensePlate = plate, // IMPORTENT PART
+                    Make = "Toyota",
+                    Model = "Corolla",
+                    Color = "Blue",
+                    Year = 2025,
+                    CreatedAt = DateTime.UtcNow
+                };
+                var result = await _controller.NewVechicle(vehicle);
+                var response = result as ObjectResult;
+
+                Assert.Equal(200, response.StatusCode);
+                Assert.IsType(typeof(Vehicle), response.Value);
+                Vehicle car = response.Value as Vehicle;
+                Assert.Equal(car.LicensePlate, plate);
+            }
+        }
+        [Fact]
+        public async Task InValid_Plate_Testing()
+        {
+            User Example = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role="User", Payments = [] };
+            _context.Users.Add(Example);
+            await _context.SaveChangesAsync();
+
+            // Arrange
+            var invalidPlates = new[]
+            {
+                "",               // empty
+                "  ",             // whitespace
+                "1234-AB",        // wrong pattern
+                "AB1234",         // missing hyphens
+                "AB-CD-12-3",     // too long
+                "AA-00-AA",       // zeros not allowed in that way
+                "QQ-12-AA",       // invalid letter Q
+                "AB-12-CQ",       // invalid letters combined
+                "12-34-56",       // only digits
+                "A-1-B"           // too short
+            };
+
+            // Act + Assert
+            foreach (var plate in invalidPlates)
+            {
+                var vehicle = new Vehicle
+                {
+                    UserId = 1,
+                    LicensePlate = plate, // IMPORTENT PART
+                    Make = "Toyota",
+                    Model = "Corolla",
+                    Color = "Blue",
+                    Year = 2025,
+                    CreatedAt = DateTime.UtcNow
+                };
+                var result = await _controller.NewVechicle(vehicle);
+                var response = result as ObjectResult;
+
+                Assert.Equal(400, response.StatusCode);
+                Assert.False(response.Value.ToString().Contains($"User with ID: {vehicle.UserId} does not exist"));
+                Assert.True(response.Value.ToString().Contains($"Not a valid License Plate format."));
+            }
+        }
+        [Fact]
         public async Task NewVehicle_UserNotFound()
         {
             var vehicle = new Vehicle
@@ -51,7 +134,7 @@ namespace Example
         [Fact]
         public async Task NewVehicle_InvalidLicensePlate()
         {
-            User John = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Payments = [] };
+            User John = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role = "User", Payments = [] };
 
             _context.Users.Add(John);
 
@@ -155,8 +238,6 @@ namespace Example
             Assert.Equal(mario_cars[1].Model, "B-Dasher");
             Assert.Equal(mario_cars[2].Model, "LightningStar");
         }
-
-
         [Fact]
         public async Task GetVehicleById()
         {
@@ -192,7 +273,6 @@ namespace Example
             Assert.Equal(Mario1.UserId, 1);
             Assert.Equal(Luigi1.UserId, 2);
         }
-
         [Fact]
         public async Task EditVehicle_ShouldUpdateExistingVehicle()
         {
@@ -228,7 +308,6 @@ namespace Example
             updated!.Make.Should().Be("Tesla");
             updated.LicensePlate.Should().Be("NEW123");
         }
-
         [Fact]
         public async Task DeleteVehicle_ShouldRemoveFromDatabase()
         {
@@ -247,5 +326,6 @@ namespace Example
             var exists = await _context.Vehicles.AnyAsync(v => v.ID == 5);
             exists.Should().BeFalse();
         }
+
     }
 }
