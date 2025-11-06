@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Mobypark api v2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a7d7d6c4e0f2b39942c9157f3e39b9e74e8882e4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ca815cc7ff70c0a342297bdb5f8dede43baa6f7e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Mobypark api v2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Mobypark api v2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
