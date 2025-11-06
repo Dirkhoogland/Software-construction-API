@@ -1,0 +1,311 @@
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.083, 10289988659163, vstest.console.dll, Version: 17.14.1-release-25428-01 Current process architecture: X64
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.087, 10289988691228, vstest.console.dll, Runtime location: C:\Program Files\dotnet\shared\Microsoft.NETCore.App\9.0.10
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.089, 10289988714230, vstest.console.dll, Using .Net Framework version:.NETCoreApp,Version=v8.0
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.089, 10289988715214, vstest.console.dll, ArtifactProcessingPostProcessModeProcessorExecutor.Initialize: ArtifactProcessingMode.Collect
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.089, 10289988717885, vstest.console.dll, TestSessionCorrelationIdProcessorModeProcessorExecutor.Initialize: TestSessionCorrelationId '36520_d28c7daa-4939-48e8-a2bb-b46b3042ba70'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.092, 10289988743481, vstest.console.dll, FilePatternParser: The given file C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll is a full path.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.097, 10289988790758, vstest.console.dll, TestPluginCache.DiscoverTestExtensions: finding test extensions in assemblies ends with: RuntimeProvider.dll TPluginInfo: Microsoft.VisualStudio.TestPlatform.Common.ExtensionFramework.Utilities.TestRuntimePluginInformation TExtension: Microsoft.VisualStudio.TestPlatform.ObjectModel.Host.ITestRuntimeProvider
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.097, 10289988793316, vstest.console.dll, TestPluginCache.GetExtensionPaths: Filtered extension paths: 
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.097, 10289988793934, vstest.console.dll, TestPluginCache.GetExtensionPaths: Added default extension paths: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Diagnostics.NETCore.Client.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.BlameDataCollector.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.EventLogCollector.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.097, 10289988794232, vstest.console.dll, TestPluginCache.GetExtensionPaths: Added unfilterableExtensionPaths: 
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.098, 10289988799757, vstest.console.dll, AssemblyResolver.ctor: Creating AssemblyResolver with searchDirectories C:\Program Files\dotnet\sdk\9.0.306\Extensions,C:\Program Files\dotnet\sdk\9.0.306
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.099, 10289988816182, vstest.console.dll, TestPluginCache.DiscoverTestExtensions: Discovering the extensions using extension path.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.099, 10289988817070, vstest.console.dll, TestPluginCache.GetExtensionPaths: Filtered extension paths: 
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.099, 10289988817448, vstest.console.dll, TestPluginCache.GetExtensionPaths: Added default extension paths: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Diagnostics.NETCore.Client.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.BlameDataCollector.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.EventLogCollector.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.099, 10289988817711, vstest.console.dll, TestPluginCache.GetExtensionPaths: Added unfilterableExtensionPaths: 
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.099, 10289988818685, vstest.console.dll, TestPluginCache.DiscoverTestExtensions: Discovering the extensions using allExtensionPaths: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Diagnostics.NETCore.Client.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.BlameDataCollector.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.EventLogCollector.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger.dll
+C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger.dll
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.099, 10289988819552, vstest.console.dll, AssemblyResolver.AddSearchDirectories: Adding more searchDirectories C:\Program Files\dotnet\sdk\9.0.306\Extensions,C:\Program Files\dotnet\sdk\9.0.306
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.100, 10289988819999, vstest.console.dll, AssemblyResolver.AddSearchDirectories: Adding more searchDirectories C:\Program Files\dotnet\sdk\9.0.306\Extensions,C:\Program Files\dotnet\sdk\9.0.306
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.100, 10289988820395, vstest.console.dll, AssemblyResolver.AddSearchDirectories: Adding more searchDirectories C:\Program Files\dotnet\sdk\9.0.306\Extensions,C:\Program Files\dotnet\sdk\9.0.306
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.100, 10289988820646, vstest.console.dll, AssemblyResolver.AddSearchDirectories: Adding more searchDirectories C:\Program Files\dotnet\sdk\9.0.306\Extensions,C:\Program Files\dotnet\sdk\9.0.306
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.100, 10289988820889, vstest.console.dll, AssemblyResolver.AddSearchDirectories: Adding more searchDirectories C:\Program Files\dotnet\sdk\9.0.306\Extensions,C:\Program Files\dotnet\sdk\9.0.306
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.100, 10289988821195, vstest.console.dll, AssemblyResolver.AddSearchDirectories: Adding more searchDirectories C:\Program Files\dotnet\sdk\9.0.306\Extensions,C:\Program Files\dotnet\sdk\9.0.306
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.100, 10289988825107, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Diagnostics.NETCore.Client: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.100, 10289988825813, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Diagnostics.NETCore.Client: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.113, 10289988954699, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Diagnostics.NETCore.Client: Loading assembly 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Diagnostics.NETCore.Client.dll'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.114, 10289988961312, vstest.console.dll, AssemblyResolver.OnResolve: Resolved assembly: Microsoft.Diagnostics.NETCore.Client, from path: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Diagnostics.NETCore.Client.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.115, 10289988969914, vstest.console.dll, MetadataReaderExtensionsHelper: Discovering extensions inside assembly 'Microsoft.Diagnostics.NETCore.Client, Version=0.2.12.17301, Culture=neutral, PublicKeyToken=31bf3856ad364e35' file path 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Diagnostics.NETCore.Client.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988985069, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988985681, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988986796, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Bcl.AsyncInterfaces.dll', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988987447, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Bcl.AsyncInterfaces.exe', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988987760, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988988315, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Microsoft.Bcl.AsyncInterfaces.dll', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988988947, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Microsoft.Bcl.AsyncInterfaces.exe', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988989252, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Failed to load assembly.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.116, 10289988989540, vstest.console.dll, CurrentDomainAssemblyResolve: Resolving assembly 'Microsoft.Bcl.AsyncInterfaces'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.117, 10289988991122, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.117, 10289988991721, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Resolved from cache.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.117, 10289988992265, vstest.console.dll, CurrentDomainAssemblyResolve: Resolving assembly 'Microsoft.Bcl.AsyncInterfaces'.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.117, 10289988992820, vstest.console.dll, CurrentDomainAssemblyResolve: Failed to resolve assembly 'Microsoft.Bcl.AsyncInterfaces'.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.118, 10289989003893, vstest.console.dll, CurrentDomainAssemblyResolve: Failed to resolve assembly 'Microsoft.Bcl.AsyncInterfaces'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.121, 10289989034648, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.121, 10289989035385, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Bcl.AsyncInterfaces: Resolved from cache.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.121, 10289989035662, vstest.console.dll, CurrentDomainAssemblyResolve: Resolving assembly 'Microsoft.Bcl.AsyncInterfaces'.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.121, 10289989035894, vstest.console.dll, CurrentDomainAssemblyResolve: Failed to resolve assembly 'Microsoft.Bcl.AsyncInterfaces'.
+TpTrace Warning: 0 : 4636, 2, 2025/11/05, 10:08:14.131, 10289989135293, vstest.console.dll, TestPluginDiscoverer: Failed to get types from assembly 'Microsoft.Diagnostics.NETCore.Client, Version=0.2.12.17301, Culture=neutral, PublicKeyToken=31bf3856ad364e35'. Error: System.Reflection.ReflectionTypeLoadException: Unable to load one or more of the requested types.
+Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'. Het systeem kan het opgegeven bestand niet vinden.
+Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'. Het systeem kan het opgegeven bestand niet vinden.
+   at System.Reflection.RuntimeModule.GetDefinedTypes()
+   at System.Reflection.RuntimeModule.GetTypes()
+   at Microsoft.VisualStudio.TestPlatform.Common.ExtensionFramework.TestPluginDiscoverer.GetTestExtensionsFromAssembly[TPluginInfo,TExtension](Assembly assembly, Dictionary`2 pluginInfos, String filePath) in /_/src/Microsoft.TestPlatform.Common/ExtensionFramework/TestPluginDiscoverer.cs:line 159
+System.IO.FileNotFoundException: Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'. Het systeem kan het opgegeven bestand niet vinden.
+File name: 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'
+ ---> System.IO.FileNotFoundException: Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Culture=neutral, PublicKeyToken=null'. Het systeem kan het opgegeven bestand niet vinden.
+File name: 'Microsoft.Bcl.AsyncInterfaces, Culture=neutral, PublicKeyToken=null'
+   at System.Reflection.RuntimeAssembly.InternalLoad(AssemblyName assemblyName, StackCrawlMark& stackMark, AssemblyLoadContext assemblyLoadContext, RuntimeAssembly requestingAssembly, Boolean throwOnFileNotFound)
+   at System.Reflection.Assembly.Load(AssemblyName assemblyRef)
+   at Microsoft.VisualStudio.TestPlatform.Common.ExtensionFramework.TestPluginCache.CurrentDomainAssemblyResolve(Object sender, AssemblyResolveEventArgs args) in /_/src/Microsoft.TestPlatform.Common/ExtensionFramework/TestPluginCache.cs:line 514
+   at System.Runtime.Loader.AssemblyLoadContext.GetFirstResolvedAssemblyFromResolvingEvent(AssemblyName assemblyName)
+   at System.Runtime.Loader.AssemblyLoadContext.ResolveUsingEvent(AssemblyName assemblyName)
+   at System.Runtime.Loader.AssemblyLoadContext.ResolveUsingResolvingEvent(IntPtr gchManagedAssemblyLoadContext, AssemblyName assemblyName)
+System.IO.FileNotFoundException: Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'. Het systeem kan het opgegeven bestand niet vinden.
+File name: 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'
+TpTrace Warning: 0 : 4636, 2, 2025/11/05, 10:08:14.131, 10289989138008, vstest.console.dll, LoaderExceptions: System.IO.FileNotFoundException: Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'. Het systeem kan het opgegeven bestand niet vinden.
+File name: 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'
+ ---> System.IO.FileNotFoundException: Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Culture=neutral, PublicKeyToken=null'. Het systeem kan het opgegeven bestand niet vinden.
+File name: 'Microsoft.Bcl.AsyncInterfaces, Culture=neutral, PublicKeyToken=null'
+   at System.Reflection.RuntimeAssembly.InternalLoad(AssemblyName assemblyName, StackCrawlMark& stackMark, AssemblyLoadContext assemblyLoadContext, RuntimeAssembly requestingAssembly, Boolean throwOnFileNotFound)
+   at System.Reflection.Assembly.Load(AssemblyName assemblyRef)
+   at Microsoft.VisualStudio.TestPlatform.Common.ExtensionFramework.TestPluginCache.CurrentDomainAssemblyResolve(Object sender, AssemblyResolveEventArgs args) in /_/src/Microsoft.TestPlatform.Common/ExtensionFramework/TestPluginCache.cs:line 514
+   at System.Runtime.Loader.AssemblyLoadContext.GetFirstResolvedAssemblyFromResolvingEvent(AssemblyName assemblyName)
+   at System.Runtime.Loader.AssemblyLoadContext.ResolveUsingEvent(AssemblyName assemblyName)
+   at System.Runtime.Loader.AssemblyLoadContext.ResolveUsingResolvingEvent(IntPtr gchManagedAssemblyLoadContext, AssemblyName assemblyName)
+TpTrace Warning: 0 : 4636, 2, 2025/11/05, 10:08:14.131, 10289989138554, vstest.console.dll, LoaderExceptions: System.IO.FileNotFoundException: Could not load file or assembly 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'. Het systeem kan het opgegeven bestand niet vinden.
+File name: 'Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.132, 10289989139897, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.Extensions.BlameDataCollector: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.132, 10289989140369, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.Extensions.BlameDataCollector: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.132, 10289989146119, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.Extensions.BlameDataCollector: Loading assembly 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.BlameDataCollector.dll'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.133, 10289989153200, vstest.console.dll, AssemblyResolver.OnResolve: Resolved assembly: Microsoft.TestPlatform.Extensions.BlameDataCollector, from path: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.BlameDataCollector.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.133, 10289989154376, vstest.console.dll, MetadataReaderExtensionsHelper: Discovering extensions inside assembly 'Microsoft.TestPlatform.Extensions.BlameDataCollector, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' file path 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.BlameDataCollector.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.135, 10289989169741, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.Extensions.EventLogCollector: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.135, 10289989170548, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.Extensions.EventLogCollector: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.135, 10289989175651, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.Extensions.EventLogCollector: Loading assembly 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.EventLogCollector.dll'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.136, 10289989181472, vstest.console.dll, AssemblyResolver.OnResolve: Resolved assembly: Microsoft.TestPlatform.Extensions.EventLogCollector, from path: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.EventLogCollector.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.136, 10289989182417, vstest.console.dll, MetadataReaderExtensionsHelper: Discovering extensions inside assembly 'Microsoft.TestPlatform.Extensions.EventLogCollector, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' file path 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.Extensions.EventLogCollector.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.139, 10289989215429, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.TestHostRuntimeProvider: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.139, 10289989216740, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.TestHostRuntimeProvider: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.140, 10289989222610, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.TestPlatform.TestHostRuntimeProvider: Loading assembly 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.140, 10289989228564, vstest.console.dll, AssemblyResolver.OnResolve: Resolved assembly: Microsoft.TestPlatform.TestHostRuntimeProvider, from path: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.140, 10289989229415, vstest.console.dll, MetadataReaderExtensionsHelper: Discovering extensions inside assembly 'Microsoft.TestPlatform.TestHostRuntimeProvider, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' file path 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.142, 10289989247786, vstest.console.dll, GetTestExtensionFromType: Register extension with identifier data 'HostProvider://DefaultTestHost' and type 'Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Hosting.DefaultTestHostManager, Microsoft.TestPlatform.TestHostRuntimeProvider, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' inside file 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.143, 10289989250806, vstest.console.dll, GetTestExtensionFromType: Register extension with identifier data 'HostProvider://DotnetTestHost' and type 'Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Hosting.DotnetTestHostManager, Microsoft.TestPlatform.TestHostRuntimeProvider, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' inside file 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.TestPlatform.TestHostRuntimeProvider.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.143, 10289989251621, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.143, 10289989252331, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.143, 10289989259395, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger: Loading assembly 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger.dll'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.144, 10289989266052, vstest.console.dll, AssemblyResolver.OnResolve: Resolved assembly: Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger, from path: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.144, 10289989266898, vstest.console.dll, MetadataReaderExtensionsHelper: Discovering extensions inside assembly 'Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' file path 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Html.TestLogger.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.145, 10289989278540, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.145, 10289989279305, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.146, 10289989284714, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger: Loading assembly 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger.dll'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.147, 10289989291395, vstest.console.dll, AssemblyResolver.OnResolve: Resolved assembly: Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger, from path: C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.147, 10289989292373, vstest.console.dll, MetadataReaderExtensionsHelper: Discovering extensions inside assembly 'Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' file path 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Extensions.Trx.TestLogger.dll'
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.148, 10289989307172, vstest.console.dll, TestPluginCache: Discovered the extensions using extension path ''.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.148, 10289989308185, vstest.console.dll, TestPluginCache: Discoverers are ''.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.148, 10289989308685, vstest.console.dll, TestPluginCache: Executors are ''.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.148, 10289989309215, vstest.console.dll, TestPluginCache: Executors2 are ''.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.148, 10289989309590, vstest.console.dll, TestPluginCache: Setting providers are ''.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.149, 10289989310005, vstest.console.dll, TestPluginCache: Loggers are ''.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.149, 10289989312693, vstest.console.dll, TestPluginCache: TestHosts are 'HostProvider://DefaultTestHost,HostProvider://DotnetTestHost'.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.149, 10289989313090, vstest.console.dll, TestPluginCache: DataCollectors are ''.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.164, 10289989461224, vstest.console.dll, RunTestsArgumentProcessor:Execute: Test run is starting.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.164, 10289989462129, vstest.console.dll, RunTestsArgumentProcessor:Execute: Queuing Test run.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.164, 10289989464094, vstest.console.dll, TestRequestManager.RunTests: run tests started.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.166, 10289989481980, vstest.console.dll, AssemblyMetadataProvider.GetFrameworkName: Determined framework:'.NETCoreApp,Version=v8.0' for source: 'C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll'
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.166, 10289989483535, vstest.console.dll, Determined framework for all sources: .NETCoreApp,Version=v8.0
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.168, 10289989502970, vstest.console.dll, TestRequestManager.UpdateRunSettingsIfRequired: Default architecture: X64 IsDefaultTargetArchitecture: True, Current process architecture: X64 OperatingSystem: Windows.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.171, 10289989531416, vstest.console.dll, AssemblyMetadataProvider.GetArchitecture: Determined architecture:AnyCPU info for assembly: C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.171, 10289989532976, vstest.console.dll, Determined platform for source 'C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll' was AnyCPU and it will use the default plaform X64.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.171, 10289989533511, vstest.console.dll, None of the sources provided any runnable platform, using the default platform: X64
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.171, 10289989537036, vstest.console.dll, Platform was updated to 'X64'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.174, 10289989564115, vstest.console.dll, Compatible sources list: 
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.174, 10289989565732, vstest.console.dll, C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.178, 10289989605900, vstest.console.dll, InferRunSettingsHelper.IsTestSettingsEnabled: Unable to navigate to RunSettings/MSTest. Current node: RunSettings
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.179, 10289989616821, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Resolving assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.179, 10289989618139, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.179, 10289989619295, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Fakes.dll', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.180, 10289989620734, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.VisualStudio.TestPlatform.Fakes.exe', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.180, 10289989621354, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306'.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.180, 10289989622226, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Microsoft.VisualStudio.TestPlatform.Fakes.dll', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.180, 10289989623111, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Microsoft.VisualStudio.TestPlatform.Fakes.exe', returning.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.180, 10289989623784, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.VisualStudio.TestPlatform.Fakes: Failed to load assembly.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.181, 10289989632963, vstest.console.dll, Failed to load assembly Microsoft.VisualStudio.TestPlatform.Fakes, Version=17.0.0.0, Culture=neutral. Reason:System.IO.FileNotFoundException: Could not load file or assembly 'Microsoft.VisualStudio.TestPlatform.Fakes, Version=17.0.0.0, Culture=neutral, PublicKeyToken=null'. Het systeem kan het opgegeven bestand niet vinden.
+File name: 'Microsoft.VisualStudio.TestPlatform.Fakes, Version=17.0.0.0, Culture=neutral, PublicKeyToken=null'
+   at System.Reflection.RuntimeAssembly.InternalLoad(AssemblyName assemblyName, StackCrawlMark& stackMark, AssemblyLoadContext assemblyLoadContext, RuntimeAssembly requestingAssembly, Boolean throwOnFileNotFound)
+   at System.Reflection.Assembly.Load(AssemblyName assemblyRef)
+   at Microsoft.VisualStudio.TestPlatform.Common.Utilities.FakesUtilities.LoadTestPlatformAssembly() in /_/src/Microsoft.TestPlatform.Common/Utilities/FakesUtilities.cs:line 273
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.195, 10289989775249, vstest.console.dll, TestEngine: Initializing Parallel Execution as MaxCpuCount is set to: 1
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.196, 10289989786575, vstest.console.dll, TestPluginManager.CreateTestExtension: Attempting to load test extension: Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Hosting.DefaultTestHostManager
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.197, 10289989797084, vstest.console.dll, TestPluginManager.CreateTestExtension: Attempting to load test extension: Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Hosting.DotnetTestHostManager
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.197, 10289989799307, vstest.console.dll, TestHostManagerCallbacks.ctor: Forwarding output is enabled.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.198, 10289989802734, vstest.console.dll, InferRunSettingsHelper.IsTestSettingsEnabled: Unable to navigate to RunSettings/MSTest. Current node: RunSettings
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.198, 10289989807578, vstest.console.dll, ParallelOperationManager.ClearSlots: Clearing all slots. Slots should accept more work: True
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.199, 10289989812526, vstest.console.dll, ParallelOperationManager.SetOccupiedSlotCount: Setting slot counts AvailableSlotCount = 1, OccupiedSlotCount = 0.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.199, 10289989817052, vstest.console.dll, Occupied slots:
+
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.204, 10289989860412, vstest.console.dll, TestEngine.GetExecutionManager: Chosen execution manager 'Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Client.Parallel.ParallelProxyExecutionManager, Microsoft.TestPlatform.CrossPlatEngine, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' ParallelLevel '1'.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.204, 10289989863831, vstest.console.dll, TestPlatform.GetSkipDefaultAdapters: Not skipping default adapters SkipDefaultAdapters was false.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.204, 10289989865176, vstest.console.dll, TestRunRequest.ExecuteAsync: Creating test run request.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.205, 10289989872734, vstest.console.dll, TestRunRequest.ExecuteAsync: Starting.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.207, 10289989891298, vstest.console.dll, TestRunRequest.ExecuteAsync: Starting run with settings:TestRunCriteria:
+   KeepAlive=False,FrequencyOfRunStatsChangeEvent=10,RunStatsChangeEventTimeout=00:00:01.5000000,TestCaseFilter=,TestExecutorLauncher=
+   Settingsxml=<RunSettings>
+  <RunConfiguration>
+    <ResultsDirectory>C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\TestResults</ResultsDirectory>
+    <TargetPlatform>X64</TargetPlatform>
+    <TargetFrameworkVersion>.NETCoreApp,Version=v8.0</TargetFrameworkVersion>
+    <DesignMode>False</DesignMode>
+    <CollectSourceInformation>False</CollectSourceInformation>
+  </RunConfiguration>
+  <LoggerRunSettings>
+    <Loggers>
+      <Logger friendlyName="Console" assemblyQualifiedName="Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger, vstest.console, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" codeBase="C:\Program Files\dotnet\sdk\9.0.306\vstest.console.dll" enabled="True">
+        <Configuration>
+          <Verbosity>minimal</Verbosity>
+        </Configuration>
+      </Logger>
+    </Loggers>
+  </LoggerRunSettings>
+</RunSettings>
+
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.207, 10289989892887, vstest.console.dll, TestRunRequest.ExecuteAsync: Wait for the first run request is over.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.207, 10289989897656, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRun.TestRunStart: Invoking callbacks was skipped because there are no subscribers.
+TpTrace Verbose: 0 : 4636, 4, 2025/11/05, 10:08:14.208, 10289989900634, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: InternalTestLoggerEvents.SendTestRunStart: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger., took 0 ms.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.209, 10289989916393, vstest.console.dll, ParallelProxyExecutionManager: Start execution. Total sources: 1
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.210, 10289989921910, vstest.console.dll, ParallelOperationManager.StartWork: Starting adding 1 workloads.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.210, 10289989923021, vstest.console.dll, ParallelOperationManager.ClearSlots: Clearing all slots. Slots should accept more work: True
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.210, 10289989924731, vstest.console.dll, ParallelOperationManager.SetOccupiedSlotCount: Setting slot counts AvailableSlotCount = 1, OccupiedSlotCount = 0.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.210, 10289989925326, vstest.console.dll, Occupied slots:
+
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.212, 10289989944714, vstest.console.dll, TestHostManagerCallbacks.ctor: Forwarding output is enabled.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.212, 10289989949171, vstest.console.dll, TestRequestSender is acting as server.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.213, 10289989953442, vstest.console.dll, ParallelOperationManager.RunWorkInParallel: Adding 1 workload to slot, remaining workloads 0.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.213, 10289989954259, vstest.console.dll, ParallelOperationManager.SetOccupiedSlotCount: Setting slot counts AvailableSlotCount = 0, OccupiedSlotCount = 1.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.213, 10289989956030, vstest.console.dll, Occupied slots:
+0: C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.215, 10289989974810, vstest.console.dll, ParallelOperationManager.RunWorkInParallel: Started host in slot number 0 for work (source): C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.216, 10289989983329, vstest.console.dll, ParallelProxyExecutionManager.StartTestRunOnConcurrentManager: Initializing uninitialized client. Started clients: 0
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.216, 10289989983863, vstest.console.dll, ParallelProxyExecutionManager.StartTestRunOnConcurrentManager: Initializing test run. Started clients: 0
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.216, 10289989984515, vstest.console.dll, ProxyExecutionManager: Test host is always Lazy initialize.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.216, 10289989984964, vstest.console.dll, ParallelOperationManager.RunWorkInParallel: We started 1 work items, which is the max parallel level. Won't start more work.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.216, 10289989985773, vstest.console.dll, ParallelOperationManager.RunWorkInParallel: We started 1 work items in here, returning True.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.216, 10289989986306, vstest.console.dll, TestRunRequest.ExecuteAsync: Started.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.216, 10289989986474, vstest.console.dll, TestRequestSender.InitializeCommunication: initialize communication. 
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.217, 10289989991693, vstest.console.dll, TestRunRequest.WaitForCompletion: Waiting with timeout -1.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.223, 10289990059368, vstest.console.dll, SocketServer.Start: Listening on endpoint : 127.0.0.1:55537
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.230, 10289990125533, vstest.console.dll, DotnetTestHostmanager.GetTestHostProcessStartInfo: Platform environment 'X64' target architecture 'X64' framework '.NETCoreApp,Version=v8.0' OS 'Windows'
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.230, 10289990127413, vstest.console.dll, DotnetTestHostmanager: Adding  --runtimeconfig "C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.runtimeconfig.json" in args
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.230, 10289990128313, vstest.console.dll, DotnetTestHostmanager: Adding  --depsfile "C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.deps.json" in args
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.230, 10289990129522, vstest.console.dll, DotnetTestHostmanager.IsWinOnArm: Current PROCESSOR_ARCHITECTURE from environment variable 'AMD64'
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.231, 10289990129989, vstest.console.dll, DotnetTestHostmanager.IsWinOnArm: Is Windows on ARM 'False'
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.231, 10289990130981, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Extensions.DependencyModel: Resolving assembly.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.231, 10289990131477, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Extensions.DependencyModel: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions'.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.231, 10289990132506, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Extensions.DependencyModel: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Extensions.DependencyModel.dll', returning.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.231, 10289990133151, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Extensions.DependencyModel: Assembly path does not exist: 'C:\Program Files\dotnet\sdk\9.0.306\Extensions\Microsoft.Extensions.DependencyModel.exe', returning.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.231, 10289990133464, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Extensions.DependencyModel: Searching in: 'C:\Program Files\dotnet\sdk\9.0.306'.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.231, 10289990139472, vstest.console.dll, AssemblyResolver.OnResolve: Microsoft.Extensions.DependencyModel: Loading assembly 'C:\Program Files\dotnet\sdk\9.0.306\Microsoft.Extensions.DependencyModel.dll'.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.232, 10289990145381, vstest.console.dll, AssemblyResolver.OnResolve: Resolved assembly: Microsoft.Extensions.DependencyModel, from path: C:\Program Files\dotnet\sdk\9.0.306\Microsoft.Extensions.DependencyModel.dll
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990149891, vstest.console.dll, DotnetTestHostmanager: Runtimeconfig.dev.json C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.runtimeconfig.dev.json does not exist.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990151425, vstest.console.dll, DotnetTestHostmanager: Runtimeconfig.dev.json C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.runtimeconfig.dev.json does not exist.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990152851, vstest.console.dll, DotnetTestHostManager: Found testhost.dll next to runner executable: C:\Program Files\dotnet\sdk\9.0.306\testhost.dll.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990153216, vstest.console.dll, DotnetTestHostmanager: Adding  --additional-deps "C:\Program Files\dotnet\sdk\9.0.306\testhost.deps.json" in args
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990153545, vstest.console.dll, DotnetTestHostmanager: Adding  --additionalprobingpath "C:\Program Files\dotnet\sdk\9.0.306" in args
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990153908, vstest.console.dll, DotnetTestHostmanager: Current process architetcure 'X64'
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990155989, vstest.console.dll, DotnetTestHostmanager.LaunchTestHostAsync: Compatible muxer architecture of running process 'X64' and target architecture 'X64'
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990156302, vstest.console.dll, DotnetTestHostmanager: Full path of testhost.dll is C:\Program Files\dotnet\sdk\9.0.306\testhost.dll
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990156620, vstest.console.dll, DotnetTestHostmanager: Full path of host exe is C:\Program Files\dotnet\dotnet.exe
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.233, 10289990158125, vstest.console.dll, DotnetTestHostManager: Starting process 'C:\Program Files\dotnet\dotnet.exe' with command line 'exec --runtimeconfig "C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.runtimeconfig.json" --depsfile "C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.deps.json" --additional-deps "C:\Program Files\dotnet\sdk\9.0.306\testhost.deps.json" --additionalprobingpath "C:\Program Files\dotnet\sdk\9.0.306" "C:\Program Files\dotnet\sdk\9.0.306\testhost.dll" --port 55537 --endpoint 127.0.0.1:055537 --role client --parentprocessid 4636 --diag "C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\testrun-log.host.25-11-05_10-08-14_23025_5.txt" --tracelevel 4 --telemetryoptedin false'
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.240, 10289990224888, vstest.console.dll, Test Runtime launched
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.240, 10289990225996, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: HostProviderEvents.OnHostLaunched: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Client.ProxyOperationManager., took 0 ms.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.240, 10289990228271, vstest.console.dll, TestRequestSender.WaitForRequestHandlerConnection: waiting for connection with timeout: 90000.
+TpTrace Warning: 0 : 4636, 11, 2025/11/05, 10:08:14.267, 10289990493753, vstest.console.dll, TestHostManagerCallbacks.ErrorReceivedCallback Test host standard error line: Error:
+TpTrace Verbose: 0 : 4636, 11, 2025/11/05, 10:08:14.267, 10289990495517, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRunMessageLoggerProxy.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.Common.Logging.InternalTestLoggerEvents., took 0 ms.
+TpTrace Warning: 0 : 4636, 11, 2025/11/05, 10:08:14.267, 10289990496279, vstest.console.dll, TestHostManagerCallbacks.ErrorReceivedCallback Test host standard error line:   An assembly specified in the application dependencies manifest (testhost.deps.json) was not found:
+TpTrace Verbose: 0 : 4636, 4, 2025/11/05, 10:08:14.267, 10289990498173, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: InternalTestLoggerEvents.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger., took 0 ms.
+TpTrace Verbose: 0 : 4636, 4, 2025/11/05, 10:08:14.267, 10289990498816, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: InternalTestLoggerEvents.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger., took 0 ms.
+TpTrace Verbose: 0 : 4636, 11, 2025/11/05, 10:08:14.267, 10289990498177, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRunMessageLoggerProxy.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.Common.Logging.InternalTestLoggerEvents., took 0 ms.
+TpTrace Warning: 0 : 4636, 11, 2025/11/05, 10:08:14.267, 10289990499603, vstest.console.dll, TestHostManagerCallbacks.ErrorReceivedCallback Test host standard error line:     package: 'Newtonsoft.Json', version: '13.0.3'
+TpTrace Verbose: 0 : 4636, 11, 2025/11/05, 10:08:14.268, 10289990500142, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRunMessageLoggerProxy.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.Common.Logging.InternalTestLoggerEvents., took 0 ms.
+TpTrace Verbose: 0 : 4636, 4, 2025/11/05, 10:08:14.268, 10289990500631, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: InternalTestLoggerEvents.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger., took 0 ms.
+TpTrace Warning: 0 : 4636, 10, 2025/11/05, 10:08:14.268, 10289990502673, vstest.console.dll, TestHostManagerCallbacks.ErrorReceivedCallback Test host standard error line:     path: 'lib/net6.0/Newtonsoft.Json.dll'
+TpTrace Verbose: 0 : 4636, 12, 2025/11/05, 10:08:14.268, 10289990502720, vstest.console.dll, TestHostManagerCallbacks.StandardOutputReceivedCallback Test host standard output line: 
+TpTrace Verbose: 0 : 4636, 10, 2025/11/05, 10:08:14.268, 10289990503416, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRunMessageLoggerProxy.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.Common.Logging.InternalTestLoggerEvents., took 0 ms.
+TpTrace Verbose: 0 : 4636, 4, 2025/11/05, 10:08:14.268, 10289990503994, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: InternalTestLoggerEvents.SendMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger., took 0 ms.
+TpTrace Warning: 0 : 4636, 10, 2025/11/05, 10:08:14.268, 10289990504036, vstest.console.dll, TestHostManagerCallbacks.ErrorReceivedCallback Test host standard error line: 
+TpTrace Verbose: 0 : 4636, 10, 2025/11/05, 10:08:14.270, 10289990529206, vstest.console.dll, TestHostProvider.ExitCallBack: Host exited starting callback.
+TpTrace Error: 0 : 4636, 10, 2025/11/05, 10:08:14.271, 10289990530734, vstest.console.dll, TestHostManagerCallbacks.ExitCallBack: Testhost processId: 31028 exited with exitcode: -2147450740 error: 'Error:
+  An assembly specified in the application dependencies manifest (testhost.deps.json) was not found:
+    package: 'Newtonsoft.Json', version: '13.0.3'
+    path: 'lib/net6.0/Newtonsoft.Json.dll'
+'
+TpTrace Verbose: 0 : 4636, 10, 2025/11/05, 10:08:14.271, 10289990531383, vstest.console.dll, DotnetTestHostManager.OnHostExited: invoking OnHostExited callback
+TpTrace Verbose: 0 : 4636, 10, 2025/11/05, 10:08:14.271, 10289990533689, vstest.console.dll, CrossPlatEngine.TestHostManagerHostExited: calling on client process exit callback.
+TpTrace Information: 0 : 4636, 10, 2025/11/05, 10:08:14.271, 10289990534570, vstest.console.dll, TestRequestSender.OnClientProcessExit: Test host process exited. Standard error: Error:
+  An assembly specified in the application dependencies manifest (testhost.deps.json) was not found:
+    package: 'Newtonsoft.Json', version: '13.0.3'
+    path: 'lib/net6.0/Newtonsoft.Json.dll'
+
+TpTrace Information: 0 : 4636, 10, 2025/11/05, 10:08:14.271, 10289990535262, vstest.console.dll, SocketServer.Stop: Stop server endPoint: 127.0.0.1:55537
+TpTrace Information: 0 : 4636, 10, 2025/11/05, 10:08:14.271, 10289990535709, vstest.console.dll, SocketServer.Stop: Cancellation requested. Stopping message loop.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.271, 10289990535761, vstest.console.dll, TestRequestSender.WaitForRequestHandlerConnection: waiting took 30 ms, with timeout 90000 ms, and result 2, which is failure.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.271, 10289990536635, vstest.console.dll, Test host failed to start Test host launched:True test host exited: True
+TpTrace Verbose: 0 : 4636, 10, 2025/11/05, 10:08:14.271, 10289990536878, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: HostProviderEvents.OnHostExited: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Client.ProxyOperationManager., took 0 ms.
+TpTrace Error: 0 : 4636, 5, 2025/11/05, 10:08:14.274, 10289990561870, vstest.console.dll, ProxyExecutionManager.StartTestRun: Failed to start test run: Microsoft.VisualStudio.TestPlatform.ObjectModel.TestPlatformException: Testhost process for source(s) 'C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.dll' exited with error: Error:
+  An assembly specified in the application dependencies manifest (testhost.deps.json) was not found:
+    package: 'Newtonsoft.Json', version: '13.0.3'
+    path: 'lib/net6.0/Newtonsoft.Json.dll'
+. Please check the diagnostic logs for more information.
+   at Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Client.ProxyOperationManager.ThrowOnTestHostExited(IEnumerable`1 sources, Boolean testHostExited) in /_/src/Microsoft.TestPlatform.CrossPlatEngine/Client/ProxyOperationManager.cs:line 524
+   at Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Client.ProxyOperationManager.SetupChannel(IEnumerable`1 sources, String runSettings) in /_/src/Microsoft.TestPlatform.CrossPlatEngine/Client/ProxyOperationManager.cs:line 293
+   at Microsoft.VisualStudio.TestPlatform.CrossPlatEngine.Client.ProxyExecutionManager.InitializeTestRun(TestRunCriteria testRunCriteria, IInternalTestRunEventsHandler eventHandler) in /_/src/Microsoft.TestPlatform.CrossPlatEngine/Client/ProxyExecutionManager.cs:line 184
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.311, 10289990936856, vstest.console.dll, TestRunRequest:SendTestRunMessage: Starting.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.311, 10289990938286, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRun.LogMessages: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.TestRunResultAggregator., took 0 ms.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.311, 10289990939099, vstest.console.dll, TestRunRequest:SendTestRunMessage: Completed.
+TpTrace Verbose: 0 : 4636, 4, 2025/11/05, 10:08:14.312, 10289990942877, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: InternalTestLoggerEvents.SendTestRunMessage: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger., took 0 ms.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991022319, vstest.console.dll, TestRequestSender.EndSession: Sending end session.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991023273, vstest.console.dll, ProxyOperationManager.Close: waiting for test host to exit for 100 ms
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991023790, vstest.console.dll, SocketServer.Stop: Stop server endPoint: 127.0.0.1:55537
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991024055, vstest.console.dll, SocketServer.Stop: Cancellation requested. Stopping message loop.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991024424, vstest.console.dll, Closing the connection
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991026132, vstest.console.dll, ParallelRunEventsHandler.HandleTestRunComplete: Handling a run completion, this can be either one part of parallel run completing, or the whole parallel run completing.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991028310, vstest.console.dll, ParallelProxyExecutionManager: HandlePartialRunComplete: Total workloads = 1, Total started clients = 1 Total completed clients = 1, Run complete = True, Run canceled: False.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991028645, vstest.console.dll, ParallelProxyExecutionManager: HandlePartialRunComplete: All runs completed stopping all managers.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991028934, vstest.console.dll, ParallelOperationManager.StopAllManagers: Stopping all managers.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991029193, vstest.console.dll, ParallelOperationManager.ClearSlots: Clearing all slots. Slots should accept more work: False
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.320, 10289991029482, vstest.console.dll, ParallelOperationManager.SetOccupiedSlotCount: Setting slot counts AvailableSlotCount = 1, OccupiedSlotCount = 0.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.321, 10289991029752, vstest.console.dll, Occupied slots:
+
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.321, 10289991029970, vstest.console.dll, ParallelRunEventsHandler.HandleTestRunComplete: Whole parallel run completed.
+TpTrace Verbose: 0 : 4636, 4, 2025/11/05, 10:08:14.340, 10289991226992, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: InternalTestLoggerEvents.SendTestRunComplete: Invoking callback 1/1 for Microsoft.VisualStudio.TestPlatform.CommandLine.Internal.ConsoleLogger., took 2 ms.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.341, 10289991230509, vstest.console.dll, TestRunRequest:TestRunComplete: Starting. IsAborted:True IsCanceled:False.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.341, 10289991231825, vstest.console.dll, ParallelOperationManager.DoActionOnAllManagers: Calling an action on all managers.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.341, 10289991237547, vstest.console.dll, TestLoggerManager.HandleTestRunComplete: Ignoring as the object is disposed.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.342, 10289991240036, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRun.TestRunComplete: Invoking callback 1/2 for Microsoft.VisualStudio.TestPlatform.CommandLine.TestRunResultAggregator., took 0 ms.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.342, 10289991241081, vstest.console.dll, MulticastDelegateUtilities.SafeInvoke: TestRun.TestRunComplete: Invoking callback 2/2 for Microsoft.VisualStudio.TestPlatform.CommandLine.Processors.RunTestsArgumentExecutor+TestRunRequestEventsRegistrar., took 0 ms.
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.342, 10289991242159, vstest.console.dll, TestRunRequest:TestRunComplete: Completed.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.342, 10289991242516, vstest.console.dll, ParallelProxyExecutionManager.StartTestRunOnConcurrentManager: Execution starting. Started clients: 1
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.342, 10289991242514, vstest.console.dll, TestRunRequest.Dispose: Starting.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.342, 10289991243322, vstest.console.dll, TestRunRequest.Dispose: Completed.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.342, 10289991243386, vstest.console.dll, ProxyExecutionManager: Test host is always Lazy initialize.
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.342, 10289991243776, vstest.console.dll, TestRequestManager.RunTests: run tests completed.
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.342, 10289991244434, vstest.console.dll, TestRequestSender.InitializeCommunication: initialize communication. 
+TpTrace Information: 0 : 4636, 2, 2025/11/05, 10:08:14.342, 10289991244904, vstest.console.dll, RunTestsArgumentProcessor:Execute: Test run is completed.
+TpTrace Verbose: 0 : 4636, 2, 2025/11/05, 10:08:14.342, 10289991246317, vstest.console.dll, Executor.Execute: Exiting with exit code of 1
+TpTrace Information: 0 : 4636, 5, 2025/11/05, 10:08:14.342, 10289991247063, vstest.console.dll, SocketServer.Start: Listening on endpoint : 127.0.0.1:55538
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.343, 10289991250026, vstest.console.dll, DotnetTestHostmanager.GetTestHostProcessStartInfo: Platform environment 'X64' target architecture 'X64' framework '.NETCoreApp,Version=v8.0' OS 'Windows'
+TpTrace Verbose: 0 : 4636, 5, 2025/11/05, 10:08:14.343, 10289991251364, vstest.console.dll, DotnetTestHostmanager: Adding  --runtimeconfig "C:\Users\Eigenaar\source\Software-construction-API\Mobypark api v2\bin\Debug\net8.0\Mobypark api v2.runtimeconfig.json" in args
