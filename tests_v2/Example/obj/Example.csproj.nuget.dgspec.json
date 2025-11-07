@@ -1,7 +1,6 @@
 {
   "format": 1,
   "restore": {
-<<<<<<< HEAD
     "C:\\Users\\Eigenaar\\source\\Software-construction-API\\tests_v2\\Example\\Example.csproj": {}
   },
   "projects": {
@@ -13,19 +12,6 @@
         "projectPath": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
         "packagesPath": "C:\\Users\\Eigenaar\\.nuget\\packages\\",
         "outputPath": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\obj\\",
-=======
-    "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\tests_v2\\Example\\Example.csproj": {}
-  },
-  "projects": {
-    "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
-      "version": "1.0.0",
-      "restore": {
-        "projectUniqueName": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
-        "projectName": "Mobypark api v2",
-        "projectPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
-        "packagesPath": "C:\\Users\\borag\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\obj\\",
->>>>>>> Vehicles_Requirements
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -82,6 +68,14 @@
               "target": "Package",
               "version": "[9.0.9, )"
             },
+            "Microsoft.NET.Test.Sdk": {
+              "target": "Package",
+              "version": "[17.4.1, )"
+            },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.3, )"
+            },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
               "version": "[6.6.2, )"
@@ -120,7 +114,6 @@
         }
       }
     },
-<<<<<<< HEAD
     "C:\\Users\\Eigenaar\\source\\Software-construction-API\\tests_v2\\Example\\Example.csproj": {
       "version": "1.0.0",
       "restore": {
@@ -129,16 +122,6 @@
         "projectPath": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\tests_v2\\Example\\Example.csproj",
         "packagesPath": "C:\\Users\\Eigenaar\\.nuget\\packages\\",
         "outputPath": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\tests_v2\\Example\\obj\\",
-=======
-    "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\tests_v2\\Example\\Example.csproj": {
-      "version": "1.0.0",
-      "restore": {
-        "projectUniqueName": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\tests_v2\\Example\\Example.csproj",
-        "projectName": "Example",
-        "projectPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\tests_v2\\Example\\Example.csproj",
-        "packagesPath": "C:\\Users\\borag\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\tests_v2\\Example\\obj\\",
->>>>>>> Vehicles_Requirements
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -159,13 +142,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-<<<<<<< HEAD
               "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
                 "projectPath": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj"
-=======
-              "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
-                "projectPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj"
->>>>>>> Vehicles_Requirements
               }
             }
           }
@@ -186,11 +164,10 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "dependencies": {
-<<<<<<< HEAD
             "BCrypt.Net-Next": {
               "target": "Package",
               "version": "[4.0.3, )"
-=======
+            },
             "FluentAssertions": {
               "target": "Package",
               "version": "[8.8.0, )"
@@ -206,11 +183,14 @@
             "Microsoft.EntityFrameworkCore.InMemory": {
               "target": "Package",
               "version": "[9.0.10, )"
->>>>>>> Vehicles_Requirements
             },
             "Microsoft.NET.Test.Sdk": {
               "target": "Package",
               "version": "[18.0.0, )"
+            },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.3, )"
             },
             "coverlet.collector": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",

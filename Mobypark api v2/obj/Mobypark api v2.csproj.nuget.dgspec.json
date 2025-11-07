@@ -1,42 +1,31 @@
 {
   "format": 1,
   "restore": {
-<<<<<<< HEAD
-    "c:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {}
+    "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {}
   },
   "projects": {
-    "c:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
+    "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
+        "projectUniqueName": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
         "projectName": "Mobypark api v2",
-        "projectPath": "c:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
-        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\obj\\",
+        "projectPath": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
+        "packagesPath": "C:\\Users\\Eigenaar\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
-=======
-    "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {}
-  },
-  "projects": {
-    "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj": {
-      "version": "1.0.0",
-      "restore": {
-        "projectUniqueName": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
-        "projectName": "Mobypark api v2",
-        "projectPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
-        "packagesPath": "C:\\Users\\borag\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\obj\\",
-        "projectStyle": "PackageReference",
-        "configFilePaths": [
-          "C:\\Users\\borag\\AppData\\Roaming\\NuGet\\NuGet.Config"
->>>>>>> Vehicles_Requirements
+          "C:\\Users\\Eigenaar\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -55,7 +44,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.200"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net8.0": {
@@ -78,6 +67,14 @@
               "suppressParent": "All",
               "target": "Package",
               "version": "[9.0.9, )"
+            },
+            "Microsoft.NET.Test.Sdk": {
+              "target": "Package",
+              "version": "[17.4.1, )"
+            },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.3, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
@@ -105,24 +102,6 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.17, 8.0.17]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Host.win-x64",
-              "version": "[8.0.17, 8.0.17]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.17, 8.0.17]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.17, 8.0.17]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -131,11 +110,7 @@
               "privateAssets": "all"
             }
           },
-<<<<<<< HEAD
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.201/PortableRuntimeIdentifierGraph.json"
-=======
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.205/PortableRuntimeIdentifierGraph.json"
->>>>>>> Vehicles_Requirements
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
