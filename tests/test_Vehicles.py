@@ -2,11 +2,11 @@ import unittest
 import pytest
 import requests
 import json
-
+import os
 class TestAPI(unittest.TestCase):
     def test_Unautorized_Vehicles(self):
         _data = {
-            'url': 'http://localhost:8000/vehicles',
+            'url': "http://localhost:5151",
             'api_key': 'a1b2c3d4e5',
         }
         url = _data['url']
@@ -22,7 +22,7 @@ class TestAPI(unittest.TestCase):
 
     def test_Login(self):
         # Setup login data
-        url = "http://localhost:8000/login"
+        url = "http://localhost:5151/login"
         login_data = {
             "username": "cindy.leenders42",
             "password": "6b37d1ec969838d29cb611deaff50a6b"
@@ -52,7 +52,7 @@ class TestAPI(unittest.TestCase):
 
     def test_retrieve_vehicle_status(self):
         # Setup login data
-        url = "http://localhost:8000/login"
+        url = "http://localhost:5151/login"
         login_data = {
             "username": "cindy.leenders42",
             "password": "6b37d1ec969838d29cb611deaff50a6b"
@@ -71,7 +71,7 @@ class TestAPI(unittest.TestCase):
         print("Session token:", token)
 
         # Step 2: Use token in Authorization header for /vehicles
-        vehicles_url = "http://localhost:8000/vehicles"
+        vehicles_url = "http://localhost:5151/vehicles"
 
         response = requests.get(
             vehicles_url,
@@ -86,7 +86,7 @@ class TestAPI(unittest.TestCase):
 
     def test_retrieve_vehicle_UserId(self):
         # Setup login data
-        url = "http://localhost:8000/login"
+        url = "http://localhost:5151/login"
         login_data = {
             "username": "cindy.leenders42",
             "password": "6b37d1ec969838d29cb611deaff50a6b"
@@ -105,7 +105,7 @@ class TestAPI(unittest.TestCase):
         print("Session token:", token)
 
         # Step 2: Use token in Authorization header for /vehicles
-        vehicles_url = "http://localhost:8000/vehicles"
+        vehicles_url = "http://localhost:5151/vehicles"
 
         response = requests.get(
             vehicles_url,
