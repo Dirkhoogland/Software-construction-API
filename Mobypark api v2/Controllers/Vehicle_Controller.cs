@@ -39,13 +39,18 @@ namespace Mobypark_api_v2.Controllers
             return  IsValid.IsMatch(licensePlate);
         }
         [HttpGet("ByUserId/{user_id}")]
-        public async Task<IActionResult> GetByUserId(long user_id)
+        public async Task<IActionResult> GetByUserId(int user_id)
         {
+            User? user = await _context.Users
+                .FindAsync(user_id);
+
+            if(user == null) { return NotFound($"User with ID: {user_id} does not exist"); }
+            
             Vehicle[] Vehicles = await _context.Vehicles
                 .Where(V => V.UserId == user_id)
                 .ToArrayAsync();
 
-            if (Vehicles is null || Vehicles.Length == 0) return NotFound("No vehicles found");
+            if (Vehicles is null || Vehicles.Length == 0) return NotFound("No vehicle registered");
 
             return Ok(Vehicles);
         }
