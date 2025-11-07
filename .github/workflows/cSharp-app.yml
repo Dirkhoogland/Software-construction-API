@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development", "CI_initialization" ]
+    branches: [ "Development"]
   pull_request:
-    branches: [ "Development", "CI_initialization" ]
+    branches: [ "Development"]
 
 jobs:
   build:
@@ -17,14 +17,21 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
-
+          
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
 
       - name: Restore
         run: dotnet restore
         working-directory: ./Mobypark api v2
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore --verbosity minimal
+        run: dotnet build  --no-restore --verbosity minimal
         working-directory: ./Mobypark api v2
         
 
