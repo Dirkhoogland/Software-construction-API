@@ -8,3 +8,5 @@
 /Mobypark api v2/bin
 *.dll
 *.json
+*.bin
+*.obj
