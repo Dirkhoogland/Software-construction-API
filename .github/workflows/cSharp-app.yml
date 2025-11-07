@@ -76,9 +76,9 @@ jobs:
       - name: Clear NuGet cache
         run: dotnet nuget locals all --clear
 
-      - name: Restore dependencies
+      - name: Restore Example test project dependencies
         run: dotnet restore
-        working-directory: ./Mobypark api v2
+        working-directory: ./tests_v2/Example
 
       - name: Build tests
         run: dotnet build --configuration Release --no-restore
