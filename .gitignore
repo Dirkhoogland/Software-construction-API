@@ -1,0 +1,15 @@
+*.vsidx
+*.db
+*.db-shm
+*.db
+*.db-wal
+
+/Mobypark api v2/obj
+/Mobypark api v2/bin
+*.dll
+*.json
+*.bin
+/Mobypark api v2/obj
+*.editorconfig
+*.cache
+*.v2
