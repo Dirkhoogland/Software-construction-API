@@ -17,6 +17,11 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
+
+      - name: Remove corrupted build folders
+        run: |
+          rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
+          rm -rf "./tests_v2/Example/obj" "./tests_v2/Example/bin"
       
       - name: Clean projects
         run: |
