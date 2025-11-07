@@ -9,4 +9,7 @@
 *.dll
 *.json
 *.bin
-*.obj
+/Mobypark api v2/obj
+*.editorconfig
+*.cache
+*.v2
