@@ -18,8 +18,10 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       
-      - name: Clean packages
-        run: dotnet clean
+      - name: Clean projects
+        run: |
+            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
+            dotnet clean "./tests_v2/Example/Example.csproj"
           
       - name: Clear NuGet cache
         run: dotnet nuget locals all --clear
