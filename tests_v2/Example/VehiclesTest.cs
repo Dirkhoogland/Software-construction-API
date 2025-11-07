@@ -237,7 +237,7 @@ namespace Example
             Assert.True(response.Value.ToString().Contains($"Not a valid License Plate format."));
         }
         [Fact]
-        public async Task NewVehicle_AddVehicles_StsCodes()
+        public async Task NewVehicle_AddVehicles_StatusCodes()
         {
             // Arrange
             User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };

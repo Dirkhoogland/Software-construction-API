@@ -38,7 +38,6 @@ namespace Mobypark_api_v2.Controllers
                 { return false; }
             return  IsValid.IsMatch(licensePlate);
         }
-
         [HttpGet("ByUserId/{user_id}")]
         public async Task<IActionResult> GetByUserId(long user_id)
         {
