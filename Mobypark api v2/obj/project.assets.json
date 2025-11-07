@@ -3970,11 +3970,16 @@
     ]
   },
   "packageFolders": {
+<<<<<<< HEAD
     "C:\\Users\\User\\.nuget\\packages\\": {}
+=======
+    "C:\\Users\\borag\\.nuget\\packages\\": {}
+>>>>>>> Vehicles_Requirements
   },
   "project": {
     "version": "1.0.0",
     "restore": {
+<<<<<<< HEAD
       "projectUniqueName": "C:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
       "projectName": "Mobypark api v2",
       "projectPath": "C:\\Users\\User\\Documents\\GitHub\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
@@ -3983,6 +3988,16 @@
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
+=======
+      "projectUniqueName": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
+      "projectName": "Mobypark api v2",
+      "projectPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",
+      "packagesPath": "C:\\Users\\borag\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\borag\\Downloads\\Shool_2025-2026\\Process_analisis - Project E\\Software-construction-API\\GitHub\\api - 7\\Software-construction-API\\Mobypark api v2\\obj\\",
+      "projectStyle": "PackageReference",
+      "configFilePaths": [
+        "C:\\Users\\borag\\AppData\\Roaming\\NuGet\\NuGet.Config"
+>>>>>>> Vehicles_Requirements
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -4056,6 +4071,24 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[8.0.17, 8.0.17]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Host.win-x64",
+            "version": "[8.0.17, 8.0.17]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.17, 8.0.17]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[8.0.17, 8.0.17]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -4064,7 +4097,11 @@
             "privateAssets": "all"
           }
         },
+<<<<<<< HEAD
         "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.201/PortableRuntimeIdentifierGraph.json"
+=======
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.205/PortableRuntimeIdentifierGraph.json"
+>>>>>>> Vehicles_Requirements
       }
     }
   }
