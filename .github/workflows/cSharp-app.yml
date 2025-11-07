@@ -45,10 +45,20 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
+          
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+      - name: Clear NuGet cache
+        run: dotnet nuget locals all --clear
 
       - name: Restore dependencies
         run: dotnet restore
-        working-directory: ./tests_v2/Example # this directory was used for testing workflow, rename this to diffrent dir if you want.
+        working-directory: ./Mobypark api v2
 
       - name: Build tests
         run: dotnet build --configuration Release --no-restore
