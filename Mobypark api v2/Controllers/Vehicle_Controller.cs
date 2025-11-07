@@ -62,7 +62,7 @@ namespace Mobypark_api_v2.Controllers
                 .Where(V => V.ID == id)
                 .FirstOrDefaultAsync();
 
-            if (Vehicle is null) return NotFound("No vehicles found");
+            if (Vehicle is null) return NotFound($"No vehicle with id {id} found");
 
             return Ok(Vehicle);
         }
@@ -111,7 +111,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return Ok(vehicle);
+            return StatusCode(201, vehicle);
         }
         [HttpPut("EDIT/Vehicle/{user_id}")]
         public async Task<IActionResult> EditVechicle(int user_id, [FromBody] Vehicle newData)
@@ -142,7 +142,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return Ok(vehicle + " => " + newData);
+            return StatusCode(201, vehicle + "\n ↓ \n" + newData);
         }
         [HttpDelete("DELETE/Vehicle/{id}")]
         // Request body example
