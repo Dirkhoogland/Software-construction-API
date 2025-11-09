@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 
 namespace Example
@@ -1170,24 +1171,229 @@ namespace Example
             Assert.Equal($"{existing}\n ↓ \n{newData}", result.Value);
         }
         [Fact]
-        public async Task DeleteVehicle_ShouldRemoveFromDatabase()
+        public async Task EditVehicle_NotFound_StatusCode()
         {
             // Arrange
-            
-            var vehicle = new Vehicle { ID = 5, UserId = 1, LicensePlate = "DEL001" };
-            _context.Vehicles.Add(vehicle);
+            var newData = new Vehicle
+            {
+                LicensePlate = "NEW123",
+                Make = "Tesla",
+                Model = "Model 3",
+                Color = "Red",
+                Year = 2025,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            // Act
+            var result = await _controller.EditVechicle(999, newData) as ObjectResult;
+
+            // Assert
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+        [Fact]
+        public async Task EditVehicle_NotFound_Message()
+        {
+            // Arrange
+            var newData = new Vehicle
+            {
+                LicensePlate = "NEW123",
+                Make = "Tesla",
+                Model = "Model 3",
+                Color = "Red",
+                Year = 2025,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            // Act
+            int id = 999;
+            var result = await _controller.EditVechicle(id, newData) as ObjectResult;
+
+            // Assert
+            Assert.Equal($"No matching vehicle found to edit with ID of {id}", result.Value);
+        }
+        [Fact]
+        public async Task EditVehicle_UpdatesPersistInDatabase()
+        {
+            // Arrange
+            var existing = new Vehicle
+            {
+                ID = 1,
+                UserId = 2,
+                LicensePlate = "OLD123",
+                Make = "Honda"
+            };
+            _context.Vehicles.Add(existing);
+            await _context.SaveChangesAsync();
+
+            var newData = new Vehicle
+            {
+                LicensePlate = "NEW999",
+                Make = "Tesla",
+                Model = "Cybertruck",
+                Color = "Silver",
+                Year = 2025,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            // Act
+            await _controller.EditVechicle(2, newData);
+            var updated = _context.Vehicles.First(v => v.UserId == 2);
+
+            // Assert
+            Assert.Equal("NEW999", updated.LicensePlate);
+            Assert.Equal("Tesla", updated.Make);
+            Assert.Equal("Cybertruck", updated.Model);
+            Assert.Equal("Silver", updated.Color);
+            Assert.Equal(2025, updated.Year);
+        }
+        [Fact]
+        public async Task DeleteVehicle_CleanUp_db()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            User Bowser = new User() { Username = "Bowser", Email = "Nitendo@EvilMark.com", Password = "Peaches", Role = "User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+            _context.Users.Add(Bowser);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                await _controller.NewVechicle(car);
+            }
+
+            Assert.Equal(4, _context.Vehicles.Count());
+
+            for (int toDelete = 1; toDelete < 5; toDelete++)
+            {
+                await _controller.DeleteVehicle(toDelete);
+            }
+
+            Assert.Equal(0, _context.Vehicles.Count());
+        }
+        [Fact]
+        public async Task DeleteVehicle_StatusCode()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            User Bowser = new User() { Username = "Bowser", Email = "Nitendo@EvilMark.com", Password = "Peaches", Role = "User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+            _context.Users.Add(Bowser);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                await _controller.NewVechicle(car);
+            }
+
+
+            for (int toDelete = 1; toDelete < 5; toDelete++)
+            {
+                var result = await _controller.DeleteVehicle(toDelete) as ObjectResult;
+                Assert.Equal(200, result.StatusCode);
+            }
+        }
+        [Fact]
+        public async Task DeleteVehicle_Message()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            User Bowser = new User() { Username = "Bowser", Email = "Nitendo@EvilMark.com", Password = "Peaches", Role = "User", Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+            _context.Users.Add(Bowser);
+
+            Vehicle[] vehicles =
+            {
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
+                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+            };
+
+            foreach (Vehicle car in vehicles)
+            {
+                _controller.NewVechicle(car);
+            }
+
+
+            for (int toDelete = 1; toDelete < 5; toDelete++)
+            {
+                Vehicle show = _context.Vehicles.FirstOrDefault();
+                var result = await _controller.DeleteVehicle(toDelete) as ObjectResult;
+                Assert.Equal($"DELETE Succes:\n{show}", result.Value);
+            }
+        }
+        [Fact]
+        public async Task DeleteVehicle_NotFound_StatusCode()
+        {
+            // Act
+            var result = await _controller.DeleteVehicle(999) as ObjectResult;
+
+            // Assert
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+        [Fact]
+        public async Task DeleteVehicle_NotFound_Message()
+        {
+            // Act
+            var result = await _controller.DeleteVehicle(999) as ObjectResult;
+
+            // Assert
+            Assert.Equal("No matching vehicle found to delete", result.Value);
+        }
+        [Fact]
+        public async Task DeleteVehicle_RemovesFromDatabase()
+        {
+            // Arrange
+            var car = new Vehicle()
+            {
+                ID = 10,
+                UserId = 5,
+                LicensePlate = "TEMPDEL",
+                Make = "Test",
+                Model = "DeleteMe",
+                Color = "Gray",
+                Year = 2020,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Vehicles.Add(car);
             await _context.SaveChangesAsync();
 
             // Act
-            var result = await _controller.DeleteVechicle(5);
+            await _controller.DeleteVehicle(10);
 
             // Assert
-            var okResult = result as OkObjectResult;
-            okResult.Should().NotBeNull();
-
-            var exists = await _context.Vehicles.AnyAsync(v => v.ID == 5);
-            exists.Should().BeFalse();
+            Assert.False(_context.Vehicles.Any(v => v.ID == 10));
         }
+        [Fact]
+        public async Task DeleteVehicle_ReturnsNoContentStatus()
+        {
+            var car = new Vehicle { ID = 1, UserId = 1, LicensePlate = "DEL204", Make = "Test" };
+            _context.Vehicles.Add(car);
+            await _context.SaveChangesAsync();
 
+            var result = await _controller.DeleteVehicle(1);
+
+            Assert.IsType<OkObjectResult>(result);
+        }
     }
 }

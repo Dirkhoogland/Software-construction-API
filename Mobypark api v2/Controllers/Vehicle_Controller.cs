@@ -114,13 +114,13 @@ namespace Mobypark_api_v2.Controllers
             return StatusCode(201, vehicle);
         }
         [HttpPut("EDIT/Vehicle/{user_id}")]
-        public async Task<IActionResult> EditVechicle(int user_id, [FromBody] Vehicle newData)
+        public async Task<IActionResult> EditVechicle(int vehicle_id, [FromBody] Vehicle newData)
         {
             Vehicle? vehicle = _context.Vehicles
-                .Where(v => v.UserId == user_id)
+                .Where(v => v.ID == vehicle_id)
                 .FirstOrDefault();
 
-            if (vehicle == null) { return NotFound("No matching vehicle found to edit"); }
+            if (vehicle == null) { return NotFound($"No matching vehicle found to edit with ID of {vehicle_id}"); }
 
             try
             {
@@ -155,7 +155,7 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> DeleteVechicle(int id)
+        public async Task<IActionResult> DeleteVehicle(int id)
         {
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.ID == id)
@@ -177,7 +177,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return Ok(vehicle);
+            return Ok($"DELETE Succes:\n{vehicle}");
         }
 
         // Request body example
