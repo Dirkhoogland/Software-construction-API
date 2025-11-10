@@ -39,13 +39,18 @@ namespace Mobypark_api_v2.Controllers
             return  IsValid.IsMatch(licensePlate);
         }
         [HttpGet("ByUserId/{user_id}")]
-        public async Task<IActionResult> GetByUserId(long user_id)
+        public async Task<IActionResult> GetByUserId(int user_id)
         {
+            User? user = await _context.Users
+                .FindAsync(user_id);
+
+            if(user == null) { return NotFound($"User with ID: {user_id} does not exist"); }
+            
             Vehicle[] Vehicles = await _context.Vehicles
                 .Where(V => V.UserId == user_id)
                 .ToArrayAsync();
 
-            if (Vehicles is null || Vehicles.Length == 0) return NotFound("No vehicles found");
+            if (Vehicles is null || Vehicles.Length == 0) return NotFound("No vehicle registered");
 
             return Ok(Vehicles);
         }
@@ -57,7 +62,7 @@ namespace Mobypark_api_v2.Controllers
                 .Where(V => V.ID == id)
                 .FirstOrDefaultAsync();
 
-            if (Vehicle is null) return NotFound("No vehicles found");
+            if (Vehicle is null) return NotFound($"No vehicle with id {id} found");
 
             return Ok(Vehicle);
         }
@@ -106,16 +111,16 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return Ok(vehicle);
+            return StatusCode(201, vehicle);
         }
         [HttpPut("EDIT/Vehicle/{user_id}")]
-        public async Task<IActionResult> EditVechicle(int user_id, [FromBody] Vehicle newData)
+        public async Task<IActionResult> EditVechicle(int vehicle_id, [FromBody] Vehicle newData)
         {
             Vehicle? vehicle = _context.Vehicles
-                .Where(v => v.UserId == user_id)
+                .Where(v => v.ID == vehicle_id)
                 .FirstOrDefault();
 
-            if (vehicle == null) { return NotFound("No matching vehicle found to edit"); }
+            if (vehicle == null) { return NotFound($"No matching vehicle found to edit with ID of {vehicle_id}"); }
 
             try
             {
@@ -137,7 +142,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return Ok(vehicle + " => " + newData);
+            return StatusCode(201, vehicle + "\n ↓ \n" + newData);
         }
         [HttpDelete("DELETE/Vehicle/{id}")]
         // Request body example
@@ -150,7 +155,7 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> DeleteVechicle(int id)
+        public async Task<IActionResult> DeleteVehicle(int id)
         {
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.ID == id)
@@ -172,7 +177,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return Ok(vehicle);
+            return Ok($"DELETE Succes:\n{vehicle}");
         }
 
         // Request body example
