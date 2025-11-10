@@ -1,10 +1,27 @@
+# DB / index files
 *.vsidx
 *.db
 *.db-shm
-*.db
 *.db-wal
 
-/Mobypark api v2/obj
-/Mobypark api v2/bin
+# Project folder with spaces (escape spaces)
+# Backslashes escape spaces in .gitignore patterns
+/Mobypark\ api\ v2/obj/
+/Mobypark\ api\ v2/bin/
+
+# General artifacts
 *.dll
 *.json
+*.bin
+*.cache
+*.v2
+*.editorconfig
+
+# Ignore bin/obj globally for any project folders
+**/bin/
+**/obj/
+
+# Visual Studio / .NET common
+.vs/
+*.user
+*.suo

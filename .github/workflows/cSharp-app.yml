@@ -17,6 +17,16 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
+
+      - name: Remove corrupted build folders
+        run: |
+          rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
+          rm -rf "./tests_v2/Example/obj" "./tests_v2/Example/bin"
+      
+      - name: Clean projects
+        run: |
+            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
+            dotnet clean "./tests_v2/Example/Example.csproj"
           
       - name: Clear NuGet cache
         run: dotnet nuget locals all --clear
@@ -45,10 +55,30 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
+          
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
 
-      - name: Restore dependencies
+      - name: Remove corrupted build folders
+        run: |
+          rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
+          rm -rf "./tests_v2/Example/obj" "./tests_v2/Example/bin"
+      
+      - name: Clean projects
+        run: |
+            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
+            dotnet clean "./tests_v2/Example/Example.csproj"
+      - name: Clear NuGet cache
+        run: dotnet nuget locals all --clear
+
+      - name: Restore Example test project dependencies
         run: dotnet restore
-        working-directory: ./tests_v2/Example # this directory was used for testing workflow, rename this to diffrent dir if you want.
+        working-directory: ./tests_v2/Example
 
       - name: Build tests
         run: dotnet build --configuration Release --no-restore

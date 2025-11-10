@@ -1,4 +1,6 @@
-﻿namespace Example
+﻿using Xunit;
+
+namespace Example
 {
     public class UnitTest2
     {
