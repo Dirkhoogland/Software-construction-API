@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2;
 using Mobypark_api_v2.Services;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,32 @@ builder.Services.AddScoped<IUserStore, UserStore>();
 builder.Services.AddScoped<ISessionStore, SessionStore>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    // Add Session-Token header security so Swagger shows an Authorize button
+    c.AddSecurityDefinition("SessionToken", new OpenApiSecurityScheme
+    {
+        Name = "Session-Token", // Custom header name for session token
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Description = "Session token returned from /login"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "SessionToken"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // Remove duplicate AddDbContext; DB creation/updates are handled via EF Core migrations only
 

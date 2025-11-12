@@ -38,5 +38,15 @@ namespace Mobypark_api_v2
             var session = await _context.Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.Token == token);
             return session != null && session.DateTimeExp > DateTime.UtcNow;
         }
+
+        public async Task UpdateUsernameAsync(string token, string newUsername)
+        {
+            var existing = await _context.Sessions.FirstOrDefaultAsync(s => s.Token == token);
+            if (existing != null)
+            {
+                existing.Username = newUsername;
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 }

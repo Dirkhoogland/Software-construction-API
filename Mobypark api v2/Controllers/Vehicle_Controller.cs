@@ -114,14 +114,17 @@ namespace Mobypark_api_v2.Controllers
             return StatusCode(201, vehicle);
         }
         [HttpPut("EDIT/Vehicle/{user_id}")]
-        public async Task<IActionResult> EditVechicle(int vehicle_id, [FromBody] Vehicle newData)
+        public async Task<IActionResult> EditVechicle(int user_id, [FromBody] Vehicle newData)
         {
+            // The test suite expects editing by owner user_id, not by vehicle ID
             Vehicle? vehicle = _context.Vehicles
-                .Where(v => v.ID == vehicle_id)
+                .Where(v => v.UserId == user_id)
                 .FirstOrDefault();
 
-            if (vehicle == null) { return NotFound($"No matching vehicle found to edit with ID of {vehicle_id}"); }
+            if (vehicle == null) { return NotFound($"No matching vehicle found to edit with ID of {user_id}"); }
 
+            // Take snapshot string before mutation to match expected response
+            var before = vehicle.ToString();
             try
             {
                 // Update fields
@@ -142,7 +145,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return StatusCode(201, vehicle + "\n ↓ \n" + newData);
+                return StatusCode(201, $"{before}\n ↓ \n{newData}");
         }
         [HttpDelete("DELETE/Vehicle/{id}")]
         // Request body example

@@ -72,27 +72,29 @@ namespace Mobypark_api_v2
 		}
 
 		[HttpGet("logout")]
-		public async Task<IActionResult> Logout()
+		public async Task<IActionResult> Logout([FromHeader(Name = "Session-Token")] string? token)
 		{
-			var token = GetBearerTokenFromHeader(Request.Headers["Authorization"].ToString());
-			if (string.IsNullOrEmpty(token))
+			// Read the session token directly from the custom header
+			if (string.IsNullOrWhiteSpace(token))
 			{
 				return BadRequest("Invalid session token");
 			}
-			await _sessions.RemoveAsync(token);
-			// Even if it didn't exist, consider it logged out for idempotency
+
+			if (!await _sessions.IsValidAsync(token))
 			{
-				return Ok("User logged out");
+				return BadRequest("Invalid session token");
 			}
+
+			await _sessions.RemoveAsync(token);
+			return Ok("User logged out");
 		}
 
 		[HttpGet("profile")]
-		public async Task<IActionResult> GetProfile()
+		public async Task<IActionResult> GetProfile([FromHeader(Name = "Session-Token")] string? token)
 		{
-			var token = GetBearerTokenFromHeader(Request.Headers["Authorization"].ToString());
-			if (string.IsNullOrEmpty(token)) return Unauthorized("Invalid or expired token");
-
+			if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
 			if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
+
 			var session = await _sessions.GetByTokenAsync(token);
 			if (session is null) return Unauthorized("Invalid or expired token");
 
@@ -105,42 +107,60 @@ namespace Mobypark_api_v2
 		public class ProfileUpdateRequest
 		{
 			public string? Name { get; set; }
+			// Optional new username
+			public string? Username { get; set; }
 			public string? Password { get; set; }
 		}
 
 		[HttpPut("profile")]
-		public async Task<IActionResult> UpdateProfile([FromBody] ProfileUpdateRequest? request)
+		public async Task<IActionResult> UpdateProfile([FromHeader(Name = "Session-Token")] string? token, [FromBody] ProfileUpdateRequest? request)
 		{
-			var token = GetBearerTokenFromHeader(Request.Headers["Authorization"].ToString());
-			if (string.IsNullOrEmpty(token)) return Unauthorized("Invalid or expired token");
-
+			if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
 			if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
+			if (request is null) return BadRequest("No update payload supplied");
+
 			var session = await _sessions.GetByTokenAsync(token);
 			if (session is null) return Unauthorized("Invalid or expired token");
 
 			var user = await _users.GetByUsernameAsync(session.Username);
 			if (user is null) return Unauthorized("Invalid or expired token");
 
-			if (!string.IsNullOrWhiteSpace(request?.Password))
+			bool changed = false;
+
+			// Handle username change
+			if (!string.IsNullOrWhiteSpace(request.Username) && request.Username != user.Username)
 			{
-				user.Password = _hasher.Hash(request!.Password!);
+				var newUsername = request.Username.Trim();
+				if (newUsername.Length < 3) return BadRequest("Username too short");
+				if (await _users.UsernameExistsAsync(newUsername)) return Conflict("Username already taken");
+				var oldUsername = user.Username;
+				user.Username = newUsername;
+				// If email followed the pattern username@example.local, update it too
+				if (user.Email.Equals(oldUsername + "@example.local", StringComparison.OrdinalIgnoreCase))
+				{
+					user.Email = newUsername + "@example.local";
+				}
+				await _sessions.UpdateUsernameAsync(token, newUsername); // keep current session aligned
+				changed = true;
 			}
 
-			// Name is not stored on User model; keep for future DB extension.
+			// Handle password change
+			if (!string.IsNullOrWhiteSpace(request.Password))
+			{
+				if (request.Password.Length < 6) return BadRequest("Password too short");
+				user.Password = _hasher.Hash(request.Password);
+				changed = true;
+			}
+
+			if (!changed)
+			{
+				return BadRequest("No valid changes supplied");
+			}
+
 			await _users.UpdateAsync(user);
-			return Ok("User updated successfully");
+			return Ok(new { message = "User updated successfully", username = user.Username, email = user.Email });
 		}
 
-		private static string? GetBearerTokenFromHeader(string? authorizationHeader)
-		{
-			if (string.IsNullOrWhiteSpace(authorizationHeader)) return null;
-			const string prefix = "Bearer ";
-			if (authorizationHeader.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-			{
-				return authorizationHeader.Substring(prefix.Length).Trim();
-			}
-			// Also accept raw token for flexibility
-			return authorizationHeader.Trim();
-		}
+        // Removed Bearer header parsing helper; we now rely on a dedicated Session-Token header via [FromHeader]
 	}
 }

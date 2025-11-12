@@ -1164,11 +1164,13 @@ namespace Example
                 CreatedAt = DateTime.UtcNow
             };
 
+            // capture immutable snapshot BEFORE edit to avoid EF tracking side-effects
+            var before = existing.ToString();
             // Act
             var result = await _controller.EditVechicle(2, newData) as ObjectResult;
 
             // Assert
-            Assert.Equal($"{existing}\n ↓ \n{newData}", result.Value);
+            Assert.Equal($"{before}\n ↓ \n{newData}", result.Value);
         }
         [Fact]
         public async Task EditVehicle_NotFound_StatusCode()

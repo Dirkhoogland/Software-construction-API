@@ -8,5 +8,7 @@ namespace Mobypark_api_v2
         Task AddAsync(Session session);
         Task RemoveAsync(string token);
         Task<bool> IsValidAsync(string token);
+        // Update only the username for a given session token (used when user renames username)
+        Task UpdateUsernameAsync(string token, string newUsername);
     }
 }
