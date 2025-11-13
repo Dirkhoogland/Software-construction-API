@@ -113,18 +113,37 @@ namespace Mobypark_api_v2.Controllers
 
             return StatusCode(201, vehicle);
         }
-        [HttpPut("EDIT/Vehicle/{user_id}")]
-        public async Task<IActionResult> EditVechicle(int user_id, [FromBody] Vehicle newData)
+         [HttpPut("EDIT/Vehicle")]
+        public async Task<IActionResult> EditVechicle([FromBody] Vehicle newData)
         {
-            // The test suite expects editing by owner user_id, not by vehicle ID
+            if (newData.ID == null)
+            {
+                return BadRequest("The new Vehicle object must have a provided ID of replacement object");
+            }
+            User? user = _context.Users.Find(newData.UserId);
+
+            if (user == null) { return NotFound($"No User found with ID {newData.UserId}"); }
+
+
             Vehicle? vehicle = _context.Vehicles
-                .Where(v => v.UserId == user_id)
+                .Where(v => v.UserId == newData.UserId && v.ID == newData.ID)
                 .FirstOrDefault();
 
-            if (vehicle == null) { return NotFound($"No matching vehicle found to edit with ID of {user_id}"); }
+            if (vehicle == null) { return NotFound($"No matching vehicle found with ID {newData.ID} found at user of {user.ID}.\ncheck if its the right owner."); }
 
-            // Take snapshot string before mutation to match expected response
-            var before = vehicle.ToString();
+            var oldVehicle = new Vehicle
+                {
+                    ID = vehicle.ID,
+                    UserId = vehicle.UserId,
+                    LicensePlate = vehicle.LicensePlate,
+                    Make = vehicle.Make,
+                    Model = vehicle.Model,
+                    Color = vehicle.Color,
+                    Year = vehicle.Year,
+                    CreatedAt = vehicle.CreatedAt
+                }; 
+                // for message display
+            
             try
             {
                 // Update fields
@@ -145,7 +164,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-                return StatusCode(201, $"{before}\n ↓ \n{newData}");
+            return Ok(oldVehicle + "\n ↓ \n" + newData);
         }
         [HttpDelete("DELETE/Vehicle/{id}")]
         // Request body example
