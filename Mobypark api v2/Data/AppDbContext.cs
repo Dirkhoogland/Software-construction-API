@@ -200,6 +200,69 @@ namespace Mobypark_api_v2.Data
                     Hash = "hash-bob-004"
                 }
             );
+
+            // ----------------------
+            // Seed Vehicles (5 total)
+            // - 3 vehicles owned by Alice (UserId = 1)
+            // - 2 vehicles owned by Bob (UserId = 2)
+            // ----------------------
+            modelBuilder.Entity<Vehicle>().HasData(
+                new Vehicle
+                {
+                    ID = 1,
+                    UserId = 1,
+                    LicensePlate = "ALC-1001",
+                    Make = "Toyota",
+                    Model = "Corolla",
+                    Color = "Blue",
+                    Year = 2018,
+                    CreatedAt = new DateTime(2023, 3, 12)
+                },
+                new Vehicle
+                {
+                    ID = 2,
+                    UserId = 1,
+                    LicensePlate = "ALC-1002",
+                    Make = "Honda",
+                    Model = "Civic",
+                    Color = "White",
+                    Year = 2020,
+                    CreatedAt = new DateTime(2024, 6, 5)
+                },
+                new Vehicle
+                {
+                    ID = 3,
+                    UserId = 1,
+                    LicensePlate = "ALC-1003",
+                    Make = "Ford",
+                    Model = "Focus",
+                    Color = "Gray",
+                    Year = 2016,
+                    CreatedAt = new DateTime(2022, 11, 1)
+                },
+                new Vehicle
+                {
+                    ID = 4,
+                    UserId = 2,
+                    LicensePlate = "BOB-2001",
+                    Make = "Tesla",
+                    Model = "Model 3",
+                    Color = "Red",
+                    Year = 2021,
+                    CreatedAt = new DateTime(2024, 1, 20)
+                },
+                new Vehicle
+                {
+                    ID = 5,
+                    UserId = 2,
+                    LicensePlate = "BOB-2002",
+                    Make = "Volkswagen",
+                    Model = "Golf",
+                    Color = "Black",
+                    Year = 2015,
+                    CreatedAt = new DateTime(2019, 7, 15)
+                }
+            );
         }
     }
 }
