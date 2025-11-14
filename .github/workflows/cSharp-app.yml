@@ -123,19 +123,13 @@ jobs:
           set -o pipefail
           if command -v curl >/dev/null 2>&1; then
             curl -sSf http://localhost:8000/swagger/ || (echo "Smoke test failed, outputting server log:" && tail -n +1 api-server.log && exit 1)
-#           else
-#             python - <<'PY'
+          else
+            python - <<'PY'
             
-# try:
-#     urllib.request.urlopen('http://localhost:8000/swagger/').read()
-# except Exception as e:
-#     print('Smoke test failed:', e)
-#     print(open('api-server.log','r').read())
-#     sys.exit(1)
-# PY
-#           fi
-
-#       - name: Stop Python API server
-#         if: always()
-#         run: |
-#           if [ -f api-server.pid ]; then kill $(cat api-server.pid) || true; fi
+try:
+    urllib.request.urlopen('http://localhost:8000/swagger/').read()
+except Exception as e:
+    print('Smoke test failed:', e)
+    print(open('api-server.log','r').read())
+    sys.exit(1)
+PY
