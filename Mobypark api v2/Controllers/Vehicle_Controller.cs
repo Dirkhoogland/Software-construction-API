@@ -77,7 +77,7 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> NewVechicle([FromBody] Vehicle vehicle)
+        public async Task<IActionResult> NewVehicle([FromBody] Vehicle vehicle)
         {
             string[] format_displays =
             {
@@ -113,8 +113,8 @@ namespace Mobypark_api_v2.Controllers
 
             return StatusCode(201, vehicle);
         }
-         [HttpPut("EDIT/Vehicle")]
-        public async Task<IActionResult> EditVechicle([FromBody] Vehicle newData)
+        [HttpPut("EDIT/Vehicle")]
+        public async Task<IActionResult> EditVehicle([FromBody] Vehicle newData)
         {
             if (newData.ID == null)
             {
@@ -164,7 +164,7 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return Ok(oldVehicle + "\n ↓ \n" + newData);
+            return Ok("EDIT Succes\n"+ oldVehicle + "\n ↓ \n" + newData);
         }
         [HttpDelete("DELETE/Vehicle/{id}")]
         // Request body example
