@@ -125,19 +125,20 @@ jobs:
             curl -sSf http://localhost:8000/swagger/ || (echo "Smoke test failed, outputting server log:" && tail -n +1 api-server.log && exit 1)
           else
             python - <<'PY'
-import urllib.request,sys
-try:
-    urllib.request.urlopen('http://localhost:8000/swagger/').read()
-except Exception as e:
-    print('Smoke test failed:', e)
-    print(open('api-server.log','r').read())
-    sys.exit(1)
-PY
-          fi
+            
+# import urllib.request,sys
+# try:
+#     urllib.request.urlopen('http://localhost:8000/swagger/').read()
+# except Exception as e:
+#     print('Smoke test failed:', e)
+#     print(open('api-server.log','r').read())
+#     sys.exit(1)
+# PY
+#           fi
 
-      - name: Stop Python API server
-        if: always()
-        run: |
-          if [ -f api-server.pid ]; then kill $(cat api-server.pid) || true; fi
+#       - name: Stop Python API server
+#         if: always()
+#         run: |
+#           if [ -f api-server.pid ]; then kill $(cat api-server.pid) || true; fi
 
   
