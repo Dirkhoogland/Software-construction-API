@@ -15,7 +15,7 @@ namespace Mobypark_api_v2.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.9");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
                 {
@@ -50,7 +50,37 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("PaymentId")
                         .IsUnique();
 
-                    b.ToTable("BillingInformations", (string)null);
+                    b.ToTable("BillingInformations");
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.ParkingSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ParkingLotId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Started")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("Stopped")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("User")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ParkingSessions");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
@@ -88,7 +118,7 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("Transaction")
                         .IsUnique();
 
-                    b.ToTable("Payments", (string)null);
+                    b.ToTable("Payments");
 
                     b.HasData(
                         new
@@ -195,7 +225,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("Token");
 
-                    b.ToTable("Sessions", (string)null);
+                    b.ToTable("Sessions");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.User", b =>
@@ -222,7 +252,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
 
                     b.HasData(
                         new
@@ -281,38 +311,64 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Vehicles", (string)null);
+                    b.ToTable("Vehicles");
 
-                });
-
-            modelBuilder.Entity("ParkingSession", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("LicensePlate")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("ParkingLotId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("Started")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("Stopped")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("User")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ParkingSessions", (string)null);
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            Color = "Blue",
+                            CreatedAt = new DateTime(2023, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LicensePlate = "ALC-1001",
+                            Make = "Toyota",
+                            Model = "Corolla",
+                            UserId = 1,
+                            Year = 2018
+                        },
+                        new
+                        {
+                            ID = 2,
+                            Color = "White",
+                            CreatedAt = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LicensePlate = "ALC-1002",
+                            Make = "Honda",
+                            Model = "Civic",
+                            UserId = 1,
+                            Year = 2020
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Color = "Gray",
+                            CreatedAt = new DateTime(2022, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LicensePlate = "ALC-1003",
+                            Make = "Ford",
+                            Model = "Focus",
+                            UserId = 1,
+                            Year = 2016
+                        },
+                        new
+                        {
+                            ID = 4,
+                            Color = "Red",
+                            CreatedAt = new DateTime(2024, 1, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LicensePlate = "BOB-2001",
+                            Make = "Tesla",
+                            Model = "Model 3",
+                            UserId = 2,
+                            Year = 2021
+                        },
+                        new
+                        {
+                            ID = 5,
+                            Color = "Black",
+                            CreatedAt = new DateTime(2019, 7, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LicensePlate = "BOB-2002",
+                            Make = "Volkswagen",
+                            Model = "Golf",
+                            UserId = 2,
+                            Year = 2015
+                        });
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
