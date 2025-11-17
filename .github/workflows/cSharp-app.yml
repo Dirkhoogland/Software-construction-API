@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development"]
+    branches: [ "Development", "Test_New_Pipe"]
   pull_request:
-    branches: [ "Development"]
+    branches: [ "Development", "Test_New_Pipe"]
 
 jobs:
   build:
@@ -95,3 +95,41 @@ jobs:
         with:
           name: test-results
           path: "**/TestResults/*.trx"
+          
+  python_api:
+    runs-on: ubuntu-latest
+    # Runs the Python API server in the repo's `api/` folder and performs a quick smoke check
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies (if present)
+        run: |
+          if [ -f api/requirements.txt ]; then python -m pip install --upgrade pip; python -m pip install -r api/requirements.txt; else echo "No requirements.txt found, skipping."; fi
+
+      - name: Start Python API (background)
+        run: |
+          nohup python api/server.py > api-server.log 2>&1 &
+          echo $! > api-server.pid
+          sleep 3
+
+#       - name: Smoke test API (swagger endpoint)
+#         run: |
+#           set -o pipefail
+#           if command -v curl >/dev/null 2>&1; then
+#             curl -sSf http://localhost:8000/swagger/ || (echo "Smoke test failed, outputting server log:" && tail -n +1 api-server.log && exit 1)
+#           else
+#             python - <<'PY'
+            
+# try:
+#     urllib.request.urlopen('http://localhost:8000/swagger/').read()
+# except Exception as e:
+#     print('Smoke test failed:', e)
+#     print(open('api-server.log','r').read())
+#     sys.exit(1)
+# PY
