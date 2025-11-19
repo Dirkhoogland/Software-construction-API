@@ -20,6 +20,8 @@ namespace Mobypark_api_v2.Data
         public DbSet<ParkingSession> ParkingSessions { get; set; } = null!;
         public DbSet<Vehicle> Vehicles { get; set; } = null!;
 
+        public DbSet<ParkingLot> ParkingLots { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -202,65 +204,139 @@ namespace Mobypark_api_v2.Data
             );
 
             // ----------------------
-            // Seed Vehicles (5 total)
-            // - 3 vehicles owned by Alice (UserId = 1)
-            // - 2 vehicles owned by Bob (UserId = 2)
+            // BillingInformation seed (linked to Payment.Id 2 and 3)
+            // ----------------------
+            modelBuilder.Entity<BillingInformation>().HasData(
+                new BillingInformation
+                {
+                    Id = 1,
+                    PaymentId = 2,
+                    Amount = 25.00m,
+                    Date = new DateTimeOffset(2025, 10, 17, 09, 20, 00, TimeSpan.Zero),
+                    Method = "Card",
+                    Issuer = "Visa",
+                    Bank = "Bank A"
+                },
+                new BillingInformation
+                {
+                    Id = 2,
+                    PaymentId = 3,
+                    Amount = 100.99m,
+                    Date = new DateTimeOffset(2025, 10, 17, 10, 35, 00, TimeSpan.Zero),
+                    Method = "Card",
+                    Issuer = "Mastercard",
+                    Bank = "Bank B"
+                }
+            );
+
+            // ----------------------
+            // ParkingLots seed
+            // ----------------------
+            modelBuilder.Entity<ParkingLot>().HasData(
+                new ParkingLot
+                {
+                    ID = 1,
+                    Name = "Downtown Parking",
+                    Location = "123 Main St",
+                    Capacity = 100,
+                    Available = 75,
+                    Reserved = 10,
+                    Tariff = 2.50m,
+                    DayTariff = 15.00m
+                },
+                new ParkingLot
+                {
+                    ID = 2,
+                    Name = "Riverside Garage",
+                    Location = "45 River Rd",
+                    Capacity = 200,
+                    Available = 150,
+                    Reserved = 20,
+                    Tariff = 3.00m,
+                    DayTariff = 18.00m
+                },
+                new ParkingLot
+                {
+                    ID = 3,
+                    Name = "Airport Longterm",
+                    Location = "1 Airport Way",
+                    Capacity = 500,
+                    Available = 450,
+                    Reserved = 30,
+                    Tariff = 1.50m,
+                    DayTariff = 12.00m
+                }
+            );
+
+            // ----------------------
+            // Vehicles seed
             // ----------------------
             modelBuilder.Entity<Vehicle>().HasData(
                 new Vehicle
                 {
                     ID = 1,
                     UserId = 1,
-                    LicensePlate = "ALC-1001",
+                    LicensePlate = "ABC123",
                     Make = "Toyota",
                     Model = "Corolla",
                     Color = "Blue",
                     Year = 2018,
-                    CreatedAt = new DateTime(2023, 3, 12)
+                    CreatedAt = new DateTime(2025, 10, 17, 06, 00, 00, DateTimeKind.Utc)
                 },
                 new Vehicle
                 {
                     ID = 2,
-                    UserId = 1,
-                    LicensePlate = "ALC-1002",
+                    UserId = 2,
+                    LicensePlate = "XYZ789",
                     Make = "Honda",
                     Model = "Civic",
-                    Color = "White",
+                    Color = "Black",
                     Year = 2020,
-                    CreatedAt = new DateTime(2024, 6, 5)
+                    CreatedAt = new DateTime(2025, 10, 17, 07, 00, 00, DateTimeKind.Utc)
                 },
                 new Vehicle
                 {
                     ID = 3,
                     UserId = 1,
-                    LicensePlate = "ALC-1003",
-                    Make = "Ford",
-                    Model = "Focus",
-                    Color = "Gray",
-                    Year = 2016,
-                    CreatedAt = new DateTime(2022, 11, 1)
-                },
-                new Vehicle
-                {
-                    ID = 4,
-                    UserId = 2,
-                    LicensePlate = "BOB-2001",
+                    LicensePlate = "JKL456",
                     Make = "Tesla",
                     Model = "Model 3",
-                    Color = "Red",
-                    Year = 2021,
-                    CreatedAt = new DateTime(2024, 1, 20)
-                },
-                new Vehicle
+                    Color = "White",
+                    Year = 2022,
+                    CreatedAt = new DateTime(2025, 10, 17, 08, 00, 00, DateTimeKind.Utc)
+                }
+            );
+
+            // ----------------------
+            // ParkingSessions seed
+            // ----------------------
+            modelBuilder.Entity<ParkingSession>().HasData(
+                new ParkingSession
                 {
-                    ID = 5,
-                    UserId = 2,
-                    LicensePlate = "BOB-2002",
-                    Make = "Volkswagen",
-                    Model = "Golf",
-                    Color = "Black",
-                    Year = 2015,
-                    CreatedAt = new DateTime(2019, 7, 15)
+                    Id = 1,
+                    ParkingLotId = 1,
+                    LicensePlate = "ABC123",
+                    User = "alice",
+                    Started = new DateTime(2025, 10, 17, 09, 00, 00, DateTimeKind.Utc),
+                    Stopped = null
+                },
+                new ParkingSession
+                {
+                    Id = 2,
+                    ParkingLotId = 2,
+                    LicensePlate = "XYZ789",
+                    User = "bob",
+                    Started = new DateTime(2025, 10, 17, 14, 00, 00, DateTimeKind.Utc),
+                    Stopped = new DateTime(2025, 10, 17, 18, 00, 00, DateTimeKind.Utc)
+                },
+                new ParkingSession
+                {
+                    Id = 3,
+                    ParkingLotId = 1,
+                    LicensePlate = "JKL456",
+                    User = "alice",
+                    Started = new DateTime(2025, 10, 15, 07, 30, 00, DateTimeKind.Utc),
+                    Stopped = new DateTime(2025, 10, 15, 12, 00, 00, DateTimeKind.Utc)
                 }
             );
         }
