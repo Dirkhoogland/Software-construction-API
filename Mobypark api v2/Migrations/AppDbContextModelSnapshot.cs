@@ -51,8 +51,6 @@ namespace Mobypark_api_v2.Migrations
                         .IsUnique();
 
                     b.ToTable("BillingInformations");
-<<<<<<< HEAD
-=======
 
                     b.HasData(
                         new
@@ -144,7 +142,6 @@ namespace Mobypark_api_v2.Migrations
                             Reserved = 30,
                             Tariff = 1.50m
                         });
->>>>>>> Sessions-start-and-details
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.ParkingSession", b =>
@@ -175,8 +172,6 @@ namespace Mobypark_api_v2.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ParkingSessions");
-<<<<<<< HEAD
-=======
 
                     b.HasData(
                         new
@@ -205,7 +200,6 @@ namespace Mobypark_api_v2.Migrations
                             Stopped = new DateTime(2025, 10, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             User = "alice"
                         });
->>>>>>> Sessions-start-and-details
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
@@ -443,13 +437,8 @@ namespace Mobypark_api_v2.Migrations
                         {
                             ID = 1,
                             Color = "Blue",
-<<<<<<< HEAD
-                            CreatedAt = new DateTime(2023, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LicensePlate = "ALC-1001",
-=======
                             CreatedAt = new DateTime(2025, 10, 17, 6, 0, 0, 0, DateTimeKind.Utc),
                             LicensePlate = "ABC123",
->>>>>>> Sessions-start-and-details
                             Make = "Toyota",
                             Model = "Corolla",
                             UserId = 1,
@@ -458,57 +447,17 @@ namespace Mobypark_api_v2.Migrations
                         new
                         {
                             ID = 2,
-<<<<<<< HEAD
-                            Color = "White",
-                            CreatedAt = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LicensePlate = "ALC-1002",
-                            Make = "Honda",
-                            Model = "Civic",
-                            UserId = 1,
-=======
                             Color = "Black",
                             CreatedAt = new DateTime(2025, 10, 17, 7, 0, 0, 0, DateTimeKind.Utc),
                             LicensePlate = "XYZ789",
                             Make = "Honda",
                             Model = "Civic",
                             UserId = 2,
->>>>>>> Sessions-start-and-details
                             Year = 2020
                         },
                         new
                         {
                             ID = 3,
-<<<<<<< HEAD
-                            Color = "Gray",
-                            CreatedAt = new DateTime(2022, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LicensePlate = "ALC-1003",
-                            Make = "Ford",
-                            Model = "Focus",
-                            UserId = 1,
-                            Year = 2016
-                        },
-                        new
-                        {
-                            ID = 4,
-                            Color = "Red",
-                            CreatedAt = new DateTime(2024, 1, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LicensePlate = "BOB-2001",
-                            Make = "Tesla",
-                            Model = "Model 3",
-                            UserId = 2,
-                            Year = 2021
-                        },
-                        new
-                        {
-                            ID = 5,
-                            Color = "Black",
-                            CreatedAt = new DateTime(2019, 7, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LicensePlate = "BOB-2002",
-                            Make = "Volkswagen",
-                            Model = "Golf",
-                            UserId = 2,
-                            Year = 2015
-=======
                             Color = "White",
                             CreatedAt = new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Utc),
                             LicensePlate = "JKL456",
@@ -516,7 +465,6 @@ namespace Mobypark_api_v2.Migrations
                             Model = "Model 3",
                             UserId = 1,
                             Year = 2022
->>>>>>> Sessions-start-and-details
                         });
                 });
 
