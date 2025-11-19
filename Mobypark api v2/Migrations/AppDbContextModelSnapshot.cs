@@ -15,7 +15,7 @@ namespace Mobypark_api_v2.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.9");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
                 {
@@ -50,7 +50,156 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("PaymentId")
                         .IsUnique();
 
-                    b.ToTable("BillingInformations", (string)null);
+                    b.ToTable("BillingInformations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            Amount = 25.00m,
+                            Bank = "Bank A",
+                            Date = new DateTimeOffset(new DateTime(2025, 10, 17, 9, 20, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Issuer = "Visa",
+                            Method = "Card",
+                            PaymentId = 2L
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            Amount = 100.99m,
+                            Bank = "Bank B",
+                            Date = new DateTimeOffset(new DateTime(2025, 10, 17, 10, 35, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Issuer = "Mastercard",
+                            Method = "Card",
+                            PaymentId = 3L
+                        });
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.ParkingLot", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Available")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("DayTariff")
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Reserved")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Tariff")
+                        .HasColumnType("decimal(8,2)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("ParkingLots");
+
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            Available = 75,
+                            Capacity = 100,
+                            DayTariff = 15.00m,
+                            Location = "123 Main St",
+                            Name = "Downtown Parking",
+                            Reserved = 10,
+                            Tariff = 2.50m
+                        },
+                        new
+                        {
+                            ID = 2,
+                            Available = 150,
+                            Capacity = 200,
+                            DayTariff = 18.00m,
+                            Location = "45 River Rd",
+                            Name = "Riverside Garage",
+                            Reserved = 20,
+                            Tariff = 3.00m
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Available = 450,
+                            Capacity = 500,
+                            DayTariff = 12.00m,
+                            Location = "1 Airport Way",
+                            Name = "Airport Longterm",
+                            Reserved = 30,
+                            Tariff = 1.50m
+                        });
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.ParkingSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ParkingLotId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Started")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("Stopped")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("User")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ParkingSessions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            LicensePlate = "ABC123",
+                            ParkingLotId = 1,
+                            Started = new DateTime(2025, 10, 17, 9, 0, 0, 0, DateTimeKind.Utc),
+                            User = "alice"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            LicensePlate = "XYZ789",
+                            ParkingLotId = 2,
+                            Started = new DateTime(2025, 10, 17, 14, 0, 0, 0, DateTimeKind.Utc),
+                            Stopped = new DateTime(2025, 10, 17, 18, 0, 0, 0, DateTimeKind.Utc),
+                            User = "bob"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            LicensePlate = "JKL456",
+                            ParkingLotId = 1,
+                            Started = new DateTime(2025, 10, 15, 7, 30, 0, 0, DateTimeKind.Utc),
+                            Stopped = new DateTime(2025, 10, 15, 12, 0, 0, 0, DateTimeKind.Utc),
+                            User = "alice"
+                        });
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
@@ -88,7 +237,7 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("Transaction")
                         .IsUnique();
 
-                    b.ToTable("Payments", (string)null);
+                    b.ToTable("Payments");
 
                     b.HasData(
                         new
@@ -195,7 +344,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("Token");
 
-                    b.ToTable("Sessions", (string)null);
+                    b.ToTable("Sessions");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.User", b =>
@@ -222,7 +371,7 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
 
                     b.HasData(
                         new
@@ -281,38 +430,42 @@ namespace Mobypark_api_v2.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Vehicles", (string)null);
+                    b.ToTable("Vehicles");
 
-                });
-
-            modelBuilder.Entity("ParkingSession", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("LicensePlate")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("ParkingLotId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("Started")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("Stopped")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("User")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ParkingSessions", (string)null);
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            Color = "Blue",
+                            CreatedAt = new DateTime(2025, 10, 17, 6, 0, 0, 0, DateTimeKind.Utc),
+                            LicensePlate = "ABC123",
+                            Make = "Toyota",
+                            Model = "Corolla",
+                            UserId = 1,
+                            Year = 2018
+                        },
+                        new
+                        {
+                            ID = 2,
+                            Color = "Black",
+                            CreatedAt = new DateTime(2025, 10, 17, 7, 0, 0, 0, DateTimeKind.Utc),
+                            LicensePlate = "XYZ789",
+                            Make = "Honda",
+                            Model = "Civic",
+                            UserId = 2,
+                            Year = 2020
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Color = "White",
+                            CreatedAt = new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Utc),
+                            LicensePlate = "JKL456",
+                            Make = "Tesla",
+                            Model = "Model 3",
+                            UserId = 1,
+                            Year = 2022
+                        });
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.BillingInformation", b =>
