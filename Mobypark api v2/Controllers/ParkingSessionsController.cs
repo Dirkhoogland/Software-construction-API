@@ -1,6 +1,8 @@
+using System;
 using Microsoft.AspNetCore.Mvc;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Services;
+using Mobypark_api_v2.Data;
 using System.Security.Claims;
 
 namespace Mobypark_api_v2.Controllers
@@ -10,10 +12,12 @@ namespace Mobypark_api_v2.Controllers
     public class ParkingSessionsController : ControllerBase
     {
         private readonly ParkingSessionService _service;
+        private readonly AppDbContext _context;
 
-        public ParkingSessionsController(ParkingSessionService service)
+        public ParkingSessionsController(ParkingSessionService service, AppDbContext context)
         {
             _service = service;
+            _context = context;
         }
 
         // Public endpoints (no auth) ---------------------------------
@@ -130,8 +134,23 @@ namespace Mobypark_api_v2.Controllers
 
             try
             {
+                // Stop the session (sets Stopped)
                 var session = await _service.StopSessionAsync(lotId, request.LicensePlate);
-                return Ok(new { message = $"Session stopped for: {request.LicensePlate}", session });
+
+                // Load parking lot to read rates
+                var lot = await _context.ParkingLots.FindAsync(lotId);
+                if (lot == null)
+                    return NotFound(new { error = "Parking lot not found" });
+
+                // Calculate amount due based on lot rates and session duration
+                var amount = CalculateAmount(lot, session);
+
+                return Ok(new
+                {
+                    message = $"Session stopped for: {request.LicensePlate}",
+                    amount = amount,
+                    session
+                });
             }
             catch (InvalidOperationException ex)
             {
@@ -237,6 +256,50 @@ namespace Mobypark_api_v2.Controllers
                 Username = usernameClaim.Value,
                 Role = roleClaim.Value
             };
+        }
+
+        /// <summary>
+        /// Calculate amount to charge based on parking lot rates and session duration.
+        /// Logic:
+        /// - Round up to the nearest whole hour.
+        /// - Full 24-hour blocks use DayTariff when DayTariff > 0.
+        /// - Remaining hours charged at hourly Tariff.
+        /// - Result rounded to 2 decimals.
+        /// </summary>
+        private decimal CalculateAmount(ParkingLot lot, ParkingSession session)
+        {
+            if (lot == null || session == null || !session.Stopped.HasValue)
+                return 0m;
+
+            var duration = session.Stopped.Value - session.Started;
+            // Ensure at least 1 minute yields charge for 1 hour (business rule: minimum 1 hour)
+            var totalHoursCeil = Math.Ceiling(Math.Max(duration.TotalMinutes, 1) / 60.0);
+            if (totalHoursCeil <= 0) totalHoursCeil = 1;
+
+            var totalHours = (int)totalHoursCeil;
+
+            var days = totalHours / 24;
+            var remainderHours = totalHours % 24;
+
+            decimal amount = 0m;
+
+            if (lot.DayTariff > 0 && days > 0)
+            {
+                amount += days * lot.DayTariff;
+            }
+
+            // Use hourly tariff for remainder hours (or for all hours if no DayTariff configured)
+            if (remainderHours > 0)
+            {
+                amount += remainderHours * lot.Tariff;
+            }
+            else if (days == 0)
+            {
+                // If no full day and remainder 0 (shouldn't happen due to ceil) charge at least one hour
+                amount += 1 * lot.Tariff;
+            }
+
+            return decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
         }
     }
 
