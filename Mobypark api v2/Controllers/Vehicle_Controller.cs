@@ -91,7 +91,7 @@ namespace Mobypark_api_v2.Controllers
             User? user = _context.Users.Find(vehicle.UserId);
             bool _IsValidPlate = IsValidPlate(vehicle.LicensePlate);
 
-            if (user == null && !_IsValidPlate)  { return BadRequest($"User with ID: {vehicle.UserId} does not exist \n&&\nNot a valid License Plate format.\nValid formats: \n{string.Join(", \n", format_displays)}"); }
+            if (user == null && !_IsValidPlate) { return BadRequest($"User with ID: {vehicle.UserId} does not exist \n&&\nNot a valid License Plate format.\nValid formats: \n{string.Join(", \n", format_displays)}"); }
 
             if (user == null) { return NotFound($"User with ID: {vehicle.UserId} does not exist"); }
 

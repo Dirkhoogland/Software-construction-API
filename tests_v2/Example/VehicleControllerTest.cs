@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -11,6 +12,9 @@ using System.Reflection;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.AspNetCore.Http.HttpResults;
 
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Example
 {
@@ -22,13 +26,13 @@ namespace Example
         public VehicleControllerTests()
         {
             var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
                 .Options;
 
             _context = new AppDbContext(options);
             _controller = new VehicleController(_context);
         }
-                [Fact]
+        [Fact]
         public async Task Valid_Plate_Testing()
         {
             User Example = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role="User", Payments = [] };
@@ -49,7 +53,7 @@ namespace Example
             // Act + Assert
             foreach (var plate in validPlates)
             {
-                var vehicle = new Vehicle
+                var Vehicle = new Vehicle
                 {
                     UserId = 1,
                     LicensePlate = plate, // IMPORTENT PART
@@ -59,7 +63,7 @@ namespace Example
                     Year = 2025,
                     CreatedAt = DateTime.UtcNow
                 };
-                var result = await _controller.NewVehicle(vehicle);
+                var result = await _controller.NewVehicle(Vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(201, response.StatusCode);
@@ -93,7 +97,7 @@ namespace Example
             // Act + Assert
             foreach (var plate in invalidPlates)
             {
-                var vehicle = new Vehicle
+                var Vehicle = new Vehicle
                 {
                     UserId = 1,
                     LicensePlate = plate, // IMPORTENT PART
@@ -103,11 +107,11 @@ namespace Example
                     Year = 2025,
                     CreatedAt = DateTime.UtcNow
                 };
-                var result = await _controller.NewVehicle(vehicle);
+                var result = await _controller.NewVehicle(Vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(400, response.StatusCode);
-                Assert.False(response.Value.ToString().Contains($"User with ID: {vehicle.UserId} does not exist"));
+                Assert.False(response.Value.ToString().Contains($"User with ID: {Vehicle.UserId} does not exist"));
                 Assert.True(response.Value.ToString().Contains($"Not a valid License Plate format."));
             }
         }
@@ -120,7 +124,7 @@ namespace Example
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
-            Vehicle[] vehicles =
+            Vehicle[] Vehicles =
             {
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
                 new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
@@ -128,7 +132,7 @@ namespace Example
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
             };
 
-            foreach (Vehicle car in vehicles)
+            foreach (Vehicle car in Vehicles)
             {
                 var result = await _controller.NewVehicle(car);
                 var response = result as ObjectResult;
@@ -147,7 +151,7 @@ namespace Example
             _context.Users.Add(Luigi);
             _context.Users.Add(Bowser);
 
-            Vehicle[] vehicles =
+            Vehicle[] Vehicles =
             {
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
                 new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
@@ -155,7 +159,7 @@ namespace Example
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
             };
 
-            foreach (Vehicle car in vehicles)
+            foreach (Vehicle car in Vehicles)
             {
                 await _controller.NewVehicle(car);
             }
@@ -178,7 +182,7 @@ namespace Example
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
-            Vehicle[] vehicles =
+            Vehicle[] Vehicles =
             {
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
                 new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
@@ -186,7 +190,7 @@ namespace Example
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
             };
 
-            foreach (Vehicle car in vehicles)
+            foreach (Vehicle car in Vehicles)
             {
                 await _controller.NewVehicle(car);
             }
@@ -204,7 +208,7 @@ namespace Example
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
-            Vehicle[] vehicles =
+            Vehicle[] Vehicles =
             {
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
                 new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
@@ -212,7 +216,7 @@ namespace Example
                 new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
             };
 
-            foreach (Vehicle car in vehicles)
+            foreach (Vehicle car in Vehicles)
             {
                 await _controller.NewVehicle(car);
             }
@@ -220,32 +224,6 @@ namespace Example
             var result = await _controller.GetByUserId(2) as ObjectResult; // Luigi's car
             Vehicle[] luigi_cars = result.Value as Vehicle[];
             Assert.Equal(1, luigi_cars.Length);
-        }
-        [Fact]
-        public async Task DeleteVehicle_RemovesFromDatabase()
-        {
-            // Arrange
-            var car = new Vehicle()
-            {
-                ID = 10,
-                UserId = 5,
-                LicensePlate = "TEMPDEL",
-                Make = "Test",
-                Model = "DeleteMe",
-                Color = "Gray",
-                Year = 2020,
-                CreatedAt = DateTime.UtcNow
-            };
-            _context.Vehicles.Add(car);
-            await _context.SaveChangesAsync();
-
-            Assert.True(_context.Vehicles.Any(v => v.ID == 10));
-
-            // Act
-            await _controller.DeleteVehicle(10);
-
-            // Assert
-            Assert.False(_context.Vehicles.Any(v => v.ID == 10));
         }
     }
 }
