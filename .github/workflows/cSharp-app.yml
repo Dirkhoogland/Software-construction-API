@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development", "Test_New_Pipe"]
+    branches: [ "Development", "Test_New_Pipe", "Run_API_in_Workflow"]
   pull_request:
-    branches: [ "Development", "Test_New_Pipe"]
+    branches: [ "Development", "Test_New_Pipe", "Run_API_in_Workflow"]
 
 jobs:
   build:
@@ -39,9 +39,12 @@ jobs:
         run: dotnet build  --no-restore --verbosity minimal
         working-directory: ./Mobypark api v2
         
-
       - name: Run tests
         run: dotnet test --no-build --verbosity normal
+        working-directory: ./Mobypark api v2
+
+      - name: Start API
+        run: dotnet run --urls "http://localhost:5000" &
         working-directory: ./Mobypark api v2
 
   test:
