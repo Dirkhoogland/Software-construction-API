@@ -35,16 +35,16 @@ namespace Example
         [Fact]
         public async Task GetVehicle_ById_ReturnsOk()
         {
-            try
-            {
+            // try
+            // {
                 //
                 // 1. Register user
                 //
                 var registerPayload = new
                 {
-                    Username = "testuser",
-                    Password = "Test123!",
-                    Name = "Test User"
+                    Username = "SuperMario",
+                    Password = "Mushroom",
+                    Name = "Mario"
                 };
 
                 var registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
@@ -55,8 +55,8 @@ namespace Example
                 //
                 var loginPayload = new
                 {
-                    Username = "testuser",
-                    Password = "Test123!"
+                    Username = "SuperMario",
+                    Password = "Mushroom"
                 };
 
                 var loginResponse = await _client.PostAsJsonAsync("login", loginPayload);
@@ -72,9 +72,12 @@ namespace Example
                 //
                 var createVehiclePayload = new
                 {
-                    Brand = "BMW",
-                    Model = "M3",
-                    LicensePlate = "TEST-111"
+                    UserId = 1,
+                    Make = "MKDS",
+                    Model = "Standard Kart",
+                    LicensePlate = "MA-RI-01",
+                    Color = "Red",
+                    Year = 2005
                 };
 
                 var request = new HttpRequestMessage(HttpMethod.Post, "/api/Vehicle/New/Vehicle");
@@ -85,7 +88,7 @@ namespace Example
                 createVehicleResponse.EnsureSuccessStatusCode();
 
                 var createdVehicleJson = await createVehicleResponse.Content.ReadFromJsonAsync<JsonElement>();
-                int vehicleId = createdVehicleJson.GetProperty("vehicleId").GetInt32();
+                int vehicleId = createdVehicleJson.GetProperty("id").GetInt32();
 
                 //
                 // 4. Test the endpoint: GET /api/vehicles/ByVehicleId/{id}
@@ -97,13 +100,13 @@ namespace Example
                 // 5. Validate response is OK
                 //
                 var vehicleJson = await getResponse.Content.ReadFromJsonAsync<JsonElement>();
-                Assert.Equal("BMW", vehicleJson.GetProperty("brand").GetString());
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine(ex);
-                Assert.Equal("Error", ex.ToString()); // Assert is used to see error
-            }
+                Assert.Equal("MKDS", vehicleJson.GetProperty("make").GetString());
+            // }
+            // catch(Exception ex)
+            // {
+            //     Console.WriteLine(ex);
+            //     Assert.Equal("Error", ex.ToString()); // Assert is used to see error
+            // }
         }
     }
 }
