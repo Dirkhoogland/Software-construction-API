@@ -11,7 +11,7 @@ using Mobypark_api_v2.Data;
 namespace Mobypark_api_v2.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251120160210_InitialCreate")]
+    [Migration("20251121213035_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />

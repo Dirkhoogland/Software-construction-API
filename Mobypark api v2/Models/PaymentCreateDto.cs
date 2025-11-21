@@ -7,7 +7,7 @@ namespace Mobypark_api_v2.Models
         [Required]
         [MaxLength(128)]
         public string Transaction { get; set; } = null!;
-
+        
         [Required]
         [Range(0.0, double.MaxValue)]
         public decimal Amount { get; set; }

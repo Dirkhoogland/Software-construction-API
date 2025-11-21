@@ -15,7 +15,7 @@ namespace Mobypark_api_v2.Models
         public DateTimeOffset StartTime { get; set; }
         public DateTimeOffset EndTime { get; set; }
 
-        public Status Status { get; set; }
+        public Status Status { get; set; } = Status.Pending;
 
         public DateTime CreatedAt { get; set; }
 
