@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 namespace Mobypark_api_v2
 {
 	[ApiController]
@@ -32,12 +33,18 @@ namespace Mobypark_api_v2
 				return Conflict("Username already taken");
 			}
 
+			// Only allow public registration to create Customer accounts.
+			if (request.Role.HasValue && request.Role.Value != Role.Customer)
+			{
+				return Forbid();
+			}
+
 			var user = new User
 			{
 				Username = username,
 				Email = username.Contains('@') ? username : $"{username}@example.local",
 				Password = _hasher.Hash(request.Password),
-				Role = "USER"
+				Role = Role.Customer
 			};
 
 			await _users.AddAsync(user);
@@ -63,12 +70,12 @@ namespace Mobypark_api_v2
 			{
 				Token = token,
 				Username = user.Username,
-				Role = user.Role,
+				Role = user.Role.ToString(),
 				Name = user.Username,
 				DateTimeExp = DateTime.UtcNow.Add(SessionLifetime)
 			};
 			await _sessions.AddAsync(session);
-			return Ok(new { message = "User logged in", session_token = token });
+			return Ok(new { message = "User logged in", session_token = token, role = user.Role.ToString() });
 		}
 
 		[HttpGet("logout")]
@@ -101,7 +108,7 @@ namespace Mobypark_api_v2
 			var user = await _users.GetByUsernameAsync(session.Username);
 			if (user is null) return Unauthorized("Invalid or expired token");
 
-			return Ok(new { username = user.Username, email = user.Email, role = user.Role });
+			return Ok(new { username = user.Username, email = user.Email, role = user.Role.ToString() });
 		}
 
 		public class ProfileUpdateRequest

@@ -378,16 +378,16 @@ namespace Mobypark_api_v2.Migrations
                         {
                             ID = 1,
                             Email = "alice@example.com",
-                            Password = "Password123!",
-                            Role = "USER",
+                            Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk",
+                            Role = "Customer",
                             Username = "alice"
                         },
                         new
                         {
                             ID = 2,
                             Email = "bob@example.com",
-                            Password = "Password123!",
-                            Role = "USER",
+                            Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk",
+                            Role = "Customer",
                             Username = "bob"
                         });
                 });

@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 
 
 namespace Mobypark_api_v2.Data
@@ -25,6 +26,15 @@ namespace Mobypark_api_v2.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // ----------------------
+            // User configuration (map enum Role to int)
+            // ----------------------
+            modelBuilder.Entity<User>(b =>
+            {
+                // Store enum as string for compatibility with existing data and readability
+                b.Property(u => u.Role).HasConversion<string>().IsRequired();
+            });
 
             // ----------------------
             // Payment Configuration
@@ -99,23 +109,25 @@ namespace Mobypark_api_v2.Data
             // Data seeding
             // ----------------------
 
-            // Seed Users (✅ Role toegevoegd)
+            // Seed Users (dev/demo)
             modelBuilder.Entity<User>().HasData(
                 new User
                 {
                     ID = 1,
                     Username = "alice",
                     Email = "alice@example.com",
-                    Password = "Password123!",
-                    Role = "USER"
+                    // NOTE: Use a non-plaintext placeholder; updated or ignored in auth flows/tests.
+                    // If login is needed for seeded users, update via a bootstrap step.
+                    Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk", // placeholder bcrypt-like format
+                    Role = Role.Customer
                 },
                 new User
                 {
                     ID = 2,
                     Username = "bob",
                     Email = "bob@example.com",
-                    Password = "Password123!",
-                    Role = "USER"
+                    Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk", // placeholder bcrypt-like format
+                    Role = Role.Customer
                 }
             );
 
