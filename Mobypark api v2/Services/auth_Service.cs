@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 
 namespace Mobypark_api_v2.Services
 {
@@ -46,7 +47,7 @@ namespace Mobypark_api_v2.Services
                 Username = username,
                 Email = EnsureEmail(username),
                 Password = HashPassword(request.Password),
-                Role = "USER"
+                Role = Role.Customer
             };
 
             _context.Users.Add(user);
@@ -78,7 +79,7 @@ namespace Mobypark_api_v2.Services
             {
                 Token = token,
                 Username = user.Username,
-                Role = user.Role,
+                Role = user.Role.ToString(),
                 Name = user.Username,
                 DateTimeExp = DateTime.UtcNow.Add(SessionLifetime)
             };

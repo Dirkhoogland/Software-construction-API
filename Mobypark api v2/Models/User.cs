@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-
-
-
+using Mobypark_api_v2.Models.Enums;
 using System.Runtime.InteropServices;
 
 namespace Mobypark_api_v2.Models
@@ -26,7 +24,7 @@ namespace Mobypark_api_v2.Models
         public ICollection<Payment>? Payments { get; set; }
         
         [Required]
-        public string Role { get; set; }
+        public Role Role { get; set; }
 
     }
 }
