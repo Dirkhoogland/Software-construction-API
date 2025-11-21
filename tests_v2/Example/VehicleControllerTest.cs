@@ -53,7 +53,7 @@ namespace Example
             // Act + Assert
             foreach (var plate in validPlates)
             {
-                var Vehicle = new Vehicle
+                var Vehicle = new NewVehicleDTO
                 {
                     UserId = 1,
                     LicensePlate = plate, // IMPORTENT PART
@@ -61,7 +61,6 @@ namespace Example
                     Model = "Corolla",
                     Color = "Blue",
                     Year = 2025,
-                    CreatedAt = DateTime.UtcNow
                 };
                 var result = await _controller.NewVehicle(Vehicle);
                 var response = result as ObjectResult;
@@ -97,15 +96,14 @@ namespace Example
             // Act + Assert
             foreach (var plate in invalidPlates)
             {
-                var Vehicle = new Vehicle
+                var Vehicle = new NewVehicleDTO
                 {
                     UserId = 1,
                     LicensePlate = plate, // IMPORTENT PART
                     Make = "Toyota",
                     Model = "Corolla",
                     Color = "Blue",
-                    Year = 2025,
-                    CreatedAt = DateTime.UtcNow
+                    Year = 2025
                 };
                 var result = await _controller.NewVehicle(Vehicle);
                 var response = result as ObjectResult;
@@ -124,15 +122,15 @@ namespace Example
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
-            Vehicle[] Vehicles =
+            NewVehicleDTO[] Vehicles =
             {
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002},
+                new NewVehicleDTO() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006}
             };
 
-            foreach (Vehicle car in Vehicles)
+            foreach (NewVehicleDTO car in Vehicles)
             {
                 var result = await _controller.NewVehicle(car);
                 var response = result as ObjectResult;
@@ -151,15 +149,15 @@ namespace Example
             _context.Users.Add(Luigi);
             _context.Users.Add(Bowser);
 
-            Vehicle[] Vehicles =
+            NewVehicleDTO[] vehicles =
             {
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002},
+                new NewVehicleDTO() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006}
             };
 
-            foreach (Vehicle car in Vehicles)
+            foreach (NewVehicleDTO car in vehicles)
             {
                 await _controller.NewVehicle(car);
             }
@@ -182,15 +180,15 @@ namespace Example
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
-            Vehicle[] Vehicles =
+            NewVehicleDTO[] vehicles =
             {
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002},
+                new NewVehicleDTO() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006}
             };
 
-            foreach (Vehicle car in Vehicles)
+            foreach (NewVehicleDTO car in vehicles)
             {
                 await _controller.NewVehicle(car);
             }
@@ -208,15 +206,15 @@ namespace Example
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
-            Vehicle[] Vehicles =
+            NewVehicleDTO[] vehicles =
             {
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005, CreatedAt = DateTime.UtcNow},
-                new Vehicle() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006, CreatedAt = DateTime.UtcNow}
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002},
+                new NewVehicleDTO() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006}
             };
 
-            foreach (Vehicle car in Vehicles)
+            foreach (NewVehicleDTO car in vehicles)
             {
                 await _controller.NewVehicle(car);
             }

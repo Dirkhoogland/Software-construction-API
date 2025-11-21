@@ -77,7 +77,7 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> NewVehicle([FromBody] Vehicle vehicle)
+        public async Task<IActionResult> NewVehicle([FromBody] NewVehicleDTO vehicle)
         {
             string[] format_displays =
             {
@@ -88,6 +88,7 @@ namespace Mobypark_api_v2.Controllers
                 "No Q and 0 only between spaces allowed"
             };
 
+            Vehicle newVehicle;
             User? user = _context.Users.Find(vehicle.UserId);
             bool _IsValidPlate = IsValidPlate(vehicle.LicensePlate);
 
@@ -102,7 +103,17 @@ namespace Mobypark_api_v2.Controllers
 
             try
             {
-                _context.Vehicles.Add(vehicle);
+                newVehicle = new Vehicle()
+                {
+                    UserId = vehicle.UserId, 
+                    User = user, 
+                    LicensePlate = vehicle.LicensePlate, 
+                    Make = vehicle.Make, 
+                    Model = vehicle.Model, 
+                    Color = vehicle.Color, 
+                    Year = vehicle.Year
+                };
+                _context.Vehicles.Add(newVehicle);
                 await _context.SaveChangesAsync();
             }
             catch (Exception e)
@@ -111,11 +122,25 @@ namespace Mobypark_api_v2.Controllers
                 return StatusCode(500, "Error: \n" + e);
             }
 
-            return StatusCode(201, vehicle);
+            return StatusCode(201, newVehicle);
         }
         [HttpPut("EDIT/Vehicle")]
-        public async Task<IActionResult> EditVehicle([FromBody] Vehicle newData)
+        public async Task<IActionResult> EditVehicle([FromBody] VehicleEditDTO newData)
         {
+            string[] format_displays =
+            {
+                "XX-99-99", "99-99-XX", "XX-99-99",
+                "XX-99-XX", "XX-XX-99", "99-XX-XX",
+                "XX-999-X", "X-999-XX", "XX-999-X",
+                "X-999-XX", "XXX-99-X", "X-99-XXX",
+                "No Q and 0 only between spaces allowed"
+            };
+
+            if (!IsValidPlate(newData.LicensePlate))
+            {
+                return BadRequest($"Not a valid License Plate format.\nValid formats: \n{string.Join(", \n", format_displays)}");
+            }
+
             if (newData.ID == null)
             {
                 return BadRequest("The new Vehicle object must have a provided ID of replacement object");
@@ -124,25 +149,26 @@ namespace Mobypark_api_v2.Controllers
 
             if (user == null) { return NotFound($"No User found with ID {newData.UserId}"); }
 
-
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.UserId == newData.UserId && v.ID == newData.ID)
                 .FirstOrDefault();
 
-            if (vehicle == null) { return NotFound($"No matching vehicle found with ID {newData.ID} found at user of {user.ID}.\ncheck if its the right owner."); }
-
-            var oldVehicle = new Vehicle
-                {
-                    ID = vehicle.ID,
-                    UserId = vehicle.UserId,
-                    LicensePlate = vehicle.LicensePlate,
-                    Make = vehicle.Make,
-                    Model = vehicle.Model,
-                    Color = vehicle.Color,
-                    Year = vehicle.Year,
-                    CreatedAt = vehicle.CreatedAt
-                }; 
-                // for message display
+            if (vehicle == null) 
+            { 
+                return NotFound($"No matching vehicle found with ID {newData.ID} found at user of {user.ID}.\ncheck if its the right owner."); 
+            }
+            
+            var oldVehicle = new VehicleEditDTO
+            {
+                ID = vehicle.ID,
+                UserId = vehicle.UserId,
+                LicensePlate = vehicle.LicensePlate,
+                Make = vehicle.Make,
+                Model = vehicle.Model,
+                Color = vehicle.Color,
+                Year = vehicle.Year
+            }; 
+            // for message display
             
             try
             {
@@ -152,17 +178,28 @@ namespace Mobypark_api_v2.Controllers
                 vehicle.Model = newData.Model;
                 vehicle.Color = newData.Color;
                 vehicle.Year = newData.Year;
-                vehicle.CreatedAt = newData.CreatedAt;
 
                 // Save changes
                 await _context.SaveChangesAsync();
 
             }
+            
             catch (Exception e)
             {
                 Console.WriteLine("Error: \n" + e);
                 return StatusCode(500, "Error: \n" + e);
             }
+
+            var NewVehicle = new VehicleEditDTO
+            {
+                ID = vehicle.ID,
+                UserId = vehicle.UserId,
+                LicensePlate = vehicle.LicensePlate,
+                Make = vehicle.Make,
+                Model = vehicle.Model,
+                Color = vehicle.Color,
+                Year = vehicle.Year
+            };
 
             return Ok("EDIT Succes\n"+ oldVehicle + "\n ↓ \n" + newData);
         }
