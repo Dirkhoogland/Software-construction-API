@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Services;
+using Mobypark_api_v2.Models.Enums;
+
 
 namespace Mobypark_api_v2.Controllers
 {
@@ -32,7 +34,7 @@ namespace Mobypark_api_v2.Controllers
 
             var user = await _users.GetByUsernameAsync(session.Username);
             if (user is null) return Unauthorized("Invalid or expired token");
-            if (user.Role != "ADMIN") return Forbid("Insufficient permissions");
+            if (user.Role != Role.Admin) return Forbid("Insufficient permissions");
 
             if (dto is null) return BadRequest("No payload supplied");
             if (string.IsNullOrWhiteSpace(dto.Name)) return BadRequest(new { error = "Missing required field: name" });

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 using Mobypark_api_v2.Services;
 using Newtonsoft.Json.Linq;
 using System;
@@ -165,7 +166,7 @@ namespace Mobypark_api_v2.Controllers
 
             var user = await _users.GetByUsernameAsync(session.Username);
             if (user is null) return Unauthorized("Invalid or expired token");
-            if(user.Role != "ADMIN")
+            if(user.Role != Role.Admin)
                 return Forbid("Insufficient permissions");
 
             bool deleted = await _service.DeleteSessionAsync(lotId, sessionId);
