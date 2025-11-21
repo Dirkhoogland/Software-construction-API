@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Mobypark_api_v2;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 using Mobypark_api_v2.Data;
 using Microsoft.Data.Sqlite;
 
@@ -95,7 +96,7 @@ namespace Example
                             Username = "unituser",
                             Email = "unituser@example.com",
                             Password = "hashed",
-                            Role = "USER"
+                            Role = (Role)2
                         };
 
                         await store.AddAsync(user);

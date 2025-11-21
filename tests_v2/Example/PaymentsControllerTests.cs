@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 using Mobypark_api_v2.Data;
+using Microsoft.AspNetCore.Identity;
 namespace Example
 {
     public class PaymentsControllerTests
@@ -29,8 +31,8 @@ namespace Example
 
             // Seed users (let EF generate primary keys to avoid key collisions in the InMemory provider)
             ctx.Users.AddRange(
-                new User { Username = "alice", Email = "alice@example.com", Password = "x", Role = "USER" },
-                new User { Username = "bob", Email = "bob@example.com", Password = "x", Role = "USER" }
+                new User { Username = "alice", Email = "alice@example.com", Password = "x", Role = (Role)2 },
+                new User { Username = "bob", Email = "bob@example.com", Password = "x", Role = (Role)2 }
             );
 
             // Seed payments (don't set Id explicitly; use InitiatorId that will match the generated user IDs)

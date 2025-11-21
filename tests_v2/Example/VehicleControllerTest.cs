@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -35,7 +36,7 @@ namespace Example
         [Fact]
         public async Task Valid_Plate_Testing()
         {
-            User Example = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role="User", Payments = [] };
+            User Example = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role = (Role)2, Payments = [] };
             _context.Users.Add(Example);
             await _context.SaveChangesAsync();
 
@@ -74,7 +75,7 @@ namespace Example
         [Fact]
         public async Task InValid_Plate_Testing()
         {
-            User Example = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role="User", Payments = [] };
+            User Example = new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role = (Role)2, Payments = [] };
             _context.Users.Add(Example);
             await _context.SaveChangesAsync();
 
@@ -117,8 +118,8 @@ namespace Example
         public async Task NewVehicle_AddVehicles_Count()
         {
             // Arrange
-            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
-            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = (Role)2, Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = (Role)2, Payments = [] };
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
@@ -142,9 +143,9 @@ namespace Example
         public async Task DeleteVehicle_CleanUp_db()
         {
             // Arrange
-            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
-            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
-            User Bowser = new User() { Username = "Bowser", Email = "Nitendo@EvilMark.com", Password = "Peaches", Role = "User", Payments = [] };
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = (Role)2, Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = (Role)2, Payments = [] };
+            User Bowser = new User() { Username = "Bowser", Email = "Nitendo@EvilMark.com", Password = "Peaches", Role = (Role)2, Payments = [] };
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
             _context.Users.Add(Bowser);
@@ -175,8 +176,8 @@ namespace Example
         public async Task Retrive_User_Vehicles_User1_Count()
         {
             // Arrange
-            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
-            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = (Role)2, Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = (Role)2, Payments = [] };
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
@@ -201,8 +202,8 @@ namespace Example
         public async Task Retrive_User_Vehicles_User2_Count()
         {
             // Arrange
-            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = "User", Payments = [] };
-            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = "User", Payments = [] };
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = (Role)2, Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = (Role)2, Payments = [] };
             _context.Users.Add(Mario);
             _context.Users.Add(Luigi);
 
