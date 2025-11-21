@@ -24,7 +24,9 @@ namespace Mobypark_api_v2.Models
 
         // Navigation collection for payments initiated by this user
         public ICollection<Payment>? Payments { get; set; }
-        
+        //Navigation collection for reservations initiated by this user
+        public ICollection<Reservation>? Reservations { get; set; }
+
         [Required]
         public string Role { get; set; }
 

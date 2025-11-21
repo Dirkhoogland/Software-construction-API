@@ -22,7 +22,8 @@ namespace Mobypark_api_v2.Models
 
         public int Reserved { get; set; }
 
-        // Use decimal for currency. SQLite stores as NUMERIC; TypeName helps EF map precision.
+        public ICollection<Reservation>? Reservations { get; set; }
+
         [Required]
         [Column(TypeName = "decimal(8,2)")]
         public decimal Tariff { get; set; }
