@@ -11,6 +11,8 @@ using FluentAssertions;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Builder;
+using Mobypark_api_v2;
 
 
 namespace Example
@@ -19,6 +21,7 @@ namespace Example
     {
         private readonly AppDbContext _context;
         private readonly VehicleController _controller;
+        private readonly AuthController _authController;
 
         public Old_VehicleTests()
         {
@@ -26,8 +29,16 @@ namespace Example
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
+            _context.Users.Add(new User() { Username = "John", Email = "Jonh@hotmail.com", Password = "Pass123", Role= (Role)0, Payments = [] } );
+
+            var hasher = new BcryptPasswordHasher();
+            var userStore = new UserStore(_context);
+            var sessionStore = new SessionStore(_context);
+
             _context = new AppDbContext(options);
             _controller = new VehicleController(_context);
+            _authController = new AuthController(hasher, userStore, sessionStore);
+
         }
         [Fact]
         public async Task Valid_Plate_Testing()
@@ -348,6 +359,8 @@ namespace Example
                 new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005},
                 new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006}
             };
+
+            var loginRequest = 
 
             foreach (NewVehicleDTO car in vehicles)
             {

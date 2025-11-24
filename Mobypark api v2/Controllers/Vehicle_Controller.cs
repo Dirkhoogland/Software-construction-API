@@ -55,7 +55,6 @@ namespace Mobypark_api_v2.Controllers
             return Ok(Vehicles);
         }
         [HttpGet("ByVehicleId/{id}")]
-        
         public async Task<IActionResult> GetByVehicleId(long id)
         {
             Vehicle? Vehicle = await _context.Vehicles
@@ -77,7 +76,7 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> NewVehicle([FromBody] NewVehicleDTO vehicle)
+        public async Task<IActionResult> NewVehicle([FromHeader(Name = "Session-Token")] string? token, [FromBody] NewVehicleDTO vehicle)
         {
             string[] format_displays =
             {
@@ -125,7 +124,7 @@ namespace Mobypark_api_v2.Controllers
             return StatusCode(201, newVehicle);
         }
         [HttpPut("EDIT/Vehicle")]
-        public async Task<IActionResult> EditVehicle([FromBody] VehicleEditDTO newData)
+        public async Task<IActionResult> EditVehicle([FromHeader(Name = "Session-Token")] string? token, [FromBody] VehicleEditDTO newData)
         {
             string[] format_displays =
             {
@@ -214,7 +213,7 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> DeleteVehicle(int id)
+        public async Task<IActionResult> DeleteVehicle([FromHeader(Name = "Session-Token")] string? token, int id)
         {
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.ID == id)
