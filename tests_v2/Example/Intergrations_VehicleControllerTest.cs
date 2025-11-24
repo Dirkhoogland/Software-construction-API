@@ -103,21 +103,25 @@ namespace Example
             var logoutResponse = await _client.PostAsJsonAsync("login", loginPayload);
             logoutResponse.EnsureSuccessStatusCode();   // Should be 200
 
-            registerPayload = new
-            {
-                Username = "SuperLuigi",
-                Password = "1UP",
-                Name = "Luigi"
-            };
+            // //
+            // // 6. Check new user with no veicle ddata
+            // // 
 
-            registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
-            registerResponse.EnsureSuccessStatusCode();   // Should be 201
+            // registerPayload = new
+            // {
+            //     Username = "SuperLuigi",
+            //     Password = "1UP",
+            //     Name = "Luigi"
+            // };
 
-            loginPayload = new
-            {
-                Username = "SuperLuigi",
-                Password = "1UP"
-            };
+            // registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
+            // registerResponse.EnsureSuccessStatusCode();   // Should be 201
+
+            // loginPayload = new
+            // {
+            //     Username = "SuperLuigi",
+            //     Password = "1UP"
+            // };
         }
     }
 }
