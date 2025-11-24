@@ -66,15 +66,15 @@ namespace Mobypark_api_v2.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateParkingLot([FromHeader(Name = "Session-Token")] string? token, int id, [FromBody] UpdateParkingLotDto dto)
         {
-            //if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            //if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
+            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
+            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
 
-            //var session = await _sessions.GetByTokenAsync(token);
-            //if (session is null) return Unauthorized("Invalid or expired token");
+            var session = await _sessions.GetByTokenAsync(token);
+            if (session is null) return Unauthorized("Invalid or expired token");
 
-            //var user = await _users.GetByUsernameAsync(session.Username);
-            //if (user is null) return Unauthorized("Invalid or expired token");
-            //if (user.Role != "ADMIN") return Forbid("Insufficient permissions");
+            var user = await _users.GetByUsernameAsync(session.Username);
+            if (user is null) return Unauthorized("Invalid or expired token");
+            if (user.Role != "ADMIN") return Forbid("Insufficient permissions");
 
             if (dto is null) return BadRequest("No payload supplied");
 
@@ -85,7 +85,7 @@ namespace Mobypark_api_v2.Controllers
             static bool IsDefaultString(string? s)
                 => string.IsNullOrWhiteSpace(s)
                     || s.Trim().Equals("string", StringComparison.OrdinalIgnoreCase)
-                    || s.Trim().Equals("n/a", StringComparison.OrdinalIgnoreCase)
+                    || s.Trim().Equals("default", StringComparison.OrdinalIgnoreCase)
                     || s.Trim().Equals("na", StringComparison.OrdinalIgnoreCase)
                     || s.Trim().Equals("unknown", StringComparison.OrdinalIgnoreCase);
 
