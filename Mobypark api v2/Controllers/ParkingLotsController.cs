@@ -87,7 +87,7 @@ namespace Mobypark_api_v2.Controllers
             static bool IsDefaultString(string? s)
                 => string.IsNullOrWhiteSpace(s)
                     || s.Trim().Equals("string", StringComparison.OrdinalIgnoreCase)
-                    || s.Trim().Equals("n/a", StringComparison.OrdinalIgnoreCase)
+                    || s.Trim().Equals("default", StringComparison.OrdinalIgnoreCase)
                     || s.Trim().Equals("na", StringComparison.OrdinalIgnoreCase)
                     || s.Trim().Equals("unknown", StringComparison.OrdinalIgnoreCase);
 
@@ -142,7 +142,7 @@ namespace Mobypark_api_v2.Controllers
         public decimal DayTariff { get; set; } = 0m;
     }
 
-    // Nullable DTO for updates — fields that are null or detected as "default" will be skipped during update
+    // Nullable DTO for updates ï¿½ fields that are null or detected as "default" will be skipped during update
     public class UpdateParkingLotDto
     {
         public string? Name { get; set; }
