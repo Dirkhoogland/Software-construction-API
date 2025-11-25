@@ -16,6 +16,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Http;
+using Mobypark_api_v2;
+using Moq;
 
 namespace Example
 {
@@ -23,6 +26,8 @@ namespace Example
     {
         private readonly AppDbContext _context;
         private readonly VehicleController _controller;
+        private readonly string token;
+        
 
         public VehicleControllerTests()
         {
@@ -31,7 +36,21 @@ namespace Example
                 .Options;
 
             _context = new AppDbContext(options);
-            _controller = new VehicleController(_context);
+
+            var mockSessionStore = new Mock<ISessionStore>();
+            mockSessionStore
+                .Setup(s => s.IsValidAsync(It.IsAny<string>()))
+                .ReturnsAsync(true);
+
+            _controller = new VehicleController(_context, mockSessionStore.Object);
+
+            _controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            };
+
+            _controller.HttpContext.Request.Headers["Session-Token"] = "test-token";
+            token = _controller.HttpContext.Request.Headers["Session-Token"];
         }
         [Fact]
         public async Task Valid_Plate_Testing()
@@ -63,7 +82,7 @@ namespace Example
                     Color = "Blue",
                     Year = 2025,
                 };
-                var result = await _controller.NewVehicle(Vehicle);
+                var result = await _controller.NewVehicle(token, Vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(201, response.StatusCode);
@@ -106,7 +125,7 @@ namespace Example
                     Color = "Blue",
                     Year = 2025
                 };
-                var result = await _controller.NewVehicle(Vehicle);
+                var result = await _controller.NewVehicle(token, Vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(400, response.StatusCode);
@@ -133,7 +152,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in Vehicles)
             {
-                var result = await _controller.NewVehicle(car);
+                var result = await _controller.NewVehicle(token, car);
                 var response = result as ObjectResult;
             }
 
@@ -160,14 +179,14 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(car);
+                await _controller.NewVehicle(token, car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
 
             for (int toDelete = 1; toDelete < 5; toDelete++)
             {
-                await _controller.DeleteVehicle(toDelete);
+                await _controller.DeleteVehicle(token, toDelete);
             }
 
             Assert.Equal(0, _context.Vehicles.Count());
@@ -191,7 +210,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(car);
+                await _controller.NewVehicle(token, car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -217,7 +236,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(car);
+                await _controller.NewVehicle(token, car);
             }
 
             var result = await _controller.GetByUserId(2) as ObjectResult; // Luigi's car

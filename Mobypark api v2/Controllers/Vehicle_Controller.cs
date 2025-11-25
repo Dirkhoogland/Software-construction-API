@@ -15,10 +15,12 @@ namespace Mobypark_api_v2.Controllers
     public class VehicleController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly ISessionStore _sessions;
 
-        public VehicleController(AppDbContext context)
+        public VehicleController(AppDbContext context, ISessionStore sessions)
         {
             _context = context;
+            _sessions = sessions;
         }
         private bool IsValidPlate(string licensePlate)
         {
@@ -78,6 +80,9 @@ namespace Mobypark_api_v2.Controllers
         // }
         public async Task<IActionResult> NewVehicle([FromHeader(Name = "Session-Token")] string? token, [FromBody] NewVehicleDTO vehicle)
         {
+            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
+            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
+
             string[] format_displays =
             {
                 "XX-99-99", "99-99-XX", "XX-99-99",
@@ -126,6 +131,9 @@ namespace Mobypark_api_v2.Controllers
         [HttpPut("EDIT/Vehicle")]
         public async Task<IActionResult> EditVehicle([FromHeader(Name = "Session-Token")] string? token, [FromBody] VehicleEditDTO newData)
         {
+            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
+            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
+
             string[] format_displays =
             {
                 "XX-99-99", "99-99-XX", "XX-99-99",
@@ -215,6 +223,9 @@ namespace Mobypark_api_v2.Controllers
         // }
         public async Task<IActionResult> DeleteVehicle([FromHeader(Name = "Session-Token")] string? token, int id)
         {
+            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
+            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
+
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.ID == id)
                 .FirstOrDefault();
