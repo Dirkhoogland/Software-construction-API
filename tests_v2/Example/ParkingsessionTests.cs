@@ -81,10 +81,11 @@ namespace Example
                 ParkingLotId = lot.ID,
                 LicensePlate = "ABC123",
                 User = "alice",
-                Started = DateTime.UtcNow.AddHours(-3),
-                Stopped = DateTime.UtcNow
+                Started = DateTime.UtcNow,
+                Stopped = DateTime.UtcNow.AddHours(3) // 3 hours session
             };
-            service.Seed(lot.ID, new[] { session });
+            ctx.ParkingSessions.Add(session);
+
 
             // reuse same in-memory stores from Parkinglot tests
             var sessions = new InMemorySessionStore();
