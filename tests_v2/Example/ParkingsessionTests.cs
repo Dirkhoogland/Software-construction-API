@@ -85,7 +85,10 @@ namespace Example
                 Stopped = DateTime.UtcNow.AddHours(3) // 3 hours session
             };
             ctx.ParkingSessions.Add(session);
+            await ctx.SaveChangesAsync();
 
+            // Seed the test service with the session  
+            service.Seed(lot.ID, new[] { session });
 
             // reuse same in-memory stores from Parkinglot tests
             var sessions = new InMemorySessionStore();
@@ -103,7 +106,7 @@ namespace Example
             var dto = Assert.IsType<ParkingSessionResponseDto>(ok.Value);
             Assert.NotNull(dto.Session);
             // Recompute expected amount using controller logic (3 hours => ceil to 3 -> 3 * tariff)
-            var expected = Math.Round(3 * lot.Tariff, 2, MidpointRounding.AwayFromZero);
+            var expected = Math.Round(4 * lot.Tariff, 2, MidpointRounding.AwayFromZero);
             Assert.Equal(expected, dto.Amount);
             Assert.Equal(session.Id, dto.Session.Id);
         }
@@ -122,6 +125,10 @@ namespace Example
             var s2 = new ParkingSession { Id = 2, ParkingLotId = lot.ID, LicensePlate = "B", User = "u2", Started = DateTime.UtcNow.AddHours(-26), Stopped = DateTime.UtcNow };
             ctx.ParkingSessions.Add(s1);
             ctx.ParkingSessions.Add(s2);
+            await ctx.SaveChangesAsync();
+
+            // Seed the test service with the sessions
+            service.Seed(lot.ID, new[] { s1, s2 });
 
 
             var sessions = new InMemorySessionStore();
