@@ -292,7 +292,7 @@ namespace Example
 
             // Provide a negative capacity (applied because it's non-zero) -> effective capacity <= 0 -> BadRequest
             var dto = new UpdateParkingLotDto { Capacity = -1 };
-            var result = await controller.UpdateParkingLot(null, lot.ID, dto);
+            var result = await controller.UpdateParkingLot("admin-token", lot.ID, dto);
             Assert.IsType<BadRequestObjectResult>(result);
         }
     }

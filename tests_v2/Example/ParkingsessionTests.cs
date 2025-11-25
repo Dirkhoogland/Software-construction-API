@@ -119,12 +119,14 @@ namespace Example
             var service = new ParkingsessionsTest(ctx);
             var s1 = new ParkingSession { Id = 1, ParkingLotId = lot.ID, LicensePlate = "A", User = "u1", Started = DateTime.UtcNow.AddHours(-1), Stopped = DateTime.UtcNow };
             var s2 = new ParkingSession { Id = 2, ParkingLotId = lot.ID, LicensePlate = "B", User = "u2", Started = DateTime.UtcNow.AddHours(-26), Stopped = DateTime.UtcNow };
-            service.Seed(lot.ID, new[] { s1, s2 });
+            ctx.ParkingSessions.Add(s1);
+            ctx.ParkingSessions.Add(s2);
+
 
             var sessions = new InMemorySessionStore();
             var users = new InMemoryUserStore();
-            sessions.Seed("token-u", "u1", Role.Customer);
-            users.Seed("u1", Role.Customer);
+            sessions.Seed("token-u", "u1", Role.Admin);
+            users.Seed("u1", Role.Admin);
 
             var controller = new ParkingSessionsController(service, ctx, sessions, users);
 
