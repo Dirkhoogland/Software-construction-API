@@ -26,53 +26,53 @@
     {
       "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\paymentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\paymentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-=======
-      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\parkingsessionscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\parkingsessionscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
->>>>>>> Sessions-start-and-details
     },
     {
       "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\vehicle_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\vehicle_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-<<<<<<< HEAD
       "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\billingcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\billingcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\mobypark api v2.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
       "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:mobypark api v2.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
-=======
-      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\models\\vehicle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:models\\vehicle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
->>>>>>> Sessions-start-and-details
     },
     {
-      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\models\\billinginformation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:models\\billinginformation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+=======
+      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\parkingsessionscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\parkingsessionscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\paymentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\paymentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\vehicle_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\vehicle_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+>>>>>>> Sessions-start-and-details
+      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\models\\billinginformation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:models\\billinginformation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\controllers\\billingcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:controllers\\billingcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+<<<<<<< HEAD
+=======
+      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\models\\vehicle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:models\\vehicle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\models\\payment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:models\\payment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\mobypark api v2.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
       "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:mobypark api v2.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\models\\billinginformation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:models\\billinginformation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
+>>>>>>> Sessions-start-and-details
       "AbsoluteMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|c:\\users\\eigenaar\\source\\software-construction-api\\mobypark api v2\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8A5D8426-D860-4E57-BE12-8D44541C41B1}|Mobypark api v2.csproj|solutionrelative:models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
@@ -84,7 +84,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
+<<<<<<< HEAD
           "SelectedChildIndex": 8,
+=======
+          "SelectedChildIndex": 2,
+>>>>>>> Sessions-start-and-details
           "Children": [
             {
               "$type": "Bookmark",
@@ -95,7 +99,7 @@
 <<<<<<< HEAD
               "DocumentIndex": 1,
 =======
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
 >>>>>>> Sessions-start-and-details
               "Title": "Vehicle.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Models\\Vehicle.cs",
@@ -106,27 +110,10 @@
 <<<<<<< HEAD
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-14T08:26:20.136Z",
-=======
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-14T08:26:20.136Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "ParkingSessionsController.cs",
-              "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\ParkingSessionsController.cs",
-              "RelativeDocumentMoniker": "Controllers\\ParkingSessionsController.cs",
-              "ToolTip": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\ParkingSessionsController.cs",
-              "RelativeToolTip": "Controllers\\ParkingSessionsController.cs",
-              "ViewState": "AgIAALkAAAAAAAAAAAAUwJYAAAAlAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-14T08:19:48.722Z",
->>>>>>> Sessions-start-and-details
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-<<<<<<< HEAD
               "DocumentIndex": 3,
               "Title": "ParkingSessionsController.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\ParkingSessionsController.cs",
@@ -154,9 +141,6 @@
             {
               "$type": "Document",
               "DocumentIndex": 6,
-=======
-              "DocumentIndex": 5,
->>>>>>> Sessions-start-and-details
               "Title": "Vehicle_Controller.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\Vehicle_Controller.cs",
               "RelativeDocumentMoniker": "Controllers\\Vehicle_Controller.cs",
@@ -164,28 +148,34 @@
               "RelativeToolTip": "Controllers\\Vehicle_Controller.cs",
               "ViewState": "AgIAAKYAAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-<<<<<<< HEAD
               "WhenOpened": "2025-11-14T08:18:09.165Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 7,
-=======
-              "WhenOpened": "2025-11-14T08:18:09.165Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
->>>>>>> Sessions-start-and-details
               "Title": "BillingController.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\BillingController.cs",
               "RelativeDocumentMoniker": "Controllers\\BillingController.cs",
               "ToolTip": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\BillingController.cs",
               "RelativeToolTip": "Controllers\\BillingController.cs",
               "ViewState": "AgIAAAkAAAAAAAAAAAAAADoAAAAAAAAAAAAAAA==",
+=======
+>>>>>>> Sessions-start-and-details
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-05T08:18:40.523Z",
+              "WhenOpened": "2025-11-14T08:26:20.136Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ParkingSessionsController.cs",
+              "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\ParkingSessionsController.cs",
+              "RelativeDocumentMoniker": "Controllers\\ParkingSessionsController.cs",
+              "ToolTip": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\ParkingSessionsController.cs",
+              "RelativeToolTip": "Controllers\\ParkingSessionsController.cs",
+              "ViewState": "AgIAANkAAAAAAAAAAAAcwN8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-14T08:19:48.722Z",
               "EditorCaption": ""
             },
             {
@@ -193,7 +183,7 @@
 <<<<<<< HEAD
               "DocumentIndex": 9,
 =======
-              "DocumentIndex": 8,
+              "DocumentIndex": 2,
 >>>>>>> Sessions-start-and-details
               "Title": "BillingInformation.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Models\\BillingInformation.cs",
@@ -202,14 +192,15 @@
               "RelativeToolTip": "Models\\BillingInformation.cs",
               "ViewState": "AgIAAAUAAAAAAAAAAAAUwBMAAAArAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-17T09:53:11.004Z"
+              "WhenOpened": "2025-10-17T09:53:11.004Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
 <<<<<<< HEAD
               "DocumentIndex": 10,
 =======
-              "DocumentIndex": 9,
+              "DocumentIndex": 7,
 >>>>>>> Sessions-start-and-details
               "Title": "User.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Models\\User.cs",
@@ -222,18 +213,14 @@
             },
             {
               "$type": "Document",
-<<<<<<< HEAD
               "DocumentIndex": 0,
-=======
-              "DocumentIndex": 1,
->>>>>>> Sessions-start-and-details
               "Title": "AppDbContext.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Data\\AppDbContext.cs",
               "RelativeDocumentMoniker": "Data\\AppDbContext.cs",
               "ToolTip": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Data\\AppDbContext.cs",
               "RelativeToolTip": "Data\\AppDbContext.cs",
 <<<<<<< HEAD
-              "ViewState": "AgIAAPYAAAAAAAAAAAAEwE0AAAAtAAAAAAAAAA==",
+              "ViewState": "AgIAAMIAAAAAAAAAAAAAANMAAAAbAAAAAAAAAA==",
 =======
               "ViewState": "AgIAAGUAAAAAAAAAAAAAAJ0AAAAAAAAAAAAAAA==",
 >>>>>>> Sessions-start-and-details
@@ -243,11 +230,7 @@
             },
             {
               "$type": "Document",
-<<<<<<< HEAD
               "DocumentIndex": 2,
-=======
-              "DocumentIndex": 3,
->>>>>>> Sessions-start-and-details
               "Title": "Payment.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Models\\Payment.cs",
               "RelativeDocumentMoniker": "Models\\Payment.cs",
@@ -263,7 +246,7 @@
 <<<<<<< HEAD
               "DocumentIndex": 5,
 =======
-              "DocumentIndex": 4,
+              "DocumentIndex": 1,
 >>>>>>> Sessions-start-and-details
               "Title": "PaymentsController.cs",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Controllers\\PaymentsController.cs",
@@ -280,7 +263,7 @@
 <<<<<<< HEAD
               "DocumentIndex": 8,
 =======
-              "DocumentIndex": 7,
+              "DocumentIndex": 6,
 >>>>>>> Sessions-start-and-details
               "Title": "Mobypark api v2.csproj",
               "DocumentMoniker": "C:\\Users\\Eigenaar\\source\\Software-construction-API\\Mobypark api v2\\Mobypark api v2.csproj",

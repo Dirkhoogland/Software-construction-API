@@ -6,6 +6,7 @@ using Mobypark_api_v2;
 using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
+using Mobypark_api_v2.Models.Enums;
 using Xunit;
 
 
@@ -44,13 +45,14 @@ namespace Example
             return Task.CompletedTask;
         }
 
-        public void Seed(string token, string username, string role = "Customer")
+        // Use the enum type for role
+        public void Seed(string token, string username, Role role = Role.Customer)
         {
             _map[token] = new Session
             {
                 Token = token,
                 Username = username,
-                Role = role,
+                Role = "USER",
                 Name = username,
                 DateTimeExp = System.DateTime.UtcNow.AddHours(1)
             };
@@ -85,7 +87,8 @@ namespace Example
             return Task.CompletedTask;
         }
 
-        public void Seed(string username, string role = "Customer")
+        // Use the enum type for role
+        public void Seed(string username, Role role = Role.Customer)
         {
             _map[username] = new User
             {
@@ -138,8 +141,8 @@ namespace Example
             var ctx = CreateContext(nameof(CreateParkingLot_ReturnsForbid_WhenUserNotAdmin));
             var sessions = new InMemorySessionStore();
             var users = new InMemoryUserStore();
-            sessions.Seed("token-user", "alice", role: "Customer");
-            users.Seed("alice", role: "Customer");
+            sessions.Seed("token-user", "alice", role: Role.Customer);
+            users.Seed("alice", role: Role.Customer);
 
             var controller = CreateController(ctx, sessions, users);
 
@@ -165,8 +168,8 @@ namespace Example
             var sessions = new InMemorySessionStore();
             var users = new InMemoryUserStore();
 
-            sessions.Seed("admin-token", "admin", role: "ADMIN");
-            users.Seed("admin", role: "ADMIN");
+            sessions.Seed("admin-token", "admin", role: Role.Admin);
+            users.Seed("admin", role: Role.Admin);
 
             var controller = CreateController(ctx, sessions, users);
 
@@ -199,8 +202,8 @@ namespace Example
             var sessions = new InMemorySessionStore();
             var users = new InMemoryUserStore();
 
-            sessions.Seed("admin-token", "admin", role: "ADMIN");
-            users.Seed("admin", role: "ADMIN");
+            sessions.Seed("admin-token", "admin", role: Role.Admin);
+            users.Seed("admin", role: Role.Admin);
             var lot = new ParkingLot
             {
                 ID = 7,
@@ -215,7 +218,8 @@ namespace Example
             ctx.ParkingLots.Add(lot);
             await ctx.SaveChangesAsync();
 
-            var controller = CreateController(ctx, new InMemorySessionStore(), new InMemoryUserStore());
+            // Use the seeded stores (was creating fresh ones by mistake)
+            var controller = CreateController(ctx, sessions, users);
 
             var dto = new UpdateParkingLotDto
             {
@@ -250,10 +254,10 @@ namespace Example
             var sessions = new InMemorySessionStore();
             var users = new InMemoryUserStore();
 
-            sessions.Seed("admin-token", "admin", role: "ADMIN");
-            users.Seed("admin", role: "ADMIN");
+            sessions.Seed("admin-token", "admin", role: Role.Admin);
+            users.Seed("admin", role: Role.Admin);
 
-            var controller = CreateController(ctx, new InMemorySessionStore(), new InMemoryUserStore());
+            var controller = CreateController(ctx, sessions, users);
 
             var dto = new UpdateParkingLotDto { Name = "X" };
             var result = await controller.UpdateParkingLot("admin-token", 9999, dto);
@@ -264,6 +268,12 @@ namespace Example
         public async Task UpdateParkingLot_BadRequest_WhenEffectiveCapacityInvalid()
         {
             var ctx = CreateContext(nameof(UpdateParkingLot_BadRequest_WhenEffectiveCapacityInvalid));
+
+            var sessions = new InMemorySessionStore();
+            var users = new InMemoryUserStore();
+
+            sessions.Seed("admin-token", "admin", role: Role.Admin);
+            users.Seed("admin", role: Role.Admin);
             var lot = new ParkingLot
             {
                 ID = 10,
@@ -278,11 +288,11 @@ namespace Example
             ctx.ParkingLots.Add(lot);
             await ctx.SaveChangesAsync();
 
-            var controller = CreateController(ctx, new InMemorySessionStore(), new InMemoryUserStore());
+            var controller = CreateController(ctx, sessions, users);
 
             // Provide a negative capacity (applied because it's non-zero) -> effective capacity <= 0 -> BadRequest
             var dto = new UpdateParkingLotDto { Capacity = -1 };
-            var result = await controller.UpdateParkingLot(null, lot.ID, dto);
+            var result = await controller.UpdateParkingLot("admin-token", lot.ID, dto);
             Assert.IsType<BadRequestObjectResult>(result);
         }
     }

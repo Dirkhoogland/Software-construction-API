@@ -49,9 +49,9 @@ namespace Mobypark_api_v2.Controllers
 
             try
             {
-                // In real app: get user from JWT token. For public/test endpoint use testuser
-                var username = "testuser";
-                var parksession = await _service.StartSessionAsync(lotId, request.LicensePlate, username);
+
+
+                var parksession = await _service.StartSessionAsync(lotId, request.LicensePlate, session.Username);
                 return Ok(new { message = "Session started", parksession });
             }
             catch (InvalidOperationException ex)
