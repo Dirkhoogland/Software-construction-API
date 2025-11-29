@@ -8,6 +8,8 @@ using Mobypark_api_v2.Models.Enums;
 using System.IO;
 using System.Text;
 
+using System.Text.Json.Serialization;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Simple .env loader (development convenience). ASP.NET Core doesn't auto-load .env files.
@@ -45,18 +47,24 @@ catch
 }
 
 // Add services to the container.
+// Services to the container.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")!));
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    });
 // Auth-related services (in-memory stores & hashing)
 builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddScoped<IUserStore, UserStore>();
 builder.Services.AddScoped<ISessionStore, SessionStore>();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddScoped<IPriceCalculator, PriceCalculator>();
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    // Add Session-Token header security so Swagger shows an Authorize button
+
     c.AddSecurityDefinition("SessionToken", new OpenApiSecurityScheme
     {
         Name = "Session-Token", // Custom header name for session token
@@ -81,9 +89,8 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// Remove duplicate AddDbContext; DB creation/updates are handled via EF Core migrations only
 
-// ✅ Register ParkingSessionService
+
 builder.Services.AddScoped<ParkingSessionService>();
 
 var app = builder.Build();

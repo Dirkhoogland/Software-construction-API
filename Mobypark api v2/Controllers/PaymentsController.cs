@@ -90,7 +90,7 @@ namespace Mobypark_api_v2.Controllers
             // make sure the initiator exists (do not accept a full User payload)
             var user = await _db.Users.FindAsync(dto.InitiatorId); 
             if (user is null) return BadRequest(new { error = "Initiator user not found" });
-
+            
             // optional: reject duplicate transaction early
             if (await _db.Payments.AnyAsync(p => p.Transaction == dto.Transaction))
                 return Conflict(new { error = "Transaction already exists" });

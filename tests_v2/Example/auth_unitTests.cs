@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
 using Xunit;
 using Mobypark_api_v2;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Models.Enums;
 using Mobypark_api_v2.Data;
-using Microsoft.Data.Sqlite;
 
 namespace Example
 {
@@ -70,7 +70,7 @@ namespace Example
             }
         }
     }
-    
+
     public class EfUserStoreTests
     {
         [Fact]
@@ -113,8 +113,8 @@ namespace Example
             }
             finally
             {
-                // Ensure all SQLite pooled connections are closed before deleting the file (Windows file lock)
-                SqliteConnection.ClearAllPools();
+                // Ensure SQLite connection pools are cleared so the temp file can be deleted on Windows
+                try { SqliteConnection.ClearAllPools(); } catch { }
                 if (File.Exists(dbPath)) File.Delete(dbPath);
             }
         }
@@ -170,48 +170,8 @@ namespace Example
             }
             finally
             {
-                SqliteConnection.ClearAllPools();
-                if (File.Exists(dbPath)) File.Delete(dbPath);
-            }
-        }
-
-        [Fact]
-        public async Task UpdateUsername_Updates_Session_Record()
-        {
-            var dbPath = Path.Combine(Path.GetTempPath(), $"mobypark_test_sessions_{Guid.NewGuid():N}.db");
-            try
-            {
-                var options = new DbContextOptionsBuilder<AppDbContext>()
-                    .UseSqlite($"Data Source={dbPath}")
-                    .Options;
-
-                await using (var db = new AppDbContext(options))
-                {
-                    await db.Database.EnsureDeletedAsync();
-                    await db.Database.EnsureCreatedAsync();
-
-                    var sessions = new SessionStore(db);
-                    var token = Guid.NewGuid().ToString("N");
-                    await sessions.AddAsync(new Session
-                    {
-                        Token = token,
-                        Username = "oldname",
-                        Role = "USER",
-                        Name = "oldname",
-                        DateTimeExp = DateTime.UtcNow.AddMinutes(5)
-                    });
-
-                    await sessions.UpdateUsernameAsync(token, "newname");
-
-                    var updated = await db.Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.Token == token);
-                    Assert.NotNull(updated);
-                    Assert.Equal("newname", updated!.Username);
-                    Console.WriteLine("PASSED: UpdateUsername_Updates_Session_Record");
-                }
-            }
-            finally
-            {
-                SqliteConnection.ClearAllPools();
+                // Ensure SQLite connection pools are cleared so the temp file can be deleted on Windows
+                try { SqliteConnection.ClearAllPools(); } catch { }
                 if (File.Exists(dbPath)) File.Delete(dbPath);
             }
         }

@@ -20,6 +20,7 @@ namespace Mobypark_api_v2.Data
         public DbSet<BillingInformation> BillingInformations { get; set; } = null!;
         public DbSet<ParkingSession> ParkingSessions { get; set; } = null!;
         public DbSet<Vehicle> Vehicles { get; set; } = null!;
+        public DbSet<Reservation> Reservations { get; set; } = null!;
 
         public DbSet<ParkingLot> ParkingLots { get; set; }
 
@@ -103,6 +104,27 @@ namespace Mobypark_api_v2.Data
 
                 // Index on LicensePlate for faster lookups
                 b.HasIndex(v => v.LicensePlate);
+            });
+            // ----------------------
+            // Reservation Configuration
+
+            modelBuilder.Entity<Reservation>(b =>
+            {
+                b.HasKey(r => r.ID);
+                b.Property(r => r.UserId).IsRequired();
+                b.Property(r => r.ParkingLotId).IsRequired();
+                b.Property(r => r.StartTime).IsRequired();
+                b.Property(r => r.EndTime).IsRequired();
+
+                // Relationships
+                b.HasOne(r => r.User)
+                    .WithMany(u => u.Reservations)
+                    .HasForeignKey(r => r.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                b.HasOne(r => r.ParkingLot)
+                    .WithMany(u => u.Reservations)
+                    .HasForeignKey(r => r.ParkingLotId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             // ----------------------

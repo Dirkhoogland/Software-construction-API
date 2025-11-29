@@ -33,7 +33,7 @@ namespace Mobypark_api_v2.Models
         [MaxLength(256)]
         public string? Hash { get; set; }
 
-        // One-to-one navigation to separate BillingInformation row (optional)
+
         public BillingInformation? BillingInformation { get; set; }
     }
 }
