@@ -11,8 +11,8 @@ using Mobypark_api_v2.Data;
 namespace Mobypark_api_v2.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251121082825_AddEnumRoleUser")]
-    partial class AddEnumRoleUser
+    [Migration("20251129105249_InitialCreate2911")]
+    partial class InitialCreate2911
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -325,6 +325,42 @@ namespace Mobypark_api_v2.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mobypark_api_v2.Models.Reservation", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Cost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("EndTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ParkingLotId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("StartTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ParkingLotId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reservations");
+                });
+
             modelBuilder.Entity("Mobypark_api_v2.Models.Session", b =>
                 {
                     b.Property<string>("Token")
@@ -492,6 +528,25 @@ namespace Mobypark_api_v2.Migrations
                     b.Navigation("InitiatorUser");
                 });
 
+            modelBuilder.Entity("Mobypark_api_v2.Models.Reservation", b =>
+                {
+                    b.HasOne("Mobypark_api_v2.Models.ParkingLot", "ParkingLot")
+                        .WithMany("Reservations")
+                        .HasForeignKey("ParkingLotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mobypark_api_v2.Models.User", "User")
+                        .WithMany("Reservations")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ParkingLot");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Mobypark_api_v2.Models.Vehicle", b =>
                 {
                     b.HasOne("Mobypark_api_v2.Models.User", "User")
@@ -503,6 +558,11 @@ namespace Mobypark_api_v2.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Mobypark_api_v2.Models.ParkingLot", b =>
+                {
+                    b.Navigation("Reservations");
+                });
+
             modelBuilder.Entity("Mobypark_api_v2.Models.Payment", b =>
                 {
                     b.Navigation("BillingInformation");
@@ -511,6 +571,8 @@ namespace Mobypark_api_v2.Migrations
             modelBuilder.Entity("Mobypark_api_v2.Models.User", b =>
                 {
                     b.Navigation("Payments");
+
+                    b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618
         }
