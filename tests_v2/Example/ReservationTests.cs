@@ -72,40 +72,7 @@ namespace Example
             Assert.NotNull(bad);
         }
 
-        [Fact]
-        public void PriceCalculator_GracePeriod_Is_Free()
-        {
-            var calc = new PriceCalculator();
-            var lot = new ParkingLot { Name = "Lot", Location = "Loc", Capacity = 10, Available = 10, Reserved = 0, Tariff = 5m, DayTariff = 25m };
-            var start = DateTime.UtcNow;
-            var end = start.AddSeconds(120); // < 180s
-            var result = calc.Calculate(lot, start, end);
-            Assert.Equal(0m, result.Amount);
-            Assert.True(result.Amount == 0m); // Adjusted assertion to check Amount instead of IsFree
-        }
-
-        [Fact]
-        public void PriceCalculator_SameDay_Ceils_To_Hours_And_Caps_At_DayTariff()
-        {
-            var calc = new PriceCalculator();
-            var lot = new ParkingLot { Name = "Lot", Location = "Loc", Capacity = 10, Available = 10, Reserved = 0, Tariff = 10m, DayTariff = 20m };
-            var start = DateTime.UtcNow.Date.AddHours(8);
-            var end = start.AddHours(3).AddMinutes(10); // ~3.17h -> ceil to 4h = 40, capped at 20
-            var result = calc.Calculate(lot, start, end);
-            Assert.Equal(20m, result.Amount);
-            Assert.False(result.Amount == 0m); // Adjusted assertion to check Amount instead of IsFree
-        }
-
-        [Fact]
-        public void PriceCalculator_Crosses_Day_Uses_DayTariff_Per_Day()
-        {
-            var calc = new PriceCalculator();
-            var lot = new ParkingLot { Name = "Lot", Location = "Loc", Capacity = 10, Available = 10, Reserved = 0, Tariff = 10m, DayTariff = 30m };
-            var start = new DateTime(2025, 11, 28, 23, 0, 0, DateTimeKind.Utc);
-            var end = new DateTime(2025, 11, 29, 1, 0, 0, DateTimeKind.Utc); // crosses midnight -> days = 1 + 1 = 2
-            var result = calc.Calculate(lot, start, end);
-            Assert.Equal(60m, result.Amount);
-        }
+        // Price calculator tests are covered in PriceCalculatorTest.cs to avoid duplication.
 
         [Fact]
         public async Task Update_Recalculates_Cost_When_Times_Change()
