@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Concurrent;
+using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Text.Encodings.Web;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
@@ -159,6 +164,79 @@ namespace Mobypark_api_v2.Services
         public string Role { get; set; } = null!;
         public string Name { get; set; } = null!;
         public DateTime DateTimeExp { get; set; }
+    }
+}
+
+
+namespace Mobypark_api_v2.Services.Security
+{
+    public class SessionTokenAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+    {
+        private readonly ISessionStore _sessions;
+        private readonly IUserStore _users;
+
+        public SessionTokenAuthenticationHandler(
+            IOptionsMonitor<AuthenticationSchemeOptions> options,
+            ILoggerFactory logger,
+            UrlEncoder encoder,
+            ISystemClock clock,
+            ISessionStore sessions,
+            IUserStore users) : base(options, logger, encoder, clock)
+        {
+            _sessions = sessions;
+            _users = users;
+        }
+
+        protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
+        {
+            var token = Request.Headers["Session-Token"].FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                return AuthenticateResult.NoResult();
+            }
+
+            var isValid = await _sessions.IsValidAsync(token);
+            if (!isValid)
+            {
+                return AuthenticateResult.Fail("Invalid session token");
+            }
+
+            var session = await _sessions.GetByTokenAsync(token);
+            if (session is null)
+            {
+                return AuthenticateResult.Fail("Session not found");
+            }
+
+            var user = await _users.GetByUsernameAsync(session.Username);
+            if (user is null)
+            {
+                return AuthenticateResult.Fail("User not found");
+            }
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email ?? user.Username + "@example.local"),
+                new Claim(ClaimTypes.Role, user.Role.ToString()),
+            };
+
+            var identity = new ClaimsIdentity(claims, Scheme.Name);
+            var principal = new ClaimsPrincipal(identity);
+            var ticket = new AuthenticationTicket(principal, Scheme.Name);
+            return AuthenticateResult.Success(ticket);
+        }
+
+        protected override Task HandleChallengeAsync(AuthenticationProperties properties)
+        {
+            Response.StatusCode = 401;
+            return Task.CompletedTask;
+        }
+
+        protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
+        {
+            Response.StatusCode = 403;
+            return Task.CompletedTask;
+        }
     }
 }
 

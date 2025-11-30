@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using Mobypark_api_v2.Models.Enums;
 using System.IO;
 using System.Text;
+using Mobypark_api_v2.Services.Security;
 
 using System.Text.Json.Serialization;
 
@@ -60,6 +61,20 @@ builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddScoped<IUserStore, UserStore>();
 builder.Services.AddScoped<ISessionStore, SessionStore>();
 builder.Services.AddScoped<IPriceCalculator, PriceCalculator>();
+// Add header-based authentication using Session-Token
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = "SessionToken";
+    options.DefaultChallengeScheme = "SessionToken";
+    options.DefaultForbidScheme = "SessionToken";
+})
+.AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, SessionTokenAuthenticationHandler>(
+    "SessionToken", options => { }
+);
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Authenticated", policy => policy.RequireAuthenticatedUser());
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
@@ -212,6 +227,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();

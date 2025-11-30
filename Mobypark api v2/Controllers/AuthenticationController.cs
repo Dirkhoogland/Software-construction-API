@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Models.Enums;
 namespace Mobypark_api_v2
@@ -20,6 +21,7 @@ namespace Mobypark_api_v2
 		}
 
 		[HttpPost("register")]
+		[AllowAnonymous]
 		public async Task<IActionResult> Register([FromBody] RegisterRequest? request)
 		{
 			if (request is null || string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password) || string.IsNullOrWhiteSpace(request.Name))
@@ -34,9 +36,10 @@ namespace Mobypark_api_v2
 			}
 
 			// Only allow public registration to create Customer accounts.
+			// Return a simple 403 response instead of Forbid() to avoid requiring a default authentication scheme.
 			if (request.Role.HasValue && request.Role.Value != Role.Customer)
 			{
-				return Forbid();
+				return StatusCode(403, "Only Customer role allowed for public registration");
 			}
 
 			var user = new User
@@ -52,6 +55,7 @@ namespace Mobypark_api_v2
 		}
 
 		[HttpPost("login")]
+		[AllowAnonymous]
 		public async Task<IActionResult> Login([FromBody] LoginRequest? request)
 		{
 			if (request is null || string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
@@ -168,6 +172,6 @@ namespace Mobypark_api_v2
 			return Ok(new { message = "User updated successfully", username = user.Username, email = user.Email });
 		}
 
-        // Removed Bearer header parsing helper; we now rely on a dedicated Session-Token header via [FromHeader]
+		// Removed Bearer header parsing helper; we now rely on a dedicated Session-Token header via [FromHeader]
 	}
 }
