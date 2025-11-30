@@ -18,7 +18,7 @@ namespace Mobypark_api_v2.Services
             }
 
             // Check if session crosses a calendar day boundary
-            // Python logic: if end.date() > start.date() -> charge full day tariff * (diff.days + 1)
+
             bool crossesDay = end.Date > startedUtc.Date;
 
             decimal finalPrice;
@@ -28,10 +28,10 @@ namespace Mobypark_api_v2.Services
             if (crossesDay)
             {
                 // Multi-day logic:
-                // Python: days = (end - start).days + 1
+
                 // Price = days * day_tariff
                 billableDays = duration.Days + 1;
-                
+
                 // If DayTariff is 0, fallback or free? Assuming DayTariff is set.
                 finalPrice = billableDays * lot.DayTariff;
             }
@@ -40,7 +40,7 @@ namespace Mobypark_api_v2.Services
                 // Same-day logic:
                 // Hours = ceil(total_seconds / 3600)
                 billableHours = (int)Math.Ceiling(totalSeconds / 3600.0);
-                
+
                 decimal hourlyCost = billableHours * lot.Tariff;
 
                 // Cap at DayTariff if configured and exceeded

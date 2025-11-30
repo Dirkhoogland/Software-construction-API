@@ -104,7 +104,7 @@ namespace Example
             var start = new DateTime(2025, 11, 28, 23, 0, 0, DateTimeKind.Utc);
             var end = new DateTime(2025, 11, 29, 1, 0, 0, DateTimeKind.Utc); // crosses midnight -> days = 1 + 1 = 2
             var result = calc.Calculate(lot, start, end);
-            Assert.Equal(30m, result.Amount);
+            Assert.Equal(60m, result.Amount);
         }
 
         [Fact]
