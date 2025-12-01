@@ -31,7 +31,7 @@ namespace Mobypark_api_v2.Controllers
         // Public endpoints (no auth) ---------------------------------
         // POST /parking-lots/{lotId}/sessions/start
         [HttpPost("start")]
-        public async Task<IActionResult> StartSession([FromHeader(Name = "Session-Token")] string? token, int lotId, [FromBody] StartSessionRequest request)
+        public async Task<IActionResult> StartSession(int lotId, [FromBody] StartSessionRequest request)
         {
             if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
             if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
@@ -62,10 +62,8 @@ namespace Mobypark_api_v2.Controllers
 
         // POST /parking-lots/{lotId}/sessions/stop
         [HttpPost("stop")]
-        public async Task<IActionResult> StopSession([FromHeader(Name = "Session-Token")] string? token, int lotId, [FromBody] StopSessionDto request)
+        public async Task<IActionResult> StopSession(int lotId, [FromBody] StopSessionDto request)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
             if (request is null) return BadRequest("No update payload supplied");
 
             var session = await _sessions.GetByTokenAsync(token);

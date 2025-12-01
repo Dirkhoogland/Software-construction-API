@@ -25,11 +25,8 @@ namespace Mobypark_api_v2.Controllers
 
         // POST /parking-lots
         [HttpPost]
-        public async Task<IActionResult> CreateParkingLot([FromHeader(Name = "Session-Token")] string? token, [FromBody] CreateParkingLotDto dto)
+        public async Task<IActionResult> CreateParkingLot([FromBody] CreateParkingLotDto dto)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
             var session = await _sessions.GetByTokenAsync(token);
             if (session is null) return Unauthorized("Invalid or expired token");
 
@@ -66,11 +63,8 @@ namespace Mobypark_api_v2.Controllers
         // This update will SKIP any field that is null/empty/default in the payload.
         // Use nullable DTO so omitted fields are null; certain textual defaults (e.g. "default", "n/a", "unknown") are treated as skip.
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateParkingLot([FromHeader(Name = "Session-Token")] string? token, int id, [FromBody] UpdateParkingLotDto dto)
+        public async Task<IActionResult> UpdateParkingLot(int id, [FromBody] UpdateParkingLotDto dto)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
             var session = await _sessions.GetByTokenAsync(token);
             if (session is null) return Unauthorized("Invalid or expired token");
 
