@@ -213,12 +213,12 @@ namespace Example
                 await _controller.NewVehicle(car);
             }
 
-            var LuigiAlt = new VehicleEditDTO() { UserId = 2, LicensePlate = "LU-IG-13", Make = "MKDS_Boo", Model = "Vacuum", Color = "Red", Year = 2005 };
+            var LuigiAlt = new VehicleEditDTO() { ID = 2, UserId = 2, LicensePlate = "LU-IG-13", Make = "MKDS_Boo", Model = "Vacuum", Color = "Red", Year = 2005 };
 
             var result = await _controller.EditVehicle(LuigiAlt);
             var response = result as ObjectResult;
 
-            Assert.Equal(response.StatusCode, 201);
+            Assert.Equal(response.StatusCode, 200);
         }
         [Fact]
         public async Task Retrive_User_Vehicles_User1_Count()
@@ -271,6 +271,46 @@ namespace Example
             var result = await _controller.GetByUserId(2) as ObjectResult; // Luigi's car
             Vehicle[] luigi_cars = result.Value as Vehicle[];
             Assert.Equal(1, luigi_cars.Length);
+        }
+        [Fact]
+        public async Task Get_Vehicle_ByID()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = (Role)2, Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = (Role)2, Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+
+            NewVehicleDTO[] vehicles =
+            {
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002},
+                new NewVehicleDTO() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006}
+            };
+
+            foreach (NewVehicleDTO car in vehicles)
+            {
+                await _controller.NewVehicle(car);
+            }
+
+            // testing GetByVehicleId endpoint
+            var responses = new IActionResult[]
+            {
+                await _controller.GetByVehicleId(1),
+                await _controller.GetByVehicleId(2),
+                await _controller.GetByVehicleId(3),
+                await _controller.GetByVehicleId(4)
+            };
+
+            var results = responses
+                .Select(r => (r as OkObjectResult)?.Value as Vehicle)
+                .ToArray();
+
+            Assert.Equal("MKDS_BETA", results[0].Make);
+            Assert.Equal("MKDS_TEST", results[1].Make);
+            Assert.Equal("MKDS_SET1", results[2].Make);
+            Assert.Equal("MKDS_SET3", results[3].Make);
         }
     }
 }
