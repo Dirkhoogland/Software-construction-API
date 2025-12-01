@@ -192,6 +192,35 @@ namespace Example
             Assert.Equal(0, _context.Vehicles.Count());
         }
         [Fact]
+        public async Task Edit_Vehicle()
+        {
+            // Arrange
+            User Mario = new User() { Username = "Mario", Email = "Nitendo@TradeMark.com", Password = "Mushroom", Role = (Role)2, Payments = [] };
+            User Luigi = new User() { Username = "Luigi", Email = "Nitendo@TradeMark.com", Password = "1UP", Role = (Role)2, Payments = [] };
+            _context.Users.Add(Mario);
+            _context.Users.Add(Luigi);
+
+            NewVehicleDTO[] vehicles =
+            {
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-01", Make = "MKDS_BETA", Model = "Standard Kart_1", Color = "Red", Year = 2002},
+                new NewVehicleDTO() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-03", Make = "MKDS_SET1", Model = "B-Dasher", Color = "White", Year = 2005},
+                new NewVehicleDTO() { UserId = 1, LicensePlate = "MA-RI-05", Make = "MKDS_SET3", Model = "LightningStar", Color = "Gold", Year = 2006}
+            };
+
+            foreach (NewVehicleDTO car in vehicles)
+            {
+                await _controller.NewVehicle(car);
+            }
+
+            var LuigiAlt = new VehicleEditDTO() { UserId = 2, LicensePlate = "LU-IG-13", Make = "MKDS_Boo", Model = "Vacuum", Color = "Red", Year = 2005 };
+
+            var result = await _controller.EditVehicle(LuigiAlt);
+            var response = result as ObjectResult;
+
+            Assert.Equal(response.StatusCode, 201);
+        }
+        [Fact]
         public async Task Retrive_User_Vehicles_User1_Count()
         {
             // Arrange

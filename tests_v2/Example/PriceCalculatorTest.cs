@@ -4,7 +4,7 @@ using Mobypark_api_v2.Services;
 
 using Xunit;
 
-namespace Mobypark_api_v2.Tests
+namespace Example
 {
     public class PriceCalculatorTest
     {
