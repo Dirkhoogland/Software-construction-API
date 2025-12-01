@@ -15,10 +15,12 @@ namespace Mobypark_api_v2.Controllers
     public class VehicleController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly ISessionStore _sessions;
 
-        public VehicleController(AppDbContext context)
+        public VehicleController(AppDbContext context, ISessionStore sessions)
         {
             _context = context;
+            _sessions = sessions;
         }
         private bool IsValidPlate(string licensePlate)
         {
@@ -55,7 +57,6 @@ namespace Mobypark_api_v2.Controllers
             return Ok(Vehicles);
         }
         [HttpGet("ByVehicleId/{id}")]
-        
         public async Task<IActionResult> GetByVehicleId(long id)
         {
             Vehicle? Vehicle = await _context.Vehicles

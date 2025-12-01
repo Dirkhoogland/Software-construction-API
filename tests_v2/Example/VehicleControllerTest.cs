@@ -16,6 +16,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Http;
+using Mobypark_api_v2;
+using Moq;
 
 namespace Example
 {
@@ -23,6 +26,8 @@ namespace Example
     {
         private readonly AppDbContext _context;
         private readonly VehicleController _controller;
+        private readonly string token;
+        
 
         public VehicleControllerTests()
         {
@@ -31,7 +36,21 @@ namespace Example
                 .Options;
 
             _context = new AppDbContext(options);
-            _controller = new VehicleController(_context);
+
+            var mockSessionStore = new Mock<ISessionStore>();
+            mockSessionStore
+                .Setup(s => s.IsValidAsync(It.IsAny<string>()))
+                .ReturnsAsync(true);
+
+            _controller = new VehicleController(_context, mockSessionStore.Object);
+
+            _controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            };
+
+            _controller.HttpContext.Request.Headers["Session-Token"] = "test-token";
+            token = _controller.HttpContext.Request.Headers["Session-Token"];
         }
         [Fact]
         public async Task Valid_Plate_Testing()

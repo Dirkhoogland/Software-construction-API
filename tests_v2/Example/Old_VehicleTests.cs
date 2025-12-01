@@ -11,6 +11,10 @@ using FluentAssertions;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Builder;
+using Mobypark_api_v2;
+using Microsoft.AspNetCore.Http;
+using Moq;
 
 
 namespace Example
@@ -19,15 +23,44 @@ namespace Example
     {
         private readonly AppDbContext _context;
         private readonly VehicleController _controller;
+        private readonly AuthController _authController;
+        private readonly string token;
 
         public Old_VehicleTests()
         {
+            // 1. Create EF in-memory context
             var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
                 .Options;
 
             _context = new AppDbContext(options);
-            _controller = new VehicleController(_context);
+
+            // 2. Use a REAL password hasher (this is fine)
+            var hasher = new BcryptPasswordHasher();
+
+            // 3. Mock UserStore and SessionStore (never use real ones for unit tests)
+            var mockUserStore = new Mock<IUserStore>();
+            var mockSessionStore = new Mock<ISessionStore>();
+
+            // Accept ANY token for test stability:
+            mockSessionStore
+                .Setup(s => s.IsValidAsync(It.IsAny<string>()))
+                .ReturnsAsync(true);
+
+            // 4. Create controllers with mocks
+            _controller = new VehicleController(_context, mockSessionStore.Object);
+            _authController = new AuthController(hasher, mockUserStore.Object, mockSessionStore.Object);
+
+            // 5. Setup HTTP context + header
+            _controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            };
+
+            const string testToken = "test-token-123";
+            _controller.HttpContext.Request.Headers["Session-Token"] = testToken;
+
+            token = testToken;
         }
         [Fact]
         public async Task Valid_Plate_Testing()
@@ -1281,7 +1314,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                _controller.NewVehicle(car);
+                await _controller.NewVehicle(car);
             }
 
 

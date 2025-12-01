@@ -33,20 +33,21 @@ namespace Example
             _client = factory.CreateClient();
         }
         [Fact]
-        public async Task GetVehicle_ById_ReturnsOk()
+        public async Task Vehicle_FullLifecycle_WorksCorrectly()
         {
             //
             // 1. Register user
             //
             var registerPayload = new
             {
+                // id 4, (seeder already made 3 users)
                 Username = "SuperMario",
                 Password = "Mushroom",
                 Name = "Mario"
             };
 
             var registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
-            registerResponse.EnsureSuccessStatusCode();   // Should be 201
+            registerResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
 
             //
             // 2. Login user
@@ -61,12 +62,11 @@ namespace Example
             loginResponse.EnsureSuccessStatusCode();
 
             var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
-            var token = loginJson.GetProperty("session_token").GetString();
-
-            Assert.False(string.IsNullOrWhiteSpace(token));
+            string token = loginJson.GetProperty("session_token").GetString()!;
+            token.Should().NotBeNullOrWhiteSpace();
 
             //
-            // 3. Create a vehicle using the real API endpoint
+            // 3. Create a vehicle (POST)
             //
             var createVehiclePayload = new
             {
@@ -78,46 +78,136 @@ namespace Example
                 Year = 2005
             };
 
-            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Vehicle/New/Vehicle");
-            request.Headers.Add("Session-Token", token);
-            request.Content = JsonContent.Create(createVehiclePayload);
+            var createRequest = new HttpRequestMessage(HttpMethod.Post, "/api/Vehicle/NEW/Vehicle");
+            createRequest.Headers.Add("Session-Token", token);
+            createRequest.Content = JsonContent.Create(createVehiclePayload);
 
-            var createVehicleResponse = await _client.SendAsync(request);
-            createVehicleResponse.EnsureSuccessStatusCode();
+            var createResponse = await _client.SendAsync(createRequest);
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
 
-            var createdVehicleJson = await createVehicleResponse.Content.ReadFromJsonAsync<JsonElement>();
+            var createdVehicleJson = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
             int vehicleId = createdVehicleJson.GetProperty("id").GetInt32();
+            vehicleId.Should().BeGreaterThan(0);
 
             //
-            // 4. Test the endpoint: GET /api/vehicles/ByVehicleId/{id}
+            // 4. GET ByVehicleId
             //
-            var getResponse = await _client.GetAsync($"/api/Vehicle/ByVehicleId/{vehicleId}");
-            getResponse.EnsureSuccessStatusCode(); // ✔ Must be 200
+            var getByIdResponse = await _client.GetAsync($"/api/Vehicle/ByVehicleId/{vehicleId}");
+            getByIdResponse.EnsureSuccessStatusCode();
+
+            var vehicleData = await getByIdResponse.Content.ReadFromJsonAsync<JsonElement>();
+            vehicleData.GetProperty("make").GetString().Should().Be("MKDS");
+            vehicleData.GetProperty("model").GetString().Should().Be("Standard Kart");
 
             //
-            // 5. Validate response is OK
+            // 5. PUT Edit Vehicle
             //
-            var vehicleJson = await getResponse.Content.ReadFromJsonAsync<JsonElement>();
-            Assert.Equal("MKDS", vehicleJson.GetProperty("make").GetString());
-
-            var logoutResponse = await _client.PostAsJsonAsync("login", loginPayload);
-            logoutResponse.EnsureSuccessStatusCode();   // Should be 200
-
-            registerPayload = new
+            var editPayload = new
             {
-                Username = "SuperLuigi",
-                Password = "1UP",
-                Name = "Luigi"
+                ID = vehicleId,
+                UserId = 1,
+                Make = "MKDS",
+                Model = "B-Dasher",
+                LicensePlate = "MA-RI-02",
+                Color = "White",
+                Year = 2005
             };
 
-            registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
-            registerResponse.EnsureSuccessStatusCode();   // Should be 201
+            var editRequest = new HttpRequestMessage(HttpMethod.Put, "/api/Vehicle/EDIT/Vehicle");
+            editRequest.Headers.Add("Session-Token", token);
+            editRequest.Content = JsonContent.Create(editPayload);
 
-            loginPayload = new
+            var editResponse = await _client.SendAsync(editRequest);
+            editResponse.EnsureSuccessStatusCode();
+
+            //
+            // 6. GET again → verify edit applied
+            //
+            var getAfterEdit = await _client.GetAsync($"/api/Vehicle/ByVehicleId/{vehicleId}");
+            getAfterEdit.EnsureSuccessStatusCode();
+
+            var editedJson = await getAfterEdit.Content.ReadFromJsonAsync<JsonElement>();
+            editedJson.GetProperty("model").GetString().Should().Be("B-Dasher");
+            editedJson.GetProperty("licensePlate").GetString().Should().Be("MA-RI-02");
+
+            //
+            // 7. DELETE Vehicle
+            //
+            var deleteRequest = new HttpRequestMessage(HttpMethod.Delete, $"/api/Vehicle/DELETE/Vehicle/{vehicleId}");
+            deleteRequest.Headers.Add("Session-Token", token);
+
+            var deleteResponse = await _client.SendAsync(deleteRequest);
+            deleteResponse.EnsureSuccessStatusCode();
+
+            //
+            // 8. Confirm deletion with GET
+            //
+            var getAfterDelete = await _client.GetAsync($"/api/Vehicle/ByVehicleId/{vehicleId}");
+            getAfterDelete.StatusCode.Should().Be(System.Net.HttpStatusCode.NotFound);
+
+            
+            //
+            // 9. Craete 3 vehicles for get by user_id test
+            //
+            createVehiclePayload = new
             {
-                Username = "SuperLuigi",
-                Password = "1UP"
+                UserId = 3,
+                Make = "MKDS",
+                Model = "B-Dasher",
+                LicensePlate = "MA-RI-01",
+                Color = "White",
+                Year = 2005
             };
+
+            createRequest = new HttpRequestMessage(HttpMethod.Post, "/api/Vehicle/NEW/Vehicle");
+            createRequest.Headers.Add("Session-Token", token);
+            createRequest.Content = JsonContent.Create(createVehiclePayload);
+
+            createResponse = await _client.SendAsync(createRequest);
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+
+            createVehiclePayload = new
+            {
+                UserId = 3,
+                Make = "MKDS",
+                Model = "Standard Kart",
+                LicensePlate = "MA-RI-02",
+                Color = "Red",
+                Year = 2005
+            };
+
+
+            createRequest = new HttpRequestMessage(HttpMethod.Post, "/api/Vehicle/NEW/Vehicle");
+            createRequest.Headers.Add("Session-Token", token);
+            createRequest.Content = JsonContent.Create(createVehiclePayload);
+
+            createResponse = await _client.SendAsync(createRequest);
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+
+
+            createVehiclePayload = new
+            {
+                UserId = 3,
+                Make = "MKDS",
+                Model = "ShootingStar",
+                LicensePlate = "MA-RI-03",
+                Color = "Gold",
+                Year = 2005
+            };
+
+            createRequest = new HttpRequestMessage(HttpMethod.Post, "/api/Vehicle/NEW/Vehicle");
+            createRequest.Headers.Add("Session-Token", token);
+            createRequest.Content = JsonContent.Create(createVehiclePayload);
+
+            createResponse = await _client.SendAsync(createRequest);
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+
+
+            var getByUserResponse = await _client.GetAsync($"/api/Vehicle/ByUserId/3");
+            getByUserResponse.EnsureSuccessStatusCode();
+
+            var listJson = await getByUserResponse.Content.ReadFromJsonAsync<JsonElement>();
+            listJson.GetArrayLength().Should().Be(3);
         }
     }
 }
