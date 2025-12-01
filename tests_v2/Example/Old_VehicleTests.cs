@@ -92,7 +92,7 @@ namespace Example
                     Color = "Blue",
                     Year = 2025,
                 };
-                var result = await _controller.NewVehicle(token, vehicle);
+                var result = await _controller.NewVehicle(vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(201, response.StatusCode);
@@ -135,7 +135,7 @@ namespace Example
                     Color = "Blue",
                     Year = 2025,
                 };
-                var result = await _controller.NewVehicle(token, vehicle);
+                var result = await _controller.NewVehicle(vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(400, response.StatusCode);
@@ -156,7 +156,7 @@ namespace Example
                 Year = 2025,
             };
 
-            var result = await _controller.NewVehicle(token, vehicle);
+            var result = await _controller.NewVehicle(vehicle);
 
             var response = result as ObjectResult;
 
@@ -175,7 +175,7 @@ namespace Example
                 Year = 2025,
             };
 
-            var result = await _controller.NewVehicle(token, vehicle);
+            var result = await _controller.NewVehicle(vehicle);
 
             var response = result as ObjectResult;
     
@@ -198,7 +198,7 @@ namespace Example
                 Year = 2025,
             };
 
-            var result = await _controller.NewVehicle(token, vehicle);
+            var result = await _controller.NewVehicle(vehicle);
 
             var response = result as ObjectResult;
 
@@ -219,7 +219,7 @@ namespace Example
                 Year = 2025,
             };
 
-            var result = await _controller.NewVehicle(token, vehicle);
+            var result = await _controller.NewVehicle(vehicle);
 
             var response = result as ObjectResult;
 
@@ -238,7 +238,7 @@ namespace Example
                 Year = 2025,
             };
 
-            var result = await _controller.NewVehicle(token, vehicle);
+            var result = await _controller.NewVehicle(vehicle);
 
             var response = result as ObjectResult;
 
@@ -257,7 +257,7 @@ namespace Example
                 Year = 2025,
             };
 
-            var result = await _controller.NewVehicle(token, vehicle);
+            var result = await _controller.NewVehicle(vehicle);
 
             var response = result as ObjectResult;
 
@@ -282,7 +282,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                var result = await _controller.NewVehicle(token, car);
+                var result = await _controller.NewVehicle(car);
                 var response = result as ObjectResult;
                 Assert.Equal(201, response.StatusCode);
             }
@@ -306,7 +306,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                var result = await _controller.NewVehicle(token, car);
+                var result = await _controller.NewVehicle(car);
                 var response = result as ObjectResult;
             }
 
@@ -331,7 +331,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -358,7 +358,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -384,7 +384,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -412,7 +412,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -440,7 +440,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -468,7 +468,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -496,7 +496,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -524,7 +524,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -553,7 +553,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(2) as ObjectResult; // Luigi's car
@@ -577,7 +577,7 @@ namespace Example
             };
 
             foreach (var car in vehicles)
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
 
             var result = await _controller.GetByUserId(2) as ObjectResult;
             Vehicle[] luigi_cars = result.Value as Vehicle[];
@@ -601,7 +601,7 @@ namespace Example
             };
 
             foreach (var car in vehicles)
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
 
             var result = await _controller.GetByUserId(2) as ObjectResult;
             Vehicle[] luigi_cars = result.Value as Vehicle[];
@@ -626,7 +626,7 @@ namespace Example
             };
 
             foreach (var car in vehicles)
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
 
             var result = await _controller.GetByUserId(2) as ObjectResult;
             Vehicle[] luigi_cars = result.Value as Vehicle[];
@@ -651,7 +651,7 @@ namespace Example
             };
 
             foreach (var car in vehicles)
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
 
             var result = await _controller.GetByUserId(2) as ObjectResult;
             Vehicle[] luigi_cars = result.Value as Vehicle[];
@@ -676,7 +676,7 @@ namespace Example
             };
 
             foreach (var car in vehicles)
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
 
             var result = await _controller.GetByUserId(2) as ObjectResult;
             Vehicle[] luigi_cars = result.Value as Vehicle[];
@@ -701,7 +701,7 @@ namespace Example
             };
 
             foreach (var car in vehicles)
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
 
             var result = await _controller.GetByUserId(2) as ObjectResult;
             Vehicle[] luigi_cars = result.Value as Vehicle[];
@@ -729,7 +729,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(3) as ObjectResult; // Luigi's car
@@ -756,7 +756,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(3) as ObjectResult; // Luigi's car
@@ -783,7 +783,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
             
             int id = 3;
@@ -811,7 +811,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             int id = 3;
@@ -837,7 +837,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByVehicleId(5) as ObjectResult; // id 5 does not exist
@@ -862,7 +862,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
             int id = 5;
             var result = await _controller.GetByVehicleId(id) as ObjectResult; // id 5 does not exist
@@ -887,7 +887,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -921,7 +921,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -960,7 +960,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -999,7 +999,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -1038,7 +1038,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -1077,7 +1077,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -1116,7 +1116,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
@@ -1155,7 +1155,7 @@ namespace Example
 
             // Act
            VehicleEditDTO newData = new VehicleEditDTO() { ID = 2, UserId = 2, LicensePlate = "LU-IG-13", Make = "Vacuum", Model = "MKDS", Color = "Red"};
-            var result = await _controller.EditVehicle(token, newData) as ObjectResult;
+            var result = await _controller.EditVehicle(newData) as ObjectResult;
 
             // Assert
             // Assert.Equal(201, result.StatusCode);
@@ -1204,7 +1204,7 @@ namespace Example
 
             // Act
             VehicleEditDTO newData = new VehicleEditDTO() { UserId = 2, LicensePlate = "LU-IG-12", Make = "MKDS_TEST", Model = "Standard Kart_2", Color = "Green", Year = 2003 };
-            var result = await _controller.EditVehicle(token, newData);
+            var result = await _controller.EditVehicle(newData);
 
             // Assert
             
@@ -1250,14 +1250,14 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
 
             for (int toDelete = 1; toDelete < 5; toDelete++)
             {
-                await _controller.DeleteVehicle(token, toDelete);
+                await _controller.DeleteVehicle(toDelete);
             }
 
             Assert.Equal(0, _context.Vehicles.Count());
@@ -1283,13 +1283,13 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
 
             for (int toDelete = 1; toDelete < 5; toDelete++)
             {
-                var result = await _controller.DeleteVehicle(token, toDelete) as ObjectResult;
+                var result = await _controller.DeleteVehicle(toDelete) as ObjectResult;
                 Assert.Equal(200, result.StatusCode);
             }
         }
@@ -1314,14 +1314,14 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
 
             for (int toDelete = 1; toDelete < 5; toDelete++)
             {
                 Vehicle show = _context.Vehicles.FirstOrDefault();
-                var result = await _controller.DeleteVehicle(token, toDelete) as ObjectResult;
+                var result = await _controller.DeleteVehicle(toDelete) as ObjectResult;
                 Assert.Equal($"DELETE Succes:\n{show}", result.Value);
             }
         }
@@ -1329,7 +1329,7 @@ namespace Example
         public async Task DeleteVehicle_NotFound_StatusCode()
         {
             // Act
-            var result = await _controller.DeleteVehicle(token, 999) as ObjectResult;
+            var result = await _controller.DeleteVehicle(999) as ObjectResult;
 
             // Assert
             Assert.IsType<NotFoundObjectResult>(result);
@@ -1338,7 +1338,7 @@ namespace Example
         public async Task DeleteVehicle_NotFound_Message()
         {
             // Act
-            var result = await _controller.DeleteVehicle(token, 999) as ObjectResult;
+            var result = await _controller.DeleteVehicle(999) as ObjectResult;
 
             // Assert
             Assert.Equal("No matching vehicle found to delete", result.Value);
@@ -1362,7 +1362,7 @@ namespace Example
             await _context.SaveChangesAsync();
 
             // Act
-            await _controller.DeleteVehicle(token, 10);
+            await _controller.DeleteVehicle(10);
 
             // Assert
             Assert.False(_context.Vehicles.Any(v => v.ID == 10));
@@ -1374,7 +1374,7 @@ namespace Example
             _context.Vehicles.Add(car);
             await _context.SaveChangesAsync();
 
-            var result = await _controller.DeleteVehicle(token, 1);
+            var result = await _controller.DeleteVehicle(1);
 
             Assert.IsType<OkObjectResult>(result);
         }

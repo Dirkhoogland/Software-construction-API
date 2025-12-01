@@ -82,7 +82,7 @@ namespace Example
                     Color = "Blue",
                     Year = 2025,
                 };
-                var result = await _controller.NewVehicle(token, Vehicle);
+                var result = await _controller.NewVehicle(Vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(201, response.StatusCode);
@@ -125,7 +125,7 @@ namespace Example
                     Color = "Blue",
                     Year = 2025
                 };
-                var result = await _controller.NewVehicle(token, Vehicle);
+                var result = await _controller.NewVehicle(Vehicle);
                 var response = result as ObjectResult;
 
                 Assert.Equal(400, response.StatusCode);
@@ -152,7 +152,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in Vehicles)
             {
-                var result = await _controller.NewVehicle(token, car);
+                var result = await _controller.NewVehicle(car);
                 var response = result as ObjectResult;
             }
 
@@ -179,14 +179,14 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             Assert.Equal(4, _context.Vehicles.Count());
 
             for (int toDelete = 1; toDelete < 5; toDelete++)
             {
-                await _controller.DeleteVehicle(token, toDelete);
+                await _controller.DeleteVehicle(toDelete);
             }
 
             Assert.Equal(0, _context.Vehicles.Count());
@@ -210,7 +210,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(1) as ObjectResult; // Mario's car
@@ -236,7 +236,7 @@ namespace Example
 
             foreach (NewVehicleDTO car in vehicles)
             {
-                await _controller.NewVehicle(token, car);
+                await _controller.NewVehicle(car);
             }
 
             var result = await _controller.GetByUserId(2) as ObjectResult; // Luigi's car

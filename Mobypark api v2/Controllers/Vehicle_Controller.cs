@@ -78,11 +78,8 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> NewVehicle([FromHeader(Name = "Session-Token")] string? token, [FromBody] NewVehicleDTO vehicle)
+        public async Task<IActionResult> NewVehicle([FromBody] NewVehicleDTO vehicle)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
             string[] format_displays =
             {
                 "XX-99-99", "99-99-XX", "XX-99-99",
@@ -129,11 +126,8 @@ namespace Mobypark_api_v2.Controllers
             return StatusCode(201, newVehicle);
         }
         [HttpPut("EDIT/Vehicle")]
-        public async Task<IActionResult> EditVehicle([FromHeader(Name = "Session-Token")] string? token, [FromBody] VehicleEditDTO newData)
+        public async Task<IActionResult> EditVehicle([FromBody] VehicleEditDTO newData)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
             string[] format_displays =
             {
                 "XX-99-99", "99-99-XX", "XX-99-99",
@@ -221,11 +215,8 @@ namespace Mobypark_api_v2.Controllers
         //     "year": 2025,
         //     "createdAt": "2025-11-03T15:25:57.206Z"
         // }
-        public async Task<IActionResult> DeleteVehicle([FromHeader(Name = "Session-Token")] string? token, int id)
+        public async Task<IActionResult> DeleteVehicle(int id)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.ID == id)
                 .FirstOrDefault();
