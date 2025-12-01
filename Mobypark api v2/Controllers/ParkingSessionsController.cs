@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Data;
@@ -13,45 +14,31 @@ using System.Security.Claims;
 namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("parking-lots/{lotId}/sessions")]
     public class ParkingSessionsController : ControllerBase
     {
         private readonly ParkingSessionService _service;
         private readonly AppDbContext _context;
-        private readonly ISessionStore _sessions;
-        private readonly IUserStore _users;
-        public ParkingSessionsController(ParkingSessionService service, AppDbContext context, ISessionStore sessions, IUserStore users)
+        public ParkingSessionsController(ParkingSessionService service, AppDbContext context)
         {
             _service = service;
             _context = context;
-            _sessions = sessions;
-            _users = users;
         }
 
         // Public endpoints (no auth) ---------------------------------
         // POST /parking-lots/{lotId}/sessions/start
         [HttpPost("start")]
-        public async Task<IActionResult> StartSession([FromHeader(Name = "Session-Token")] string? token, int lotId, [FromBody] StartSessionRequest request)
+        public async Task<IActionResult> StartSession(int lotId, [FromBody] StartSessionRequest request)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
             if (request is null) return BadRequest("No update payload supplied");
-
-            var session = await _sessions.GetByTokenAsync(token);
-            if (session is null) return Unauthorized("Invalid or expired token");
-
-            var user = await _users.GetByUsernameAsync(session.Username);
-            if (user is null) return Unauthorized("Invalid or expired token");
-
-
-            if (string.IsNullOrWhiteSpace(request?.LicensePlate))
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
+            if (string.IsNullOrWhiteSpace(request.LicensePlate))
                 return BadRequest(new { error = "Missing required field: licensePlate" });
-
             try
             {
-
-
-                var parksession = await _service.StartSessionAsync(lotId, request.LicensePlate, session.Username);
+                var parksession = await _service.StartSessionAsync(lotId, request.LicensePlate, username);
                 return Ok(new { message = "Session started", parksession });
             }
             catch (InvalidOperationException ex)
@@ -62,59 +49,31 @@ namespace Mobypark_api_v2.Controllers
 
         // POST /parking-lots/{lotId}/sessions/stop
         [HttpPost("stop")]
-        public async Task<IActionResult> StopSession([FromHeader(Name = "Session-Token")] string? token, int lotId, [FromBody] StopSessionDto request)
+        public async Task<IActionResult> StopSession(int lotId, [FromBody] StopSessionDto request)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
             if (request is null) return BadRequest("No update payload supplied");
-
-            var session = await _sessions.GetByTokenAsync(token);
-            if (session is null) return Unauthorized("Invalid or expired token");
-
-            var user = await _users.GetByUsernameAsync(session.Username);
-            if (user is null) return Unauthorized("Invalid or expired token");
-
-                try
-                {
-                    // Stop the session (sets Stopped)
-                    var parksession = await _service.StopSessionAsync(lotId, request.LicensePlate);
-
-                    // Load parking lot to read rates
-                    var lot = await _context.ParkingLots.FindAsync(lotId);
-                    if (lot == null)
-                        return NotFound(new { error = "Parking lot not found" });
-
-                    // Calculate amount due based on lot rates and session duration
-                    var amount = CalculateAmount(lot, parksession);
-
-                    return Ok(new
-                    {
-                        message = $"Session stopped for: {request.LicensePlate}",
-                        amount = amount,
-                        session
-                    });
-                }
-                catch (InvalidOperationException ex)
-                {
-                    return Conflict(new { error = ex.Message });
-                }
-            
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
+            try
+            {
+                var parksession = await _service.StopSessionAsync(lotId, request.LicensePlate);
+                var lot = await _context.ParkingLots.FindAsync(lotId);
+                if (lot == null)
+                    return NotFound(new { error = "Parking lot not found" });
+                var amount = CalculateAmount(lot, parksession);
+                return Ok(new { message = $"Session stopped for: {request.LicensePlate}", amount, session = parksession });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { error = ex.Message });
+            }
         }
 
         // GET /parking-lots/{lotId}/sessions
         [HttpGet]
-        public async Task<IActionResult> GetSessions([FromHeader(Name = "Session-Token")] string? token, int lotId)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetSessions(int lotId)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
-
-            var session = await _sessions.GetByTokenAsync(token);
-            if (session is null) return Unauthorized("Invalid or expired token");
-
-            var user = await _users.GetByUsernameAsync(session.Username);
-            if (user is null) return Unauthorized("Invalid or expired token");
-            if (user.Role != Role.Admin) return Forbid("Insufficient permissions");
             // Load parking lot once
             var lot = await _context.ParkingLots.FindAsync(lotId);
             if (lot == null)
@@ -140,17 +99,8 @@ namespace Mobypark_api_v2.Controllers
 
         // GET /parking-lots/{lotId}/sessions/{sessionId}
         [HttpGet("{sessionId}")]
-        public async Task<IActionResult> GetSession([FromHeader(Name = "Session-Token")] string? token,  int lotId, int sessionId)
+        public async Task<IActionResult> GetSession(int lotId, int sessionId)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
-
-            var session = await _sessions.GetByTokenAsync(token);
-            if (session is null) return Unauthorized("Invalid or expired token");
-
-            var user = await _users.GetByUsernameAsync(session.Username);
-            if (user is null) return Unauthorized("Invalid or expired token");
             var parksession = await _service.GetByIdAsync(lotId, sessionId);
             if (parksession == null)
                 return NotFound(new { error = "Session not found" });
@@ -172,20 +122,9 @@ namespace Mobypark_api_v2.Controllers
 
         // DELETE /parking-lots/{lotId}/sessions/{sessionId}
         [HttpDelete("{sessionId}")]
-        public async Task<IActionResult> DeleteSession([FromHeader(Name = "Session-Token")] string? token, int lotId, int sessionId)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteSession(int lotId, int sessionId)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
-
-            var session = await _sessions.GetByTokenAsync(token);
-            if (session is null) return Unauthorized("Invalid or expired token");
-
-            var user = await _users.GetByUsernameAsync(session.Username);
-            if (user is null) return Unauthorized("Invalid or expired token");
-            if(user.Role != Role.Admin)
-                return Forbid("Insufficient permissions");
-
             bool deleted = await _service.DeleteSessionAsync(lotId, sessionId);
             if (!deleted)
                 return NotFound(new { error = "Session not found" });

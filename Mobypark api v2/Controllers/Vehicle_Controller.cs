@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Models;
 using System;
@@ -7,20 +8,19 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Mobypark_api_v2.Data;
 using System.Text.RegularExpressions;
+using Mobypark_api_v2.Models.Enums;
 
 namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class VehicleController : ControllerBase
     {
         private readonly AppDbContext _context;
-        private readonly ISessionStore _sessions;
-
-        public VehicleController(AppDbContext context, ISessionStore sessions)
+        public VehicleController(AppDbContext context)
         {
             _context = context;
-            _sessions = sessions;
         }
         private bool IsValidPlate(string licensePlate)
         {
@@ -36,18 +36,22 @@ namespace Mobypark_api_v2.Controllers
                     forbiden_frag.Contains(frags[1]) ||
                     forbiden_frag.Contains(frags[2]) ||
                     frags.Any(f => f.Contains('Q')) // No Q's in dutch licensePltes allowed appearently
-                ) 
-                { return false; }
-            return  IsValid.IsMatch(licensePlate);
+                )
+            { return false; }
+            return IsValid.IsMatch(licensePlate);
         }
         [HttpGet("ByUserId/{user_id}")]
         public async Task<IActionResult> GetByUserId(int user_id)
         {
+            var currentUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && currentUser.ID != user_id)
+                return Forbid();
             User? user = await _context.Users
                 .FindAsync(user_id);
 
-            if(user == null) { return NotFound($"User with ID: {user_id} does not exist"); }
-            
+            if (user == null) { return NotFound($"User with ID: {user_id} does not exist"); }
+
             Vehicle[] Vehicles = await _context.Vehicles
                 .Where(V => V.UserId == user_id)
                 .ToArrayAsync();
@@ -59,6 +63,8 @@ namespace Mobypark_api_v2.Controllers
         [HttpGet("ByVehicleId/{id}")]
         public async Task<IActionResult> GetByVehicleId(long id)
         {
+            var currentUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
             Vehicle? Vehicle = await _context.Vehicles
                 .Where(V => V.ID == id)
                 .FirstOrDefaultAsync();
@@ -80,6 +86,10 @@ namespace Mobypark_api_v2.Controllers
         // }
         public async Task<IActionResult> NewVehicle([FromBody] NewVehicleDTO vehicle)
         {
+            var currentUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && currentUser.ID != vehicle.UserId)
+                return Forbid();
             string[] format_displays =
             {
                 "XX-99-99", "99-99-XX", "XX-99-99",
@@ -97,8 +107,8 @@ namespace Mobypark_api_v2.Controllers
 
             if (user == null) { return NotFound($"User with ID: {vehicle.UserId} does not exist"); }
 
-            if(!_IsValidPlate) 
-            { 
+            if (!_IsValidPlate)
+            {
                 return BadRequest($"Not a valid License Plate format.\nValid formats: \n{string.Join(", \n", format_displays)}");
             }
 
@@ -106,12 +116,12 @@ namespace Mobypark_api_v2.Controllers
             {
                 newVehicle = new Vehicle()
                 {
-                    UserId = vehicle.UserId, 
-                    User = user, 
-                    LicensePlate = vehicle.LicensePlate, 
-                    Make = vehicle.Make, 
-                    Model = vehicle.Model, 
-                    Color = vehicle.Color, 
+                    UserId = vehicle.UserId,
+                    User = user,
+                    LicensePlate = vehicle.LicensePlate,
+                    Make = vehicle.Make,
+                    Model = vehicle.Model,
+                    Color = vehicle.Color,
                     Year = vehicle.Year
                 };
                 _context.Vehicles.Add(newVehicle);
@@ -128,6 +138,8 @@ namespace Mobypark_api_v2.Controllers
         [HttpPut("EDIT/Vehicle")]
         public async Task<IActionResult> EditVehicle([FromBody] VehicleEditDTO newData)
         {
+            var currentUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
             string[] format_displays =
             {
                 "XX-99-99", "99-99-XX", "XX-99-99",
@@ -153,12 +165,16 @@ namespace Mobypark_api_v2.Controllers
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.UserId == newData.UserId && v.ID == newData.ID)
                 .FirstOrDefault();
-
-            if (vehicle == null) 
-            { 
-                return NotFound($"No matching vehicle found with ID {newData.ID} found at user of {user.ID}.\ncheck if its the right owner."); 
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && vehicle.UserId != currentUser.ID)
+            {
+                return Forbid();
             }
-            
+
+            if (vehicle == null)
+            {
+                return NotFound($"No matching vehicle found with ID {newData.ID} found at user of {user.ID}.\ncheck if its the right owner.");
+            }
+
             var oldVehicle = new VehicleEditDTO
             {
                 ID = vehicle.ID,
@@ -168,9 +184,9 @@ namespace Mobypark_api_v2.Controllers
                 Model = vehicle.Model,
                 Color = vehicle.Color,
                 Year = vehicle.Year
-            }; 
+            };
             // for message display
-            
+
             try
             {
                 // Update fields
@@ -184,7 +200,7 @@ namespace Mobypark_api_v2.Controllers
                 await _context.SaveChangesAsync();
 
             }
-            
+
             catch (Exception e)
             {
                 Console.WriteLine("Error: \n" + e);
@@ -202,7 +218,7 @@ namespace Mobypark_api_v2.Controllers
                 Year = vehicle.Year
             };
 
-            return Ok("EDIT Succes\n"+ oldVehicle + "\n ↓ \n" + newData);
+            return Ok("EDIT Succes\n" + oldVehicle + "\n ↓ \n" + newData);
         }
         [HttpDelete("DELETE/Vehicle/{id}")]
         // Request body example
@@ -217,9 +233,15 @@ namespace Mobypark_api_v2.Controllers
         // }
         public async Task<IActionResult> DeleteVehicle(int id)
         {
+            var currentUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.ID == id)
                 .FirstOrDefault();
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && vehicle.UserId != currentUser.ID)
+            {
+                return Forbid();
+            }
 
             if (vehicle == null) { return NotFound("No matching vehicle found to delete"); }
 

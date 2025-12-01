@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Models;
 using System;
@@ -6,10 +7,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using Mobypark_api_v2.Data;
+using Mobypark_api_v2.Models.Enums;
 
 namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class PaymentsController : ControllerBase
     {
@@ -24,6 +27,8 @@ namespace Mobypark_api_v2.Controllers
         [HttpGet("{id:long}")]
         public async Task<IActionResult> Get(long id)
         {
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
             var payment = await _db.Payments
                                    .Include(p => p.InitiatorUser)
                                    .FirstOrDefaultAsync(p => p.Id == id);
@@ -49,6 +54,11 @@ namespace Mobypark_api_v2.Controllers
         [HttpGet("initiator/{initiatorId:int}")]
         public async Task<IActionResult> GetByInitiatorId(int initiatorId)
         {
+            var currentUser = await _db.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
+            // Only admin or same user id
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && currentUser.ID != initiatorId)
+                return Forbid();
             var payments = await _db.Payments
                                    .Where(p => p.InitiatorId == initiatorId)
                                    .Include(p => p.InitiatorUser)
@@ -86,11 +96,16 @@ namespace Mobypark_api_v2.Controllers
         public async Task<IActionResult> Post([FromBody] PaymentCreateDto dto)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
+            var currentUser = await _db.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
+            // Non-admins can only create payments for themselves
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && currentUser.ID != dto.InitiatorId)
+                return Forbid();
 
             // make sure the initiator exists (do not accept a full User payload)
-            var user = await _db.Users.FindAsync(dto.InitiatorId); 
+            var user = await _db.Users.FindAsync(dto.InitiatorId);
             if (user is null) return BadRequest(new { error = "Initiator user not found" });
-            
+
             // optional: reject duplicate transaction early
             if (await _db.Payments.AnyAsync(p => p.Transaction == dto.Transaction))
                 return Conflict(new { error = "Transaction already exists" });

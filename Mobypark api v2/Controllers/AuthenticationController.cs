@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Models.Enums;
 namespace Mobypark_api_v2
@@ -35,11 +36,33 @@ namespace Mobypark_api_v2
 				return Conflict("Username already taken");
 			}
 
-			// Only allow public registration to create Customer accounts.
-			// Return a simple 403 response instead of Forbid() to avoid requiring a default authentication scheme.
-			if (request.Role.HasValue && request.Role.Value != Role.Customer)
+			// Determine target role: default to Customer if none supplied.
+			var targetRole = request.Role.GetValueOrDefault(Role.Customer);
+
+			if (targetRole == Role.SuperAdmin)
 			{
-				return StatusCode(403, "Only Customer role allowed for public registration");
+				// Never allow creating SuperAdmin via public register endpoint.
+				return StatusCode(403, "SuperAdmin accounts cannot be created via this endpoint");
+			}
+
+			if (targetRole == Role.Admin)
+			{
+				// Creating an Admin requires the caller to be authenticated AND have Admin or SuperAdmin role.
+				if (!(User?.Identity?.IsAuthenticated ?? false))
+				{
+					return Unauthorized("Admin creation requires authentication");
+				}
+				var callerRoleClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value;
+				if (string.IsNullOrWhiteSpace(callerRoleClaim) || (callerRoleClaim != Role.Admin.ToString() && callerRoleClaim != Role.SuperAdmin.ToString()))
+				{
+					return Forbid();
+				}
+			}
+
+			// Public users can only create Customer accounts; we enforced Admin path above.
+			if (targetRole != Role.Customer && targetRole != Role.Admin)
+			{
+				return StatusCode(403, "Unsupported role for registration");
 			}
 
 			var user = new User
@@ -47,7 +70,7 @@ namespace Mobypark_api_v2
 				Username = username,
 				Email = username.Contains('@') ? username : $"{username}@example.local",
 				Password = _hasher.Hash(request.Password),
-				Role = Role.Customer
+				Role = targetRole
 			};
 
 			await _users.AddAsync(user);

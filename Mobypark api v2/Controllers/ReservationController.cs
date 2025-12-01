@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Models;
 using System;
@@ -8,12 +9,14 @@ using System.Collections.Generic;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Services;
 using System.Text.RegularExpressions;
+using Mobypark_api_v2.Models.Enums;
 // using Mobypark_api_v2.Services.Security; // For RoleHelpers
 // using Mobypark_api_v2.Models.Enums; // For Role enum
 
 namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
+    [Authorize] // All endpoints require an authenticated session
     [Route("api/[controller]")]
     public class ReservationController : ControllerBase
     {
@@ -54,6 +57,15 @@ namespace Mobypark_api_v2.Controllers
         }
         */
 
+        private static bool IsAdmin(Mobypark_api_v2.Models.Enums.Role role) => role == Mobypark_api_v2.Models.Enums.Role.Admin || role == Mobypark_api_v2.Models.Enums.Role.SuperAdmin;
+
+        private async Task<User?> GetCurrentUserAsync()
+        {
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return null;
+            return await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+        }
+
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetReservationById(int id)
         {
@@ -61,6 +73,9 @@ namespace Mobypark_api_v2.Controllers
             var currentUser = GetCurrentUser();
             if (currentUser == null) return Unauthorized(new { error = "Invalid or missing session token" });
             */
+
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser is null) return Unauthorized();
 
             var reservation = await _context.Reservations
                                             .Include(r => r.User)
@@ -111,9 +126,14 @@ namespace Mobypark_api_v2.Controllers
             }
             */
 
-            User? user = await _context.Users
-                            .FindAsync(userId);
-            if(user == null) {return NotFound($"User with ID: {userId} does not exist."); }
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser is null) return Unauthorized();
+
+            // Only admins or the user themselves can list
+            if (!IsAdmin(currentUser.Role) && currentUser.ID != userId) return Forbid();
+
+            User? user = await _context.Users.FindAsync(userId);
+            if (user == null) { return NotFound($"User with ID: {userId} does not exist."); }
 
             var Reservations = await _context.Reservations
                 .Where(u => u.UserId == userId)
@@ -152,11 +172,17 @@ namespace Mobypark_api_v2.Controllers
 
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser is null) return Unauthorized();
+
+            // Non-admins can only create for themselves
+            if (!IsAdmin(currentUser.Role) && currentUser.ID != dto.UserId) return Forbid();
+
             var user = await _context.Users.FindAsync(dto.UserId);
-            if (user is null) return BadRequest(new {error = "User not found"});
+            if (user is null) return BadRequest(new { error = "User not found" });
 
             var parkingLot = await _context.ParkingLots.FindAsync(dto.ParkingLotId);
-            if(parkingLot is null) return BadRequest(new {error = "Parking-Lot not found"});
+            if (parkingLot is null) return BadRequest(new { error = "Parking-Lot not found" });
 
             //Reject reservation if a duplicate reservation exist with same user and park
 
@@ -190,6 +216,9 @@ namespace Mobypark_api_v2.Controllers
 
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser is null) return Unauthorized();
+
             var reservation = await _context.Reservations.FindAsync(id);
             if (reservation == null)
             {
@@ -209,6 +238,12 @@ namespace Mobypark_api_v2.Controllers
                  return Forbid();
             }
             */
+
+            // Authorization: only admin/superadmin or owner
+            if (!IsAdmin(currentUser.Role) && reservation.UserId != currentUser.ID) return Forbid();
+
+            // Prevent user reassignment unless admin
+            if (dto.UserId != reservation.UserId && !IsAdmin(currentUser.Role)) return Forbid();
 
             // Update fields
             reservation.StartTime = dto.StartTime;
@@ -239,7 +274,7 @@ namespace Mobypark_api_v2.Controllers
             {
                 lotForCalc = await _context.ParkingLots.FindAsync(reservation.ParkingLotId);
             }
-            
+
             if (lotForCalc != null)
             {
                 var costResult = _priceCalculator.Calculate(lotForCalc, dto.StartTime.UtcDateTime, dto.EndTime.UtcDateTime);
@@ -275,6 +310,9 @@ namespace Mobypark_api_v2.Controllers
             if (currentUser == null) return Unauthorized(new { error = "Invalid or missing session token" });
             */
 
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser is null) return Unauthorized();
+
             var reservation = await _context.Reservations.FindAsync(id);
             if (reservation == null)
             {
@@ -288,6 +326,9 @@ namespace Mobypark_api_v2.Controllers
                 return Forbid();
             }
             */
+
+            // Authorization: only admin/superadmin or owner
+            if (!IsAdmin(currentUser.Role) && reservation.UserId != currentUser.ID) return Forbid();
 
             _context.Reservations.Remove(reservation);
             await _context.SaveChangesAsync();

@@ -1,14 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Mobypark_api_v2.Models;
 using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
+using Mobypark_api_v2.Models.Enums;
 
 namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class BillingController : ControllerBase
     {
@@ -38,6 +41,14 @@ namespace Mobypark_api_v2.Controllers
             {
                 _logger.LogInformation("Billing request for non-existing user: {Username}", username);
                 return NotFound(new { error = "User not found" });
+            }
+
+            // Authorization: only the user themselves or Admin/SuperAdmin
+            var currentUser = await _db.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
+            if (currentUser is null) return Unauthorized();
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && !string.Equals(currentUser.Username, username, StringComparison.OrdinalIgnoreCase))
+            {
+                return Forbid();
             }
 
             // 2) laad alle billing records die met die usernaam zijn geassocieerd zijn. 
@@ -77,6 +88,7 @@ namespace Mobypark_api_v2.Controllers
         // GET api/billing
         // Returns all billing information (no paging)
         [HttpGet]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> GetAll()
         {
             var items = await _db.BillingInformations
@@ -106,15 +118,15 @@ namespace Mobypark_api_v2.Controllers
 
 // Lightweight DTO for responses
 public sealed class BillingInfoDto
-    {
-        public long Id { get; init; }
-        public long PaymentId { get; init; }
-        public string? Transaction { get; init; }
-        public decimal Amount { get; init; }
-        public DateTimeOffset Date { get; init; }
-        public string? Method { get; init; }
-        public string? Issuer { get; init; }
-        public string? Bank { get; init; }
-        public int? InitiatorId { get; init; }
-        public string? InitiatorUsername { get; init; }
-    }
+{
+    public long Id { get; init; }
+    public long PaymentId { get; init; }
+    public string? Transaction { get; init; }
+    public decimal Amount { get; init; }
+    public DateTimeOffset Date { get; init; }
+    public string? Method { get; init; }
+    public string? Issuer { get; init; }
+    public string? Bank { get; init; }
+    public int? InitiatorId { get; init; }
+    public string? InitiatorUsername { get; init; }
+}

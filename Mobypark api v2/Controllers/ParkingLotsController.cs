@@ -4,38 +4,29 @@ using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Services;
 using Mobypark_api_v2.Models.Enums;
+using Microsoft.AspNetCore.Authorization;
 
 
 namespace Mobypark_api_v2.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("parking-lots")]
     public class ParkingLotsController : ControllerBase
     {
         private readonly AppDbContext _context;
-        private readonly ISessionStore _sessions;
-        private readonly IUserStore _users;
-
-        public ParkingLotsController(AppDbContext context, ISessionStore sessions, IUserStore users)
+        public ParkingLotsController(AppDbContext context)
         {
             _context = context;
-            _sessions = sessions;
-            _users = users;
         }
 
         // POST /parking-lots
         [HttpPost]
-        public async Task<IActionResult> CreateParkingLot([FromHeader(Name = "Session-Token")] string? token, [FromBody] CreateParkingLotDto dto)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CreateParkingLot([FromBody] CreateParkingLotDto dto)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
-            var session = await _sessions.GetByTokenAsync(token);
-            if (session is null) return Unauthorized("Invalid or expired token");
-
-            var user = await _users.GetByUsernameAsync(session.Username);
-            if (user is null) return Unauthorized("Invalid or expired token");
-            if (user.Role != Role.Admin) return Forbid("Insufficient permissions");
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
 
             if (dto is null) return BadRequest("No payload supplied");
             if (string.IsNullOrWhiteSpace(dto.Name)) return BadRequest(new { error = "Missing required field: name" });
@@ -66,17 +57,11 @@ namespace Mobypark_api_v2.Controllers
         // This update will SKIP any field that is null/empty/default in the payload.
         // Use nullable DTO so omitted fields are null; certain textual defaults (e.g. "default", "n/a", "unknown") are treated as skip.
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateParkingLot([FromHeader(Name = "Session-Token")] string? token, int id, [FromBody] UpdateParkingLotDto dto)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateParkingLot(int id, [FromBody] UpdateParkingLotDto dto)
         {
-            if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
-            if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
-
-            var session = await _sessions.GetByTokenAsync(token);
-            if (session is null) return Unauthorized("Invalid or expired token");
-
-            var user = await _users.GetByUsernameAsync(session.Username);
-            if (user is null) return Unauthorized("Invalid or expired token");
-            if (user.Role != Role.Admin) return Forbid("Insufficient permissions");
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
 
             if (dto is null) return BadRequest("No payload supplied");
 
