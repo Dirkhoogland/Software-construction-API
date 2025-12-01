@@ -18,7 +18,7 @@ using System.Text.Json;
 
 namespace Example
 {
-    public class Intergrations_VehicleControllerTests  : IClassFixture<CustomWebApplicationFactory>
+    public class Intergrations_VehicleControllerTests : IClassFixture<CustomWebApplicationFactory>
     {
         private readonly HttpClient _client;
         private readonly CustomWebApplicationFactory _factory;
@@ -40,7 +40,7 @@ namespace Example
             //
             var registerPayload = new
             {
-                // id 4, (seeder already made 3 users)
+                // expected id 3 (two seeded users exist: alice=1, bob=2)
                 Username = "SuperMario",
                 Password = "Mushroom",
                 Name = "Mario"
@@ -65,12 +65,22 @@ namespace Example
             string token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();
 
+            // Resolve the actual user ID for SuperMario from the test database
+            int userId;
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var user = await db.Users.FirstOrDefaultAsync(u => u.Username == "SuperMario");
+                user.Should().NotBeNull();
+                userId = user!.ID;
+            }
+
             //
             // 3. Create a vehicle (POST)
             //
             var createVehiclePayload = new
             {
-                UserId = 1,
+                UserId = userId,
                 Make = "MKDS",
                 Model = "Standard Kart",
                 LicensePlate = "MA-RI-01",
@@ -92,7 +102,9 @@ namespace Example
             //
             // 4. GET ByVehicleId
             //
-            var getByIdResponse = await _client.GetAsync($"/api/Vehicle/ByVehicleId/{vehicleId}");
+            var getByIdRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByVehicleId/{vehicleId}");
+            getByIdRequest.Headers.Add("Session-Token", token);
+            var getByIdResponse = await _client.SendAsync(getByIdRequest);
             getByIdResponse.EnsureSuccessStatusCode();
 
             var vehicleData = await getByIdResponse.Content.ReadFromJsonAsync<JsonElement>();
@@ -105,7 +117,7 @@ namespace Example
             var editPayload = new
             {
                 ID = vehicleId,
-                UserId = 1,
+                UserId = userId,
                 Make = "MKDS",
                 Model = "B-Dasher",
                 LicensePlate = "MA-RI-02",
@@ -123,7 +135,9 @@ namespace Example
             //
             // 6. GET again → verify edit applied
             //
-            var getAfterEdit = await _client.GetAsync($"/api/Vehicle/ByVehicleId/{vehicleId}");
+            var getAfterEditRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByVehicleId/{vehicleId}");
+            getAfterEditRequest.Headers.Add("Session-Token", token);
+            var getAfterEdit = await _client.SendAsync(getAfterEditRequest);
             getAfterEdit.EnsureSuccessStatusCode();
 
             var editedJson = await getAfterEdit.Content.ReadFromJsonAsync<JsonElement>();
@@ -142,16 +156,18 @@ namespace Example
             //
             // 8. Confirm deletion with GET
             //
-            var getAfterDelete = await _client.GetAsync($"/api/Vehicle/ByVehicleId/{vehicleId}");
+            var getAfterDeleteRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByVehicleId/{vehicleId}");
+            getAfterDeleteRequest.Headers.Add("Session-Token", token);
+            var getAfterDelete = await _client.SendAsync(getAfterDeleteRequest);
             getAfterDelete.StatusCode.Should().Be(System.Net.HttpStatusCode.NotFound);
 
-            
+
             //
             // 9. Craete 3 vehicles for get by user_id test
             //
             createVehiclePayload = new
             {
-                UserId = 3,
+                UserId = userId,
                 Make = "MKDS",
                 Model = "B-Dasher",
                 LicensePlate = "MA-RI-01",
@@ -168,7 +184,7 @@ namespace Example
 
             createVehiclePayload = new
             {
-                UserId = 3,
+                UserId = userId,
                 Make = "MKDS",
                 Model = "Standard Kart",
                 LicensePlate = "MA-RI-02",
@@ -187,7 +203,7 @@ namespace Example
 
             createVehiclePayload = new
             {
-                UserId = 3,
+                UserId = userId,
                 Make = "MKDS",
                 Model = "ShootingStar",
                 LicensePlate = "MA-RI-03",
@@ -203,7 +219,9 @@ namespace Example
             createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
 
 
-            var getByUserResponse = await _client.GetAsync($"/api/Vehicle/ByUserId/3");
+            var getByUserRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByUserId/{userId}");
+            getByUserRequest.Headers.Add("Session-Token", token);
+            var getByUserResponse = await _client.SendAsync(getByUserRequest);
             getByUserResponse.EnsureSuccessStatusCode();
 
             var listJson = await getByUserResponse.Content.ReadFromJsonAsync<JsonElement>();

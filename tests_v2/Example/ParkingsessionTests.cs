@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Controllers;
@@ -9,7 +11,6 @@ using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Services;
 using Mobypark_api_v2.Models.Enums;
 using Xunit;
-using Example; // reuse InMemorySessionStore / InMemoryUserStore from ParkinglotTests
 
 // Minimal in-memory fake of a parking session service used by the controller.
 // Implement the service interface so it can be passed into the controller without compile errors.
@@ -51,9 +52,6 @@ namespace Example
             => Task.FromResult(false);
     }
 
-    // Removed the small adapter and reuse the InMemoryUserStore directly
-    // (it already implements the same IUserStore contract used in the ParkingLot tests).
-
     public class ParkingSessionsControllerTests
     {
         private static AppDbContext CreateContext(string dbName)
@@ -63,6 +61,21 @@ namespace Example
                 .Options;
             var ctx = new AppDbContext(options);
             return ctx;
+        }
+
+        private static void AttachUser(ControllerBase controller, string username, Role role)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, username),
+                new Claim(ClaimTypes.Role, role.ToString())
+            };
+            var identity = new ClaimsIdentity(claims, "TestAuth");
+            var principal = new ClaimsPrincipal(identity);
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = principal }
+            };
         }
 
         [Fact]
@@ -75,14 +88,15 @@ namespace Example
             await ctx.SaveChangesAsync();
 
             var service = new ParkingsessionsTest(ctx);
+            var baseTime = DateTime.UtcNow;
             var session = new ParkingSession
             {
                 Id = 42,
                 ParkingLotId = lot.ID,
                 LicensePlate = "ABC123",
                 User = "alice",
-                Started = DateTime.UtcNow,
-                Stopped = DateTime.UtcNow.AddHours(3) // 3 hours session
+                Started = baseTime,
+                Stopped = baseTime.AddHours(3) // exactly 3 hours session
             };
             ctx.ParkingSessions.Add(session);
             await ctx.SaveChangesAsync();
@@ -90,23 +104,18 @@ namespace Example
             // Seed the test service with the session  
             service.Seed(lot.ID, new[] { session });
 
-            // reuse same in-memory stores from Parkinglot tests
-            var sessions = new InMemorySessionStore();
-            var users = new InMemoryUserStore();
-            sessions.Seed("token-alice", "alice", Role.Customer);
-            users.Seed("alice", Role.Customer);
-
-            var controller = new ParkingSessionsController(service, ctx, sessions, users);
+            var controller = new ParkingSessionsController(service, ctx);
+            AttachUser(controller, "alice", Role.Customer);
 
             // Act
-            var actionResult = await controller.GetSession("token-alice", lot.ID, session.Id);
+            var actionResult = await controller.GetSession(lot.ID, session.Id);
 
             // Assert
             var ok = Assert.IsType<OkObjectResult>(actionResult);
             var dto = Assert.IsType<ParkingSessionResponseDto>(ok.Value);
             Assert.NotNull(dto.Session);
             // Recompute expected amount using controller logic (3 hours => ceil to 3 -> 3 * tariff)
-            var expected = Math.Round(4 * lot.Tariff, 2, MidpointRounding.AwayFromZero);
+            var expected = Math.Round(3 * lot.Tariff, 2, MidpointRounding.AwayFromZero);
             Assert.Equal(expected, dto.Amount);
             Assert.Equal(session.Id, dto.Session.Id);
         }
@@ -129,17 +138,11 @@ namespace Example
 
             // Seed the test service with the sessions
             service.Seed(lot.ID, new[] { s1, s2 });
-
-
-            var sessions = new InMemorySessionStore();
-            var users = new InMemoryUserStore();
-            sessions.Seed("token-u", "u1", Role.Admin);
-            users.Seed("u1", Role.Admin);
-
-            var controller = new ParkingSessionsController(service, ctx, sessions, users);
+            var controller = new ParkingSessionsController(service, ctx);
+            AttachUser(controller, "u1", Role.Admin);
 
             // Act
-            var actionResult = await controller.GetSessions("token-u", lot.ID);
+            var actionResult = await controller.GetSessions(lot.ID);
 
             // Assert
             var ok = Assert.IsType<OkObjectResult>(actionResult);

@@ -9,6 +9,8 @@ using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Models.Enums;
 using Mobypark_api_v2.Data;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 namespace Example
 {
     public class PaymentsControllerTests
@@ -69,6 +71,15 @@ namespace Example
             using var ctx = CreateContext(nameof(Get_ReturnsPaymentDto_WhenFound));
             var controller = new PaymentsController(ctx);
 
+            // Seed admin for auth context and attach ClaimsPrincipal
+            ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
+            ctx.SaveChanges();
+            var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
+            };
+
             var result = await controller.Get(1);
 
             var ok = Assert.IsType<OkObjectResult>(result);
@@ -86,6 +97,14 @@ namespace Example
             using var ctx = CreateContext(nameof(Get_ReturnsNotFound_WhenMissing));
             var controller = new PaymentsController(ctx);
 
+            ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
+            ctx.SaveChanges();
+            var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
+            };
+
             var result = await controller.Get(999);
 
             Assert.IsType<NotFoundResult>(result);
@@ -96,6 +115,15 @@ namespace Example
         {
             using var ctx = CreateContext(nameof(GetByInitiatorId_ReturnsList_WhenExists));
             var controller = new PaymentsController(ctx);
+
+            // Attach authenticated admin to bypass ownership restriction
+            ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
+            ctx.SaveChanges();
+            var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
+            };
 
             var result = await controller.GetByInitiatorId(1);
 
@@ -110,6 +138,14 @@ namespace Example
         {
             using var ctx = CreateContext(nameof(Post_CreatesPayment_ReturnsOk));
             var controller = new PaymentsController(ctx);
+
+            ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
+            ctx.SaveChanges();
+            var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
+            };
 
             var dto = new PaymentCreateDto
             {
@@ -149,6 +185,14 @@ namespace Example
             ctx.SaveChanges();
 
             var controller = new PaymentsController(ctx);
+
+            ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
+            ctx.SaveChanges();
+            var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
+            };
 
             var dto = new PaymentCreateDto
             {

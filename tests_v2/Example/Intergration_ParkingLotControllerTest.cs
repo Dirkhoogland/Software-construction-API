@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models.Enums;
 using Xunit;
 
@@ -23,35 +25,29 @@ namespace Example
         [Fact]
         public async Task ParkingLot_FullLifecycle_WorksCorrectly()
         {
-            //
-            // 1. Register admin user
-            //
-            var adminRegister = new
+            // Seed an Admin user and a valid session token directly in the test DB
+            string token = "it-admin-token";
+            using (var scope = _factory.Services.CreateScope())
             {
-                Username = "AdminUser4",
-                Password = "SecurePW!",
-                Name = "Boss",
-                Role = (Role)2
-            };
-
-            var regResponse = await _client.PostAsJsonAsync("register", adminRegister);
-            regResponse.StatusCode.Should().Be(HttpStatusCode.Created);
-
-            //
-            // 2. Login admin user
-            //
-            var login = new
-            {
-                Username = "AdminUser4",
-                Password = "SecurePW!"
-            };
-
-            var loginResponse = await _client.PostAsJsonAsync("login", login);
-            loginResponse.EnsureSuccessStatusCode();
-
-            var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
-            string token = loginJson.GetProperty("session_token").GetString()!;
-            token.Should().NotBeNullOrWhiteSpace();
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var admin = new Mobypark_api_v2.Models.User
+                {
+                    Username = "itadmin",
+                    Email = "itadmin@example.local",
+                    Password = "irrelevant",
+                    Role = Role.Admin
+                };
+                db.Users.Add(admin);
+                db.Sessions.Add(new Mobypark_api_v2.Models.Session
+                {
+                    Token = token,
+                    Username = admin.Username,
+                    Name = admin.Username,
+                    Role = admin.Role.ToString(),
+                    DateTimeExp = DateTime.UtcNow.AddHours(1)
+                });
+                db.SaveChanges();
+            }
 
             //
             // 3. Create Parking Lot (POST)
@@ -81,7 +77,9 @@ namespace Example
             //
             // 4. GET /parking-lots/{id}
             //
-            var getResponse = await _client.GetAsync($"/parking-lots/{lotId}");
+            var getReq = new HttpRequestMessage(HttpMethod.Get, $"/parking-lots/{lotId}");
+            getReq.Headers.Add("Session-Token", token);
+            var getResponse = await _client.SendAsync(getReq);
             getResponse.EnsureSuccessStatusCode();
 
             var getJson = await getResponse.Content.ReadFromJsonAsync<JsonElement>();
@@ -108,7 +106,9 @@ namespace Example
             //
             // 6. GET again → verify update
             //
-            var getAfterUpdate = await _client.GetAsync($"/parking-lots/{lotId}");
+            var getAfterUpdateReq = new HttpRequestMessage(HttpMethod.Get, $"/parking-lots/{lotId}");
+            getAfterUpdateReq.Headers.Add("Session-Token", token);
+            var getAfterUpdate = await _client.SendAsync(getAfterUpdateReq);
             getAfterUpdate.EnsureSuccessStatusCode();
 
             var updatedJson = await getAfterUpdate.Content.ReadFromJsonAsync<JsonElement>();

@@ -8,6 +8,8 @@ using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Services;
 using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Models.Enums;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace Example
 {
@@ -25,7 +27,19 @@ namespace Example
         private static ReservationController CreateController(AppDbContext db)
         {
             var price = new PriceCalculator();
-            return new ReservationController(db, price);
+            var controller = new ReservationController(db, price);
+            // Seed and attach an Admin user to satisfy [Authorize] and owner checks in tests
+            if (!db.Users.Any(u => u.Username == "admin"))
+            {
+                db.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
+                db.SaveChanges();
+            }
+            var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
+            };
+            return controller;
         }
 
         [Fact]
