@@ -1,12 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
+<<?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
   <DataCollectionRunSettings>
     <DataCollectors>
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
           <Format>cobertura</Format>
-          <!-- Include only controllers and models namespaces from the Mobypark_api_v2 assembly -->
-          <Include>[Mobypark_api_v2*]Mobypark_api_v2.Controllers.*,[Mobypark_api_v2*]Mobypark_api_v2.Models.*</Include>
+          <Include>[Mobypark_api_v2*]*</Include>
         </Configuration>
       </DataCollector>
     </DataCollectors>
