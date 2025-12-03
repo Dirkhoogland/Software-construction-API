@@ -143,21 +143,20 @@ jobs:
         if: steps.findcov.outputs.coverage_file != ''
         run: |
           python - <<'PY'
-        import os,sys,xml.etree.ElementTree as ET
-        cov_file = os.environ.get('COVERAGE_FILE') or os.getenv('GITHUB_OUTPUT')
-        cov_file = '${{ steps.findcov.outputs.coverage_file }}'
-        if not cov_file or not os.path.exists(cov_file):
-            print('Coverage file not found at', cov_file)
-            sys.exit(2)
-        root = ET.parse(cov_file).getroot()
-        rate = float(root.attrib.get('line-rate', '0'))
-        pct = rate * 100.0
-        print(f'Coverage (controllers+models): {pct:.2f}%')
-        if pct < 80.0:
-            print('ERROR: Coverage below threshold (80%)')
-            sys.exit(1)
-        print('Coverage threshold met')
-        PY
+          import os,sys,xml.etree.ElementTree as ET
+          cov_file = '${{ steps.findcov.outputs.coverage_file }}'
+          if not cov_file or not os.path.exists(cov_file):
+              print('Coverage file not found at', cov_file)
+              sys.exit(2)
+          root = ET.parse(cov_file).getroot()
+          rate = float(root.attrib.get('line-rate', '0'))
+          pct = rate * 100.0
+          print(f'Coverage (controllers+models): {pct:.2f}%')
+          if pct < 80.0:
+              print('ERROR: Coverage below threshold (80%)')
+              sys.exit(1)
+          print('Coverage threshold met')
+          PY
 
       - name: Upload coverage artifact
         if: always()
