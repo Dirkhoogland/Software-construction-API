@@ -1,13 +1,22 @@
 import json
 import hashlib
 import uuid
+import os
 from datetime import datetime
 from http.server import HTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs
 from storage_utils import load_json, save_data, save_user_data, load_parking_lot_data, save_parking_lot_data, save_reservation_data, load_reservation_data, load_payment_data, save_payment_data
 from session_manager import add_session, remove_session, get_session
 import session_calculator as sc
+from swagger_spec import openapi_spec
 
 class RequestHandler(BaseHTTPRequestHandler):
+    def send_cors_headers(self):
+        """Add CORS headers to response"""
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
     def do_POST(self):
         if self.path == "/register":
             data  = json.loads(self.rfile.read(int(self.headers.get("Content-Length", -1))))
@@ -45,8 +54,8 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b"Missing credentials")
                 return
-            hashed_password = hashlib.md5(password.encode()).hexdigest()
-            users = load_json('data/users.json')
+            hashed_password = password
+            users = load_json("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/users.json")
             for user in users:
                 if user.get("username") == username and user.get("password") == hashed_password:
                     token = str(uuid.uuid4())
@@ -204,7 +213,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 return
             session_user = get_session(token)
             data  = json.loads(self.rfile.read(int(self.headers.get("Content-Length", -1))))
-            vehicles = load_json("data/vehicles.json")
+            vehicles = load_json("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json")
             uvehicles = vehicles.get(session_user["username"], {})
             for field in ["name", "license_plate"]:
                 if not field in data:
@@ -228,7 +237,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 "created_at": datetime.now(),
                 "updated_at": datetime.now()
             }
-            save_data("data/vehicles.json", vehicles)
+            save_data("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json", vehicles)
             self.send_response(201)
             self.send_header("Content-type", "application/json")
             self.end_headers()
@@ -246,7 +255,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 return
             session_user = get_session(token)
             data  = json.loads(self.rfile.read(int(self.headers.get("Content-Length", -1))))
-            vehicles = load_json("data/vehicles.json")
+            vehicles = load_json("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json")
             uvehicles = vehicles.get(session_user["username"], {})
             for field in ["parkinglot"]:
                 if not field in data:
@@ -437,7 +446,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 return
             session_user = get_session(token)
             data  = json.loads(self.rfile.read(int(self.headers.get("Content-Length", -1))))
-            vehicles = load_json("data/vehicles.json")
+            vehicles = load_json("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json")
             uvehicles = vehicles.get(session_user["username"], {})
             for field in ["name"]:
                 if not field in data:
@@ -458,7 +467,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 }
             vehicles[session_user["username"]][lid]["name"] = data["name"]
             vehicles[session_user["username"]][lid]["updated_at"] = datetime.now()
-            save_data("data/vehicles.json", vehicles)
+            save_data("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json", vehicles)
             self.send_response(200)
             self.send_header("Content-type", "application/json")
             self.end_headers()
@@ -608,7 +617,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                     self.wfile.write(b"Unauthorized: Invalid or missing session token")
                     return
                 session_user = get_session(token)
-                vehicles = load_json("data/vehicles.json")
+                vehicles = load_json("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json")
                 uvehicles = vehicles.get(session_user["username"], {})
                 if lid not in uvehicles:
                     self.send_response(403)
@@ -617,7 +626,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                     self.wfile.write(b"Vehicle not found!")
                     return
                 del vehicles[session_user["username"]][lid]
-                save_data("data/vehicles.json", vehicles)
+                save_data("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json", vehicles)
                 self.send_response(200)
                 self.send_header("Content-type", "application/json")
                 self.end_headers()
@@ -626,6 +635,17 @@ class RequestHandler(BaseHTTPRequestHandler):
 
 
     def do_GET(self):
+        # Swagger endpoints
+        if self.path == "/swagger" or self.path == "/swagger/":
+            self.serve_swagger_ui()
+            return
+        elif self.path == "/swagger.json":
+            self.serve_swagger_spec()
+            return
+        elif self.path.startswith("/swagger-ui/"):
+            self.serve_static_file()
+            return
+            
         if self.path == "/profile":
             token = self.headers.get('Authorization')
             if not token or not get_session(token):
@@ -872,7 +892,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             session_user = get_session(token)
             if self.path.endswith("/reservations"):
                 vid = self.path.split("/")[2]
-                vehicles = load_json("data/vehicles.json")
+                vehicles = load_json("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json")
                 uvehicles = vehicles.get(session_user["username"], {}) 
                 if vid not in uvehicles:
                     self.send_response(404)
@@ -887,7 +907,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 return
             elif self.path.endswith("/history"):
                 vid = self.path.split("/")[2]
-                vehicles = load_json("data/vehicles.json")
+                vehicles = load_json("C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json")
                 uvehicles = vehicles.get(session_user["username"], {})
                 if vid not in uvehicles:
                     self.send_response(404)
@@ -901,8 +921,8 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self.wfile.write(json.dumps([]).encode("utf-8"))
                 return
             else:
-                vehicles = load_json("data/vehicles.json")
-                users = load_json('data/users.json')
+                vehicles = load_json('C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/vehicles.json')
+                users = load_json('C:/Users/borag/Downloads/Shool_2025-2026/Process_analisis - Project E/Software-construction-API/api/data/users.json')
                 user = session_user["username"]
                 if "ADMIN" == session_user.get("role") and self.path != "/vehicles":
                     user = self.path.replace("/vehicles/", "")
@@ -917,8 +937,69 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(json.dumps(vehicles.get(user, {}), default=str).encode("utf-8"))
                 return
+
+    def serve_swagger_ui(self):
+        """Serve the Swagger UI HTML page"""
+        try:
+            swagger_ui_path = os.path.join(os.path.dirname(__file__), 'swagger-ui', 'index.html')
+            with open(swagger_ui_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            self.send_response(200)
+            self.send_header("Content-type", "text/html")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(content.encode('utf-8'))
+        except FileNotFoundError:
+            self.send_response(404)
+            self.send_header("Content-type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"Swagger UI not found")
+
+    def serve_swagger_spec(self):
+        """Serve the OpenAPI specification JSON"""
+        self.send_response(200)
+        self.send_header("Content-type", "application/json")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.end_headers()
+        self.wfile.write(json.dumps(openapi_spec, indent=2).encode('utf-8'))
+
+    def serve_static_file(self):
+        """Serve static files (for future use if needed)"""
+        self.send_response(404)
+        self.send_header("Content-type", "text/plain")
+        self.end_headers()
+        self.wfile.write(b"File not found")
+
+    def do_OPTIONS(self):
+        """Handle CORS preflight requests"""
+        self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.end_headers()
             
 
 server = HTTPServer(('localhost', 8000), RequestHandler)
-print("Server running on http://localhost:8000")
+print("=" * 60)
+print("🚀 Parking Management API Server Started")
+print("=" * 60)
+print(f"📍 API Base URL: http://localhost:8000")
+print(f"📚 Swagger UI:   http://localhost:8000/swagger/")
+print(f"📄 OpenAPI Spec: http://localhost:8000/swagger.json")
+print("=" * 60)
+print("📋 Available endpoints:")
+print("   • Authentication: /register, /login, /logout")
+print("   • Profile: /profile")
+print("   • Parking Lots: /parking-lots")
+print("   • Reservations: /reservations")
+print("   • Vehicles: /vehicles")
+print("   • Payments: /payments")
+print("   • Billing: /billing")
+print("=" * 60)
+print("💡 Use Swagger UI for interactive API testing!")
+print("   Open http://localhost:8000/swagger/ in your browser")
+print("=" * 60)
 server.serve_forever()

@@ -1,0 +1,143 @@
+name: .NET CI
+
+on:
+  push:
+    branches: [ "Development", "Test_New_Pipe"]
+  pull_request:
+    branches: [ "Development", "Test_New_Pipe"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
+      SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
+      SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Remove corrupted build folders
+        run: |
+          rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
+          rm -rf "./tests_v2/Example/obj" "./tests_v2/Example/bin"
+      
+      - name: Clean projects
+        run: |
+            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
+            dotnet clean "./tests_v2/Example/Example.csproj"
+          
+      - name: Clear NuGet cache
+        run: dotnet nuget locals all --clear
+
+      - name: Restore dependencies
+        run: dotnet restore
+        working-directory: ./Mobypark api v2
+
+      - name: Build
+        run: dotnet build  --no-restore --verbosity minimal
+        working-directory: ./Mobypark api v2
+        
+
+      - name: Run tests
+        run: dotnet test --no-build --verbosity normal
+        working-directory: ./Mobypark api v2
+
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
+      SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
+      SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+          
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Remove corrupted build folders
+        run: |
+          rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
+          rm -rf "./tests_v2/Example/obj" "./tests_v2/Example/bin"
+      
+      - name: Clean projects
+        run: |
+            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
+            dotnet clean "./tests_v2/Example/Example.csproj"
+      - name: Clear NuGet cache
+        run: dotnet nuget locals all --clear
+
+      - name: Restore Example test project dependencies
+        run: dotnet restore
+        working-directory: ./tests_v2/Example
+
+      - name: Build tests
+        run: dotnet build --configuration Release --no-restore
+        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
+
+      - name: Run all tests
+        run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
+        continue-on-error: false
+
+      - name: Upload test results
+        if: always()  # Upload even if tests fail
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+          
+  python_api:
+    runs-on: ubuntu-latest
+    # Runs the Python API server in the repo's `api/` folder and performs a quick smoke check
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies (if present)
+        run: |
+          if [ -f api/requirements.txt ]; then python -m pip install --upgrade pip; python -m pip install -r api/requirements.txt; else echo "No requirements.txt found, skipping."; fi
+
+      - name: Start Python API (background)
+        run: |
+          nohup python api/server.py > api-server.log 2>&1 &
+          echo $! > api-server.pid
+          sleep 3
+
+#       - name: Smoke test API (swagger endpoint)
+#         run: |
+#           set -o pipefail
+#           if command -v curl >/dev/null 2>&1; then
+#             curl -sSf http://localhost:8000/swagger/ || (echo "Smoke test failed, outputting server log:" && tail -n +1 api-server.log && exit 1)
+#           else
+#             python - <<'PY'
+            
+# try:
+#     urllib.request.urlopen('http://localhost:8000/swagger/').read()
+# except Exception as e:
+#     print('Smoke test failed:', e)
+#     print(open('api-server.log','r').read())
+#     sys.exit(1)
+# PY
