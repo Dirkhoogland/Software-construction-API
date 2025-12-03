@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development", "Test_New_Pipe"]
+    branches: [ "Development", "Coverage_in_CI"]
   pull_request:
-    branches: [ "Development", "Test_New_Pipe"]
+    branches: [ "Development", "Coverage_in_CI"]
 
 jobs:
   build:
@@ -43,7 +43,6 @@ jobs:
         run: dotnet build  --no-restore --verbosity minimal
         working-directory: ./Mobypark api v2
         
-
       - name: Run tests
         run: dotnet test --no-build --verbosity normal
         working-directory: ./Mobypark api v2
@@ -103,7 +102,70 @@ jobs:
         with:
           name: test-results
           path: "**/TestResults/*.trx"
-          
+
+  test_coverage:
+    runs-on: ubuntu-latest
+    env:
+      CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
+      SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
+      SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore Example test project dependencies
+        run: dotnet restore
+        working-directory: ./tests_v2/Example
+
+      - name: Build Example tests
+        run: dotnet build --configuration Release --no-restore
+        working-directory: ./tests_v2/Example
+
+      - name: Run Example tests with coverage (controllers + models)
+        run: |
+          dotnet test ./tests_v2/Example/Example.csproj --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./tests_v2/Example/coverage.runsettings --results-directory ./tests_v2/Example/TestResults/coverage
+
+      - name: Find coverage file
+        id: findcov
+        run: |
+          set -e
+          COV_FILE=$(find . -type f -path "*/tests_v2/Example/TestResults/*/coverage.cobertura.xml" -print -quit || true)
+          if [ -z "$COV_FILE" ]; then echo "coverage_file=" >> $GITHUB_OUTPUT; exit 0; fi
+          echo "coverage_file=$COV_FILE" >> $GITHUB_OUTPUT
+
+      - name: Evaluate coverage threshold (80%)
+        if: steps.findcov.outputs.coverage_file != ''
+        run: |
+          python - <<'PY'
+import os,sys,xml.etree.ElementTree as ET
+cov_file = os.environ.get('COVERAGE_FILE') or os.getenv('GITHUB_OUTPUT')
+cov_file = '${{ steps.findcov.outputs.coverage_file }}'
+if not cov_file or not os.path.exists(cov_file):
+    print('Coverage file not found at', cov_file)
+    sys.exit(2)
+root = ET.parse(cov_file).getroot()
+rate = float(root.attrib.get('line-rate', '0'))
+pct = rate * 100.0
+print(f'Coverage (controllers+models): {pct:.2f}%')
+if pct < 80.0:
+    print('ERROR: Coverage below threshold (80%)')
+    sys.exit(1)
+print('Coverage threshold met')
+PY
+
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            **/tests_v2/Example/TestResults/**/coverage.cobertura.xml
   python_api:
     runs-on: ubuntu-latest
     # Runs the Python API server in the repo's `api/` folder and performs a quick smoke check
