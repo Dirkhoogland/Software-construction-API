@@ -13,3 +13,4 @@
 *.editorconfig
 *.cache
 *.v2
+.env
