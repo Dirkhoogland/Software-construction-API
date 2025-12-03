@@ -144,17 +144,29 @@ jobs:
         run: |
           python - <<'PY'
           import os,sys,xml.etree.ElementTree as ET
+
           cov_file = '${{ steps.findcov.outputs.coverage_file }}'
           if not cov_file or not os.path.exists(cov_file):
               print('Coverage file not found at', cov_file)
               sys.exit(2)
+
           root = ET.parse(cov_file).getroot()
           rate = float(root.attrib.get('line-rate', '0'))
           pct = rate * 100.0
-          print(f'Coverage (controllers+models): {pct:.2f}%')
-          if pct < 80.0:
+          print(f'Total coverage: {pct:.2f}%')
+
+          print("\n=== Per-class coverage ===")
+          for cls in root.findall(".//class"):
+              name = cls.attrib.get('name')
+              line_rate = float(cls.attrib.get('line-rate', 0))
+              pct = line_rate * 100
+              print(f"{name}: {pct:.2f}%")
+
+          # threshold check
+          if rate * 100 < 80.0:
               print('ERROR: Coverage below threshold (80%)')
               sys.exit(1)
+
           print('Coverage threshold met')
           PY
 
