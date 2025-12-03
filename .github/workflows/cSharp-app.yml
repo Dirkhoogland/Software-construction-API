@@ -129,7 +129,7 @@ jobs:
 
       - name: Run Example tests with coverage (controllers + models)
         run: |
-          dotnet test ./tests_v2/Example/Example.csproj --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./tests_v2/Example/coverage.runsettings --results-directory ./tests_v2/Example/TestResults/coverage
+          dotnet test ./tests_v2/Example/Example.csproj --configuration Release --verbosity normal --collect:"XPlat Code Coverage" --settings ./tests_v2/Example/coverage.runsettings --results-directory ./tests_v2/Example/TestResults/coverage
 
       - name: Find coverage file
         id: findcov
