@@ -131,6 +131,8 @@ namespace Mobypark_api_v2.Data
             // Data seeding
             // ----------------------
 
+            var hasher = new BcryptPasswordHasher();
+
             // Seed Users (dev/demo)
             modelBuilder.Entity<User>().HasData(
                 new User
@@ -138,9 +140,7 @@ namespace Mobypark_api_v2.Data
                     ID = 1,
                     Username = "alice",
                     Email = "alice@example.com",
-                    // NOTE: Use a non-plaintext placeholder; updated or ignored in auth flows/tests.
-                    // If login is needed for seeded users, update via a bootstrap step.
-                    Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk", // placeholder bcrypt-like format
+                    Password = hasher.Hash("password"), // Password is "password"
                     Role = Role.Customer
                 },
                 new User
@@ -148,7 +148,7 @@ namespace Mobypark_api_v2.Data
                     ID = 2,
                     Username = "bob",
                     Email = "bob@example.com",
-                    Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk", // placeholder bcrypt-like format
+                    Password = hasher.Hash("password"), // Password is "password"
                     Role = Role.Customer
                 }
             );
