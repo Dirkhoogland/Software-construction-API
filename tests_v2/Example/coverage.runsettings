@@ -5,7 +5,13 @@
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
           <Format>cobertura</Format>
-          <Include>[Mobypark_api_v2*]*</Include>
+
+          <!-- Include your API project -->
+          <Include>.*Mobypark api v2.*</Include>
+
+          <!-- Optional: include the test assembly too -->
+          <Include>.*Example.*</Include>
+
         </Configuration>
       </DataCollector>
     </DataCollectors>
