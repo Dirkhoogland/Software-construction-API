@@ -124,8 +124,11 @@ namespace Mobypark_api_v2
 		}
 
 		[HttpGet("profile")]
-		public async Task<IActionResult> GetProfile([FromHeader(Name = "Session-Token")] string? token)
+		public async Task<IActionResult> GetProfile()
 		{
+			if (!Request.Headers.TryGetValue("Session-Token", out var tokenValues)) return Unauthorized("Missing session token");
+			var token = tokenValues.FirstOrDefault();
+
 			if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
 			if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
 
@@ -147,8 +150,11 @@ namespace Mobypark_api_v2
 		}
 
 		[HttpPut("profile")]
-		public async Task<IActionResult> UpdateProfile([FromHeader(Name = "Session-Token")] string? token, [FromBody] ProfileUpdateRequest? request)
+		public async Task<IActionResult> UpdateProfile([FromBody] ProfileUpdateRequest? request)
 		{
+			if (!Request.Headers.TryGetValue("Session-Token", out var tokenValues)) return Unauthorized("Missing session token");
+			var token = tokenValues.FirstOrDefault();
+
 			if (string.IsNullOrWhiteSpace(token)) return Unauthorized("Invalid or expired token");
 			if (!await _sessions.IsValidAsync(token)) return Unauthorized("Invalid or expired token");
 			if (request is null) return BadRequest("No update payload supplied");
