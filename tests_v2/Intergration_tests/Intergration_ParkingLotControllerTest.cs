@@ -9,7 +9,7 @@ using Mobypark_api_v2.Models.Enums;
 using Xunit;
 
 
-namespace Example
+namespace Intergration_tests
 {
     public class Intergration_ParkingLotControllerTest : IClassFixture<CustomWebApplicationFactory>
     {

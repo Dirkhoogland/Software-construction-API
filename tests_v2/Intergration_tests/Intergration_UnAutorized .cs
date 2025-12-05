@@ -16,7 +16,7 @@ using System.Net;
 using System.Text.Json;
 
 
-namespace Example
+namespace Intergration_tests
 {
     public class intergration_UnAutorized : IClassFixture<CustomWebApplicationFactory>
     {
@@ -131,7 +131,7 @@ namespace Example
             // Assert
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
-
+        
         [Fact]
         public async Task UpdateParkingLot_WithInvalidToken_ShouldReturnUnauthorized()
         {
@@ -242,6 +242,13 @@ namespace Example
 
         [Fact]
         public async Task DeleteVehicle_WithoutToken_ShouldReturnUnauthorized()
+        {
+            int vehicleId = 1;
+            var response = await _client.DeleteAsync($"api/vehicle/DELETE/Vehicle/{vehicleId}");
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+        [Fact]
+        public async Task ViewVehicleID_WithoutToken_ShouldReturnUnauthorized()
         {
             int vehicleId = 1;
             var response = await _client.DeleteAsync($"api/vehicle/DELETE/Vehicle/{vehicleId}");

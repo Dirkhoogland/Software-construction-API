@@ -16,7 +16,7 @@ using System.Net;
 using System.Text.Json;
 
 
-namespace Example
+namespace Intergration_tests
 {
     public class Intergrations_VehicleControllerTests : IClassFixture<CustomWebApplicationFactory>
     {
