@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Mobypark_api_v2.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate2911 : Migration
+    public partial class NewCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -209,8 +209,8 @@ namespace Mobypark_api_v2.Migrations
                 columns: new[] { "ID", "Email", "Password", "Role", "Username" },
                 values: new object[,]
                 {
-                    { 1, "alice@example.com", "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk", "Customer", "alice" },
-                    { 2, "bob@example.com", "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk", "Customer", "bob" }
+                    { 1, "alice@example.com", "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", "Customer", "alice" },
+                    { 2, "bob@example.com", "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", "Customer", "bob" }
                 });
 
             migrationBuilder.InsertData(

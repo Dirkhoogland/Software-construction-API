@@ -414,7 +414,7 @@ namespace Mobypark_api_v2.Migrations
                         {
                             ID = 1,
                             Email = "alice@example.com",
-                            Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk",
+                            Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
                             Role = "Customer",
                             Username = "alice"
                         },
@@ -422,7 +422,7 @@ namespace Mobypark_api_v2.Migrations
                         {
                             ID = 2,
                             Email = "bob@example.com",
-                            Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk",
+                            Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
                             Role = "Customer",
                             Username = "bob"
                         });

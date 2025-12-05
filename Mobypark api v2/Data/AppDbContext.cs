@@ -131,7 +131,7 @@ namespace Mobypark_api_v2.Data
             // Data seeding
             // ----------------------
 
-            var hasher = new BcryptPasswordHasher();
+            // var hasher = new BcryptPasswordHasher();
 
             // Seed Users (dev/demo)
             modelBuilder.Entity<User>().HasData(
@@ -140,7 +140,7 @@ namespace Mobypark_api_v2.Data
                     ID = 1,
                     Username = "alice",
                     Email = "alice@example.com",
-                    Password = hasher.Hash("password"), // Password is "password"
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", // Password is "password"
                     Role = Role.Customer
                 },
                 new User
@@ -148,7 +148,7 @@ namespace Mobypark_api_v2.Data
                     ID = 2,
                     Username = "bob",
                     Email = "bob@example.com",
-                    Password = hasher.Hash("password"), // Password is "password"
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", // Password is "password"
                     Role = Role.Customer
                 }
             );
