@@ -135,7 +135,7 @@ jobs:
       - name: Clean projects
         run: |
             dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
-            dotnet clean "./tests_v2/Intergration_tests/Example.csproj"
+            dotnet clean "./tests_v2/Intergration_tests/Intergration_tests.csproj"
       - name: Clear NuGet cache
         run: dotnet nuget locals all --clear
 
