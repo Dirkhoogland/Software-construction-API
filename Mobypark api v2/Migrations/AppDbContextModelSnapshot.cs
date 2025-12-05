@@ -413,18 +413,34 @@ namespace Mobypark_api_v2.Migrations
                         new
                         {
                             ID = 1,
+                            Email = "admin@example.com",
+                            Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
+                            Role = "Admin",
+                            Username = "Admin"
+                        },
+                        new
+                        {
+                            ID = 2,
                             Email = "alice@example.com",
-                            Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk",
+                            Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
                             Role = "Customer",
                             Username = "alice"
                         },
                         new
                         {
-                            ID = 2,
+                            ID = 3,
                             Email = "bob@example.com",
-                            Password = "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuuabcdefghijk",
+                            Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
                             Role = "Customer",
                             Username = "bob"
+                        },
+                        new
+                        {
+                            ID = 4,
+                            Email = "Mario@example.com",
+                            Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
+                            Role = "Customer",
+                            Username = "SuperMario"
                         });
                 });
 

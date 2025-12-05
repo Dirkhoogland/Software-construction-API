@@ -18,19 +18,23 @@ using System.Text.Json;
 
 namespace Intergration_tests
 {
-    public class intergration_UnAutorized : IClassFixture<CustomWebApplicationFactory>
+    public class Intergration_UnAutorized
     {
         private readonly HttpClient _client;
-        private readonly CustomWebApplicationFactory _factory;
+        // private readonly CustomWebApplicationFactory _factory;
 
-        public intergration_UnAutorized(CustomWebApplicationFactory factory)
+        // public intergration_UnAutorized(CustomWebApplicationFactory factory)
+        // {
+        //     var options = new DbContextOptionsBuilder<AppDbContext>()
+        //         .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+        //         .Options;
+
+        //     _factory = factory;
+        //     _client = factory.CreateClient();
+        // }
+        public Intergration_UnAutorized()
         {
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-                .Options;
-
-            _factory = factory;
-            _client = factory.CreateClient();
+            _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
         }
         [Fact]
         public async Task Profile_Put()

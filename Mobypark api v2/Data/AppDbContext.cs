@@ -21,7 +21,6 @@ namespace Mobypark_api_v2.Data
         public DbSet<ParkingSession> ParkingSessions { get; set; } = null!;
         public DbSet<Vehicle> Vehicles { get; set; } = null!;
         public DbSet<Reservation> Reservations { get; set; } = null!;
-
         public DbSet<ParkingLot> ParkingLots { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -138,17 +137,33 @@ namespace Mobypark_api_v2.Data
                 new User
                 {
                     ID = 1,
-                    Username = "alice",
-                    Email = "alice@example.com",
-                    Password = hasher.Hash("password"), // Password is "password"
-                    Role = Role.Customer
+                    Username = "Admin",
+                    Email = "admin@example.com",
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
+                    Role = Role.Admin
                 },
                 new User
                 {
                     ID = 2,
+                    Username = "alice",
+                    Email = "alice@example.com",
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", // Password is "password"
+                    Role = Role.Customer
+                },
+                new User
+                {
+                    ID = 3,
                     Username = "bob",
                     Email = "bob@example.com",
-                    Password = hasher.Hash("password"), // Password is "password"
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", // Password is "password"
+                    Role = Role.Customer
+                },
+                new User
+                {
+                    ID = 4,
+                    Username = "SuperMario",
+                    Email = "Mario@example.com",
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
                     Role = Role.Customer
                 }
             );
