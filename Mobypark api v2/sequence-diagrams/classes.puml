@@ -1,0 +1,337 @@
+' Mobypark API v2 - Class Diagram (PlantUML)
+' Generated: december 05, 2025
+
+@startuml
+title Solution Class Diagram
+
+skinparam classAttributeIconSize 0
+
+package "Data" {
+  class AppDbContext {
+    + Users : DbSet<User>
+    + Sessions : DbSet<Session>
+    + Payments : DbSet<Payment>
+    + BillingInformations : DbSet<BillingInformation>
+    + ParkingSessions : DbSet<ParkingSession>
+    + Vehicles : DbSet<Vehicle>
+    + Reservations : DbSet<Reservation>
+    + ParkingLots : DbSet<ParkingLot>
+    + OnModelCreating(modelBuilder)
+  }
+}
+
+package "Models" {
+  class User {
+    + ID : int
+    + Username : string
+    + Email : string
+    + Password : string
+    + Role : Role
+    + Payments : ICollection<Payment>
+    + Reservations : ICollection<Reservation>
+  }
+
+  enum Role {
+    Customer
+    Admin
+    SuperAdmin
+  }
+
+  class Payment {
+    + Id : long
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int?
+    + InitiatorUser : User
+    + CreatedAt : DateTimeOffset
+    + Completed : bool
+    + Hash : string
+    + BillingInformation : BillingInformation
+  }
+
+  class BillingInformation {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Date : DateTimeOffset
+    + Method : string
+    + Issuer : string
+    + Bank : string
+    + Payment : Payment
+  }
+
+  class ParkingLot {
+    + ID : int
+    + Name : string
+    + Location : string
+    + Capacity : int
+    + Available : int
+    + Reserved : int
+    + Tariff : decimal
+    + DayTariff : decimal
+    + Reservations : ICollection<Reservation>
+  }
+
+  class Vehicle {
+    + ID : int
+    + UserId : int
+    + LicensePlate : string
+    + Make : string
+    + Model : string
+    + Color : string
+    + Year : int
+    + CreatedAt : DateTime
+    + User : User
+  }
+
+  class Reservation {
+    + ID : int
+    + UserId : int
+    + ParkingLotId : int
+    + StartTime : DateTimeOffset
+    + EndTime : DateTimeOffset
+    + User : User
+    + ParkingLot : ParkingLot
+  }
+
+  class ParkingSession {
+    + Id : int
+    + ParkingLotId : int
+    + LicensePlate : string
+    + User : string
+    + Started : DateTime
+    + Stopped : DateTime?
+  }
+
+  ' Legacy/other session type referenced by DbContext
+  class Session {
+    ' Properties not shown in provided context
+  }
+}
+
+package "Services" {
+  class ParkingSessionService {
+    + StartSessionAsync(lotId:int, plate:string, username:string) : Task<ParkingSession>
+    + StopSessionAsync(lotId:int, plate:string) : Task<ParkingSession>
+    + GetAllAsync(lotId:int) : Task<List<ParkingSession>>
+    + GetByIdAsync(lotId:int, sessionId:int) : Task<ParkingSession?>
+    + DeleteSessionAsync(lotId:int, sessionId:int) : Task<bool>
+  }
+}
+
+package "Controllers" {
+  class ParkingLotsController {
+    + CreateParkingLot(dto:CreateParkingLotDto) : Task<IActionResult>
+    + UpdateParkingLot(id:int, dto:UpdateParkingLotDto) : Task<IActionResult>
+    + GetParkingLot(id:int) : Task<IActionResult>
+  }
+
+  class PaymentsController {
+    + Get(id:long) : Task<IActionResult>
+    + GetByInitiatorId(initiatorId:int) : Task<IActionResult>
+    + Post(dto:PaymentCreateDto) : Task<IActionResult>
+  }
+
+  class BillingController {
+    + GetByUsername(username:string) : Task<IActionResult>
+    + GetAll() : Task<IActionResult>
+  }
+
+  class ParkingSessionsController {
+    + StartSession(lotId:int, request:StartSessionRequest) : Task<IActionResult>
+    + StopSession(lotId:int, request:StopSessionDto) : Task<IActionResult>
+    + GetSessions(lotId:int) : Task<IActionResult>
+    + GetSession(lotId:int, sessionId:int) : Task<IActionResult>
+    + DeleteSession(lotId:int, sessionId:int) : Task<IActionResult>
+    - CalculateAmount(lot:ParkingLot, session:ParkingSession) : decimal
+  }
+
+  class CreateParkingLotDto {
+    + Name : string
+    + Location : string
+    + Capacity : int
+    + Available : int
+    + Reserved : int
+    + Tariff : decimal
+    + DayTariff : decimal
+  }
+
+  class UpdateParkingLotDto {
+    + Name : string?
+    + Location : string?
+    + Capacity : int?
+    + Available : int?
+    + Reserved : int?
+    + Tariff : decimal?
+    + DayTariff : decimal?
+  }
+
+  class PaymentCreateDto {
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int
+    + CreatedAt : DateTimeOffset?
+    + Completed : bool?
+    + Hash : string
+  }
+
+  class PaymentDto {
+    + Id : long
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int
+    + InitiatorUsername : string
+    + CreatedAt : DateTimeOffset
+    + Completed : bool
+    + Hash : string
+  }
+
+  class BillingInfoDto {
+    + Id : long
+    + PaymentId : long
+    + Transaction : string
+    + Amount : decimal
+    + Date : DateTimeOffset
+    + Method : string
+    + Issuer : string
+    + Bank : string
+    + InitiatorId : int
+    + InitiatorUsername : string
+  }
+
+  class StartSessionRequest {
+    + LicensePlate : string
+  }
+
+  class StopSessionDto {
+    + LicensePlate : string
+  }
+
+  class ParkingSessionResponseDto {
+    + Session : ParkingSession
+    + Amount : decimal
+  }
+}
+
+' Relationships (as per EF configuration)
+User "1" o-- "0..*" Payment : InitiatorUser\nInitiatorId (optional)\nSetNull
+Payment "1" o-- "1" BillingInformation : one-to-one\nCascade
+User "1" o-- "0..*" Reservation : Cascade
+ParkingLot "1" o-- "0..*" Reservation : Restrict
+
+' ParkingSession references ParkingLot via ParkingLotId (no nav specified here)
+ParkingLot "1" o-- "0..*" ParkingSession : via ParkingLotId
+
+' Vehicle belongs to User
+User "1" o-- "0..*" Vehicle : Cascade
+
+' Controllers and services depend on DbContext/services
+AppDbContext ..> User
+AppDbContext ..> Payment
+AppDbContext ..> BillingInformation
+AppDbContext ..> ParkingSession
+AppDbContext ..> Vehicle
+AppDbContext ..> Reservation
+AppDbContext ..> ParkingLot
+AppDbContext ..> Session
+
+ParkingSessionsController ..> ParkingSessionService
+ParkingSessionsController ..> AppDbContext
+ParkingLotsController ..> AppDbContext
+PaymentsController ..> AppDbContext
+BillingController ..> AppDbContext
+
+@enduml
+
+Rollen
+•	SuperAdmin
+•	Enum: Role.SuperAdmin
+•	Hoogste privileges; mag alle Admin-acties uitvoeren.
+•	Kan niet via de publieke endpoint /register worden aangemaakt; alleen via omgevingsvariabelen bij startup of via database-promotie.
+•	Admin
+•	Enum: Role.Admin
+•	Beheerdersrol met verhoogde rechten.
+•	Kan via /register worden aangemaakt, maar alleen door een reeds geauthenticeerde Admin/SuperAdmin.
+•	Customer
+•	Enum: Role.Customer
+•	Standaardrol voor publieke registratie en normale eindgebruikers.
+
+Authenticatie
+•	Header-gebaseerde authenticatie via Session-Token.
+•	/login retourneert een sessietoken en de rol van de gebruiker; vervolgrequests vereisen Session-Token in de header.
+•	Autorisatie gebruikt Claims (Name, Role) en/of een DB-lookup van de huidige gebruiker.
+•	Policy “Authenticated” vereist een geldige geauthenticeerde gebruiker; sommige acties vereisen expliciet rollen via [Authorize(Roles=…)].
+
+Permissies per domein en endpoint Parking lots
+•	POST /parking-lots (aanmaken)
+•	Alleen Admin (via [Authorize(Roles = "Admin")]); caller moet geauthenticeerd zijn.
+•	PUT /parking-lots/{id} (wijzigen)
+•	Alleen Admin.
+•	GET /parking-lots/{id} (ophalen)
+•	Auth vereist (controller [Authorize]); elke geauthenticeerde gebruiker kan lezen.
+
+Parking sessions
+•	Routes onder /parking-lots/{lotId}/sessions (controller [Authorize]).
+•	Start: POST /parking-lots/{lotId}/sessions/start
+•	Geauthenticeerde gebruikers mogen een sessie starten; service controleert dubbele actieve sessies voor hetzelfde kenteken.
+•	Stop: POST /parking-lots/{lotId}/sessions/stop
+•	Geauthenticeerde gebruikers stoppen hun eigen sessie; bedrag wordt berekend op basis van tarieven van het parkeerterrein.
+•	Lijst: GET /parking-lots/{lotId}/sessions
+•	Volledige inzage doorgaans alleen voor Admin; niet-admins zien meestal alleen eigen sessies.
+•	Detail: GET /parking-lots/{lotId}/sessions/{sessionId}
+•	Auth vereist; toegang beperkt tot eigenaar, tenzij Admin.
+•	Verwijderen: DELETE /parking-lots/{lotId}/sessions/{sessionId}
+•	Alleen Admin.
+
+Payments
+•	Controller: /api/payments (controller [Authorize]).
+•	GET /api/payments/{id}
+•	Auth vereist; iedere geauthenticeerde gebruiker kan een betaling op id bekijken.
+•	GET /api/payments/initiator/{initiatorId}
+•	Toegestaan als caller Admin/SuperAdmin is OF wanneer caller.ID == initiatorId; anders Forbid.
+•	POST /api/payments
+•	Toegestaan als caller Admin/SuperAdmin is OF wanneer caller.ID == dto.InitiatorId; anders Forbid.
+•	Valideert bestaan van initiator en unieke Transaction.
+
+Billing
+•	Controller: /api/billing (controller [Authorize]).
+•	GET /api/billing/user/{username}
+•	Toegestaan voor Admin/SuperAdmin OF wanneer caller.Username == username; anders Forbid.
+•	GET /api/billing
+•	Alleen Admin of SuperAdmin.
+
+Reservations
+•	Controller: /api/reservation (controller [Authorize]).
+•	GET /api/reservation/{id}
+•	Auth vereist; alleen Admin/SuperAdmin of eigenaar mag bekijken.
+•	GET /api/reservation/ReservationsByUserId/{userId}
+•	Alleen Admin/SuperAdmin of dezelfde gebruiker (caller.ID == userId).
+•	POST /api/reservation
+•	Alleen Admin/SuperAdmin of dezelfde gebruiker (caller.ID == dto.UserId).
+•	PUT /api/reservation/{id}
+•	Alleen Admin/SuperAdmin of eigenaar.
+•	Wijziging van UserId (overdragen) is alleen voor Admin/SuperAdmin.
+•	DELETE /api/reservation/{id}
+•	Alleen Admin/SuperAdmin of eigenaar.
+
+Registratie en profiel
+•	POST /register
+•	Publiek; standaardrol Customer.
+•	Aanmaken van Admin vereist een geauthenticeerde Admin/SuperAdmin.
+•	Aanmaken van SuperAdmin via deze endpoint is verboden.
+•	POST /login
+•	Publiek; retourneert sessietoken en rol.
+•	GET /logout
+•	Vereist Session-Token; ongeldig maakt de sessie.
+•	GET/PUT /profile
+•	Auth vereist; werkt op de huidige gebruiker, met validaties voor gebruikersnaam/wachtwoord.
+
+Hulpmethodes
+•	RoleHelpers.IsAdmin: true voor Admin of SuperAdmin.
+•	RoleHelpers.IsSuperAdmin: true voor SuperAdmin.
+•	RoleHelpers.IsCustomer: true voor Customer.
+
+Notities
+•	Sommige controllers gebruiken [Authorize(Roles="Admin")] voor compile-time rolafdwinging; andere controllers doen runtime rolchecks via de huidige gebruiker uit de database.
+•	SuperAdmin-bootstrapping: via env vars SUPERADMIN_EMAIL en SUPERADMIN_PASSWORD bij startup; ontbreekt dit en bestaat er geen SuperAdmin, dan start de app zonder en logt een waarschuwing.
+•	Tests attacheren claims direct om identiteit/rol te simuleren voor controlleracties.
