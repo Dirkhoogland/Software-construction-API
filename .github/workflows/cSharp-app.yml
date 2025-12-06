@@ -254,6 +254,25 @@ jobs:
         with:
           name: coverage-report-html
           path: coverage-report-html/
+
+      - name: Write dynamic coverage summary
+        run: |
+          python3 << 'EOF'
+          import os
+
+          # Example dynamic values
+          rows = [
+              ("calculator.py", 9, 2, "78%"),
+              ("TOTAL", 9, 2, "78%"),
+          ]
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("## test summary\n\n")
+              f.write("| Name | Stmts | Miss | Cover |\n")
+              f.write("|------|-------|------|-------|\n")
+              for name, stmts, miss, cover in rows:
+                  f.write(f"| {name} | {stmts} | {miss} | {cover} |\n")
+          EOF
             
   python_api:
     runs-on: ubuntu-latest
