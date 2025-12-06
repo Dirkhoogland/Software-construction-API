@@ -100,7 +100,7 @@ jobs:
         if: always()  # Upload even if tests fail
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-unit
           path: "**/TestResults/*.trx"
 
   test_intergration:
@@ -156,7 +156,7 @@ jobs:
         if: always()  # Upload even if tests fail
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-integration
           path: "**/TestResults/*.trx"
 
 
@@ -191,10 +191,17 @@ jobs:
       - name: Find coverage file
         id: findcov
         run: |
-          set -e
-          COV_FILE=$(find . -type f -path "*/tests_v2/Example/TestResults/*/coverage.cobertura.xml" -print -quit || true)
-          if [ -z "$COV_FILE" ]; then echo "coverage_file=" >> $GITHUB_OUTPUT; exit 0; fi
-          echo "coverage_file=$COV_FILE" >> $GITHUB_OUTPUT
+          echo "Searching for coverage files..."
+          find . -type f -name "coverage.cobertura.xml" | tee found.txt
+
+          FILE=$(head -n 1 found.txt)
+          if [ -z "$FILE" ]; then 
+            echo "coverage_file=" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          echo "Found coverage file: $FILE"
+          echo "coverage_file=$FILE" >> $GITHUB_OUTPUT
 
       - name: Evaluate coverage threshold (80%)
         if: steps.findcov.outputs.coverage_file != ''
