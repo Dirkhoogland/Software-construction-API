@@ -256,7 +256,7 @@ jobs:
           path: coverage-report-html/
 
       - name: Write dynamic coverage summary
-        if: al"ways()
+        if: always()
         run: |
           {
             echo "## test summary"
