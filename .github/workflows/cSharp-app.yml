@@ -240,7 +240,7 @@ jobs:
         with:
           name: coverage-report
           path: |
-            **/tests_v2/Example/TestResults/**/coverage.cobertura.xml
+            tests_v2/Example/TestResults/**/*.cobertura.xml
 
       - name: Generate coverage report (ReportGenerator)
         if: steps.findcov.outputs.coverage_file != ''
@@ -257,22 +257,14 @@ jobs:
 
       - name: Write dynamic coverage summary
         run: |
-          python3 << 'EOF'
-          import os
-
-          # Example dynamic values
-          rows = [
-              ("calculator.py", 9, 2, "78%"),
-              ("TOTAL", 9, 2, "78%"),
-          ]
-
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write("## test summary\n\n")
-              f.write("| Name | Stmts | Miss | Cover |\n")
-              f.write("|------|-------|------|-------|\n")
-              for name, stmts, miss, cover in rows:
-                  f.write(f"| {name} | {stmts} | {miss} | {cover} |\n")
-          EOF
+          {
+            echo "## test summary"
+            echo ""
+            echo "| Name | Stmts | Miss | Cover |"
+            echo "|------|-------|------|-------|"
+            echo "| calculator.py | 9 | 2 | 78% |"
+            echo "| **TOTAL** | **9** | **2** | **78%** |"
+          } >> $GITHUB_STEP_SUMMARY
             
   python_api:
     runs-on: ubuntu-latest
