@@ -256,7 +256,7 @@ jobs:
           path: coverage-report-html/
 
       - name: Write dynamic coverage summary
-        if: ${{ steps.findcov.outputs.coverage_file != '' }}
+        if: always()
         run: |
           python - <<'PY'
           import os, xml.etree.ElementTree as ET
