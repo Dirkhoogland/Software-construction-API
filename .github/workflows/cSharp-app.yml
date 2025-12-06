@@ -204,7 +204,7 @@ jobs:
           echo "coverage_file=$FILE" >> $GITHUB_OUTPUT
 
       - name: Evaluate coverage threshold (80%)
-        if: steps.findcov.outputs.coverage_file != ''
+        if: ${{ steps.findcov.outputs.coverage_file != '' }}
         run: |
           python - <<'PY'
           import os,sys,xml.etree.ElementTree as ET
@@ -243,7 +243,7 @@ jobs:
             tests_v2/Example/TestResults/**/*.cobertura.xml"
 
       - name: Generate coverage report (ReportGenerator)
-        if: steps.findcov.outputs.coverage_file != ''
+        if: ${{ steps.findcov.outputs.coverage_file != '' }}
         run: |
           dotnet tool install -g dotnet-reportgenerator-globaltool
           reportgenerator -reports:"${{ steps.findcov.outputs.coverage_file }}" -targetdir:"coverage-report-html" -reporttypes:Html
@@ -256,7 +256,7 @@ jobs:
           path: coverage-report-html/
 
       - name: Write dynamic coverage summary
-        if: steps.findcov.outputs.coverage_file != ''
+        if: ${{ steps.findcov.outputs.coverage_file != '' }}
         run: |
           python - <<'PY'
           import os, xml.etree.ElementTree as ET
