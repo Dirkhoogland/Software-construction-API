@@ -234,6 +234,19 @@ jobs:
           name: coverage-report
           path: |
             **/tests_v2/Example/TestResults/**/coverage.cobertura.xml
+
+      - name: Generate coverage report (ReportGenerator)
+        if: steps.findcov.outputs.coverage_file != ''
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"${{ steps.findcov.outputs.coverage_file }}" -targetdir:"coverage-report-html" -reporttypes:Html
+          
+      - name: Upload HTML coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report-html
+          path: coverage-report-html/
             
   python_api:
     runs-on: ubuntu-latest
