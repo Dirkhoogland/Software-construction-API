@@ -240,7 +240,7 @@ jobs:
         with:
           name: coverage-report
           path: |
-            tests_v2/Example/TestResults/**/*.cobertura.xml
+            tests_v2/Example/TestResults/**/*.cobertura.xml"
 
       - name: Generate coverage report (ReportGenerator)
         if: steps.findcov.outputs.coverage_file != ''
@@ -256,6 +256,7 @@ jobs:
           path: coverage-report-html/
 
       - name: Write dynamic coverage summary
+        if: al"ways()
         run: |
           {
             echo "## test summary"
