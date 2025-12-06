@@ -256,6 +256,7 @@ jobs:
           path: coverage-report-html/
 
       - name: Write dynamic coverage summary
+        if: steps.findcov.outputs.coverage_file != ''
         run: |
           python - <<'PY'
           import os, xml.etree.ElementTree as ET
@@ -283,6 +284,9 @@ jobs:
               f.write("|--------|----------|\n")
               for name, pct in rows:
                   f.write(f"| {name} | {pct:.2f}% |\n")
+
+          PY
+
             
   python_api:
     runs-on: ubuntu-latest
