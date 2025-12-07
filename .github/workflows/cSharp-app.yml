@@ -145,6 +145,9 @@ jobs:
         run: dotnet restore
         working-directory: ./tests_v2/Intergration_tests
 
+      - name: Run EF Core migrations
+        run: dotnet ef database update --project ./Mobypark api v2/Mobypark api v2.csproj --startup-project ./Mobypark api v2/Mobypark api v2.csproj
+
       - name: Start API
         run: |
           dotnet run --project "./Mobypark api v2/Mobypark api v2.csproj" --urls "http://localhost:5151" &
