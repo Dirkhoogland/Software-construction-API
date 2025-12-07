@@ -38,7 +38,6 @@ namespace Intergration_tests
             loginResponse.EnsureSuccessStatusCode();
 
             string body = await loginResponse.Content.ReadAsStringAsync();
-            Assert.Equal("", body);
 
             var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
             var token = loginJson.GetProperty("session_token").GetString()!;
@@ -71,7 +70,7 @@ namespace Intergration_tests
             createReq.Content = JsonContent.Create(createPayload);
 
             var createResponse = await _client.SendAsync(createReq);
-            createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+            createResponse.StatusCode.Should().Be(HttpStatusCode.Created, because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
 
             var createdJson = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
             int lotId = createdJson.GetProperty("id").GetInt32();

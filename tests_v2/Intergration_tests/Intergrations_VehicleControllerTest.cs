@@ -39,7 +39,6 @@ namespace Intergration_tests
             loginResponse.EnsureSuccessStatusCode();
 
             string body = await loginResponse.Content.ReadAsStringAsync();
-            Assert.Equal("", body);
 
             var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
             var token = loginJson.GetProperty("session_token").GetString()!;
@@ -71,7 +70,7 @@ namespace Intergration_tests
             createRequest.Content = JsonContent.Create(createVehiclePayload);
 
             var createResponse = await _client.SendAsync(createRequest);
-            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created, because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
 
             var createdVehicleJson = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
             int vehicleId = createdVehicleJson.GetProperty("id").GetInt32();
@@ -137,7 +136,7 @@ namespace Intergration_tests
             var getAfterDeleteRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByVehicleId/{vehicleId}");
             getAfterDeleteRequest.Headers.Add("Session-Token", token);
             var getAfterDelete = await _client.SendAsync(getAfterDeleteRequest);
-            getAfterDelete.StatusCode.Should().Be(System.Net.HttpStatusCode.NotFound);
+            getAfterDelete.StatusCode.Should().Be(System.Net.HttpStatusCode.NotFound, because: $"Response body: {getAfterDelete.Content.ReadAsStringAsync()}");
 
 
             //
@@ -158,7 +157,7 @@ namespace Intergration_tests
             createRequest.Content = JsonContent.Create(createVehiclePayload);
 
             createResponse = await _client.SendAsync(createRequest);
-            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created, because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
 
             createVehiclePayload = new
             {
@@ -176,7 +175,7 @@ namespace Intergration_tests
             createRequest.Content = JsonContent.Create(createVehiclePayload);
 
             createResponse = await _client.SendAsync(createRequest);
-            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created,  because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
 
 
             createVehiclePayload = new

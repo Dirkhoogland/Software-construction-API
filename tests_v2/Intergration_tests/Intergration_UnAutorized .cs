@@ -152,8 +152,7 @@ namespace Intergration_tests
 
             // Assert
             string body = await response.Content.ReadAsStringAsync();
-            Assert.Equal("", body);
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, because: $"Response body: {body}");
         }
          [Fact]
         public async Task StartSession_WithoutToken_ShouldReturnUnauthorized()
