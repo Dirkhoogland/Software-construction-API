@@ -88,7 +88,7 @@ jobs:
         working-directory: ./tests_v2/Example
 
       - name: Build tests
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build --configuration Release
         working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
 
       - name: Run all tests
@@ -145,7 +145,7 @@ jobs:
         working-directory: ./tests_v2/Intergration_tests
 
       - name: Build tests
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build --configuration Release
         working-directory: ./tests_v2/Intergration_tests  # this directory was used for testing workflow, rename this to diffrent dir if you want.
 
       - name: Start API
@@ -190,7 +190,7 @@ jobs:
         working-directory: ./tests_v2/Example
 
       - name: Build Example tests
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build --configuration Release
         working-directory: ./tests_v2/Example
 
       - name: Run Example tests with coverage (controllers + models)
