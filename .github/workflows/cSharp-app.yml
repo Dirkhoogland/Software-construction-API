@@ -106,7 +106,7 @@ jobs:
   test_intergration:
     runs-on: ubuntu-latest
     env:
-      CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
+      CONNECTIONSTRINGS__DEFAULTCONNECTION: "Data Source=:memory:;Cache=Shared;"
       SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
       SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
     needs: build
