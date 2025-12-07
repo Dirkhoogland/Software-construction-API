@@ -146,7 +146,7 @@ jobs:
         working-directory: ./tests_v2/Intergration_tests
 
       - name: Run EF Core migrations
-        run: dotnet ef database update --project ./Mobypark api v2/Mobypark api v2.csproj --startup-project ./Mobypark api v2/Mobypark api v2.csproj
+        run: dotnet ef database update --project ./Mobypark api v2 --startup-project
 
       - name: Start API
         run: |
