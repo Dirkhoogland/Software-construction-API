@@ -128,6 +128,14 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
 
+      - name: Start API
+        run: |
+          dotnet run --project "./Mobypark api v2/Mobypark api v2.csproj" --urls "http://localhost:5151" &
+        shell: bash
+
+      - name: Wait for API to boot
+        run: sleep 15
+
       - name: Remove corrupted build folders
         run: |
           rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
@@ -145,16 +153,8 @@ jobs:
         working-directory: ./tests_v2/Intergration_tests
 
       - name: Build tests
-        run: dotnet build --configuration Release
+        run: dotnet build --configuration Release --no-restore
         working-directory: ./tests_v2/Intergration_tests  # this directory was used for testing workflow, rename this to diffrent dir if you want.
-
-      - name: Start API
-        run: |
-          dotnet run --project "./Mobypark api v2/Mobypark api v2.csproj" --urls "http://localhost:5151" &
-        shell: bash
-
-      - name: Wait for API to boot
-        run: sleep 15
 
       - name: Run all tests
         run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
