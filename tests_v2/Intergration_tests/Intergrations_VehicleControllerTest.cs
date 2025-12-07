@@ -107,7 +107,7 @@ namespace Intergration_tests
             editRequest.Content = JsonContent.Create(editPayload);
 
             var editResponse = await _client.SendAsync(editRequest);
-            editResponse.EnsureSuccessStatusCode();
+            editResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, because: $"Response body: {editResponse.Content.ReadAsStringAsync()}");
 
             //
             // 6. GET again → verify edit applied
@@ -128,7 +128,7 @@ namespace Intergration_tests
             deleteRequest.Headers.Add("Session-Token", token);
 
             var deleteResponse = await _client.SendAsync(deleteRequest);
-            deleteResponse.EnsureSuccessStatusCode();
+            deleteResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, because: $"Response body: {deleteResponse.Content.ReadAsStringAsync()}");
 
             //
             // 8. Confirm deletion with GET
@@ -199,7 +199,7 @@ namespace Intergration_tests
             var getByUserRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByUserId/{userId}");
             getByUserRequest.Headers.Add("Session-Token", token);
             var getByUserResponse = await _client.SendAsync(getByUserRequest);
-            getByUserResponse.EnsureSuccessStatusCode();
+            getByUserResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.OK,  because: $"Response body: {getByUserResponse.Content.ReadAsStringAsync()}");
 
             var listJson = await getByUserResponse.Content.ReadFromJsonAsync<JsonElement>();
             // listJson.GetArrayLength().Should().Be(3);
