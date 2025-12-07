@@ -106,7 +106,8 @@ jobs:
   test_intergration:
     runs-on: ubuntu-latest
     env:
-      CONNECTIONSTRINGS__DEFAULTCONNECTION: "Data Source=:memory:;Cache=Shared;"
+      ASPNETCORE_ENVIRONMENT: Testing
+      CONNECTIONSTRINGS__DEFAULTCONNECTION: "Data Source=MobyparkDatabase.db;"
       SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
       SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
     needs: build
