@@ -48,8 +48,8 @@ namespace Intergration_tests
             //
             var loginPayload = new
             {
-                Username = "SuperMario",
-                Password = "Mushroom"
+                Username = "Admin",
+                Password = "password"
             };
 
             var loginResponse = await _client.PostAsJsonAsync("login", loginPayload);
