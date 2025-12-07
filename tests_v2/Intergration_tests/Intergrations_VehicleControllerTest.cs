@@ -38,6 +38,9 @@ namespace Intergration_tests
             var loginResponse = await _client.PostAsJsonAsync("login", loginPayload);
             loginResponse.EnsureSuccessStatusCode();
 
+            string body = await loginResponse.Content.ReadAsStringAsync();
+            Assert.Equal("", body);
+
             var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
             var token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();

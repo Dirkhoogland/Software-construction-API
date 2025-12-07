@@ -151,6 +151,8 @@ namespace Intergration_tests
             var response = await _client.SendAsync(request);
 
             // Assert
+            string body = await response.Content.ReadAsStringAsync();
+            Assert.Equal("", body);
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
          [Fact]
