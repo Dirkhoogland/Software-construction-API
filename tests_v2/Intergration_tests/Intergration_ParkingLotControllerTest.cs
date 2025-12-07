@@ -28,46 +28,6 @@ namespace Intergration_tests
         [Fact]
         public async Task ParkingLot_FullLifecycle_WorksCorrectly()
         {
-            // Seed an Admin user and a valid session token directly in the test DB
-            // string token = "it-admin-token";
-            // using (var scope = _factory.Services.CreateScope())
-            // {
-            //     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            //     var admin = new Mobypark_api_v2.Models.User
-            //     {
-            //         Username = "itadmin",
-            //         Email = "itadmin@example.local",
-            //         Password = "irrelevant",
-            //         Role = Role.Admin
-            //     };
-            //     db.Users.Add(admin);
-            //     db.Sessions.Add(new Mobypark_api_v2.Models.Session
-            //     {
-            //         Token = token,
-            //         Username = admin.Username,
-            //         Name = admin.Username,
-            //         Role = admin.Role.ToString(),
-            //         DateTimeExp = DateTime.UtcNow.AddHours(1)
-            //     });
-            //     db.SaveChanges();
-            // }
-            //
-            // 1. Register user
-            //
-            // var registerPayload = new
-            // {
-            //     // expected id 3 (two seeded users exist: alice=1, bob=2)
-            //     Username = "Admin",
-            //     Password = "Mushroom",
-            //     Name = "Mario"
-            // };
-
-            // var registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
-            // registerResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
-
-            //
-            // 2. Login user
-            //
             var loginPayload = new
             {
                 Username = "Admin",
@@ -81,7 +41,7 @@ namespace Intergration_tests
             var token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();
 
-            int userId = 3; // SuperMario is created as user ID 3 (alice=1, bob=2 are seeded)
+            int userId = -1; // SuperMario is created as user ID 3 (alice=1, bob=2 are seeded)
             
             // If the API returns user_id in the login response, extract it:
             if (loginJson.TryGetProperty("user_id", out var userIdProp))

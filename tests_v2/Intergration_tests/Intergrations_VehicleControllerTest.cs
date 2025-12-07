@@ -29,23 +29,6 @@ namespace Intergration_tests
         [Fact]
         public async Task Vehicle_FullLifecycle_WorksCorrectly()
         {
-            //
-            // 1. Register user
-            //
-            var registerPayload = new
-            {
-                // expected id 3 (two seeded users exist: alice=1, bob=2)
-                Username = "SuperMario",
-                Password = "Mushroom",
-                Name = "Mario"
-            };
-
-            // var registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
-            // registerResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
-
-            //
-            // 2. Login user
-            //
             var loginPayload = new
             {
                 Username = "Admin",
@@ -56,10 +39,10 @@ namespace Intergration_tests
             loginResponse.EnsureSuccessStatusCode();
 
             var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
-            string token = loginJson.GetProperty("session_token").GetString()!;
+            var token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();
 
-            int userId = 3; // SuperMario is created as user ID 3 (alice=1, bob=2 are seeded)
+            int userId = 1; // SuperMario is created as user ID 3 (alice=1, bob=2 are seeded)
             
             // If the API returns user_id in the login response, extract it:
             if (loginJson.TryGetProperty("user_id", out var userIdProp))
@@ -217,6 +200,7 @@ namespace Intergration_tests
             getByUserResponse.EnsureSuccessStatusCode();
 
             var listJson = await getByUserResponse.Content.ReadFromJsonAsync<JsonElement>();
+            // listJson.GetArrayLength().Should().Be(3);
         }
     }
 }
