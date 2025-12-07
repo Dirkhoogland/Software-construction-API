@@ -114,6 +114,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (!app.Environment.IsProduction())
+    {
+        db.Database.Migrate();
+    }
     //db.Database.Migrate();
 
     // SuperAdmin bootstrap (idempotent and production-safe)
