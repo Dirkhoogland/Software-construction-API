@@ -147,7 +147,7 @@ jobs:
 
       - name: Install EF Core tools
         run: |
-          dotnet tool install -g dotnet-ef --version 9.0.0
+          dotnet tool install -g dotnet-ef --version 8.0.0
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
       - name: Run EF Core migrations
