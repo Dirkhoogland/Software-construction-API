@@ -138,9 +138,11 @@ jobs:
           rm -rf "./Mobypark api v2/bin" "./Mobypark api v2/obj"
           rm -rf "./tests_v2/Intergration_tests/bin" "./tests_v2/Intergration_tests/obj"
 
-      - name: Restore dependencies
+      - name: Restore dependencie for test
         run: dotnet restore
         working-directory: ./tests_v2/Intergration_tests
+        
+      - name: Restore dependencie for API  
         run: dotnet restore
         working-directory: ./Mobypark api v2
 
