@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development", "Coverage_in_CI"]
+    branches: [ "Development", "Coverage_in_CI", "test-restore"]
   pull_request:
-    branches: [ "Development", "Coverage_in_CI"]
+    branches: [ "Development", "Coverage_in_CI", "test-restore"]
 
 jobs:
   build:
@@ -21,7 +21,9 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
-
+      - name: Restore .NET Tools
+        run: dotnet tool restore
+        
       - name: Remove corrupted build folders
         run: |
           rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
