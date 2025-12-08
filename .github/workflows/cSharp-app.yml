@@ -152,10 +152,19 @@ jobs:
       # ------------------------------------------------------------
       # EF Core 8 tools (MATCHT VERSIE!)
       # ------------------------------------------------------------
-      - name: Install EF Core tools
+      - name: Ensure EF Core tools are available
         run: |
-          dotnet tool install -g dotnet-ef --version 8.0.0
+          # Install or update global dotnet-ef tool (idempotent)
+          dotnet tool install -g dotnet-ef --version 8.0.0 || dotnet tool update -g dotnet-ef --version 8.0.0
+
+          # Ensure the global tools folder is on PATH for this step and future steps
+          export PATH="$HOME/.dotnet/tools:$PATH"
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+
+          # Sanity checks
+          dotnet tool list -g
+          which dotnet-ef || (echo "dotnet-ef not found on PATH" && exit 1)
+          dotnet-ef --version
 
       # ------------------------------------------------------------
       # Database migration
