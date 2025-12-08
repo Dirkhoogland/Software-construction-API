@@ -103,16 +103,17 @@ jobs:
           name: test-results-unit
           path: "**/TestResults/*.trx"
 
-  test_intergration:
+  test_integration:
     runs-on: ubuntu-latest
+    needs: build
+
     env:
       ASPNETCORE_ENVIRONMENT: Testing
       CONNECTIONSTRINGS__DEFAULTCONNECTION: "Data Source=MobyparkDatabase.db;"
       SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
       SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
-    needs: build
-    steps:
 
+    steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -120,75 +121,86 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
-          
+
+      # ------------------------------------------------------------
+      # NuGet cache + clean
+      # ------------------------------------------------------------
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
           restore-keys: |
             nuget-${{ runner.os }}-
 
-      - name: Remove corrupted build folders
+      - name: Clean build folders
         run: |
-          rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
-          rm -rf "./tests_v2/Intergration_tests/obj" "./tests_v2/Intergration_tests/bin"
-      
-      - name: Clean projects
-        run: |
-            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
-            dotnet clean "./tests_v2/Intergration_tests/Intergration_tests.csproj"
-      - name: Clear NuGet cache
-        run: dotnet nuget locals all --clear
+          rm -rf "./Mobypark api v2/bin" "./Mobypark api v2/obj"
+          rm -rf "./tests_v2/Intergration_tests/bin" "./tests_v2/Intergration_tests/obj"
 
-      - name: Restore Example test project dependencies
+      - name: Restore dependencies
         run: dotnet restore
-        working-directory: ./tests_v2/Intergration_tests
 
+      # ------------------------------------------------------------
+      # EF Core 8 tools (MATCHT VERSIE!)
+      # ------------------------------------------------------------
       - name: Install EF Core tools
         run: |
           dotnet tool install -g dotnet-ef --version 8.0.0
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
+      # ------------------------------------------------------------
+      # Database migration
+      # ------------------------------------------------------------
       - name: Run EF Core migrations
         run: |
-          export PATH="$HOME/.dotnet/tools:$PATH"
           cd "./Mobypark api v2"
           dotnet ef database update
 
+      # ------------------------------------------------------------
+      # API opstarten
+      # ------------------------------------------------------------
       - name: Start API
         run: |
           cd "./Mobypark api v2"
           dotnet run --configuration Release --urls "http://localhost:5151" > ../api.log 2>&1 &
           echo $! > ../api.pid
           sleep 10
-        shell: bash
 
+      # ------------------------------------------------------------
+      # Health check
+      # ------------------------------------------------------------
       - name: Check API health
         run: |
-          for i in {1..30}; do
-            if curl -s http://localhost:5151/profile 2>/dev/null | head -c 1 | grep -q .; then
-              echo "API is running"
+          for i in {1..20}; do
+            if curl -s http://localhost:5151/profile | grep -q .; then
+              echo "API RUNNING ✔️"
               exit 0
             fi
             sleep 1
           done
-          echo "API failed to start. Logs:"
+
+          echo "❌ API did not start"
+          echo "---- LOGS ----"
           cat api.log
           exit 1
-        shell: bash
 
+      # ------------------------------------------------------------
+      # Tests
+      # ------------------------------------------------------------
       - name: Build tests
         run: dotnet build --configuration Release --no-restore
-        working-directory: ./tests_v2/Intergration_tests  # this directory was used for testing workflow, rename this to diffrent dir if you want.
+        working-directory: ./tests_v2/Intergration_tests
 
-      - name: Run all tests
+      - name: Run tests
         run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
-        working-directory: ./tests_v2/Intergration_tests  # this directory was used for testing workflow, rename this to diffrent dir if you want.
-        continue-on-error: false
+        working-directory: ./tests_v2/Intergration_tests
 
+      # ------------------------------------------------------------
+      # Artifacts
+      # ------------------------------------------------------------
       - name: Upload test results
-        if: always()  # Upload even if tests fail
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results-integration
