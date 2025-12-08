@@ -149,10 +149,10 @@ jobs:
         run: |
           dotnet tool install -g dotnet-ef --version 9.0.0
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+          dotnet tool restore
 
       - name: Run EF Core migrations
         run: |
-          dotnet tool restore
           cd "./Mobypark api v2"
           dotnet ef database update
 
