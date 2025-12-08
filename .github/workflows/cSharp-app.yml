@@ -146,10 +146,12 @@ jobs:
         working-directory: ./tests_v2/Intergration_tests
 
       - name: Install EF Core tools
-        run: dotnet tool install -g dotnet-ef
+        run: dotnet tool install -g dotnet-ef --version 9.0.0
 
       - name: Run EF Core migrations
-        run: dotnet ef database update --project "./Mobypark api v2" --startup-project "./Mobypark api v2"
+        run: |
+          cd "./Mobypark api v2"
+          dotnet ef database update
 
       - name: Start API
         run: |
