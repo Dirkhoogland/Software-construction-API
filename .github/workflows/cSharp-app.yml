@@ -152,6 +152,7 @@ jobs:
 
       - name: Run EF Core migrations
         run: |
+          dotnet tool restore
           cd "./Mobypark api v2"
           dotnet ef database update
 
