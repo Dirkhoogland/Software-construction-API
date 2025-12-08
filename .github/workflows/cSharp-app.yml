@@ -129,7 +129,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
           restore-keys: |
             nuget-${{ runner.os }}-
 
@@ -140,6 +140,9 @@ jobs:
 
       - name: Restore dependencies
         run: dotnet restore
+        working-directory: ./tests_v2/Intergration_tests
+        run: dotnet restore
+        working-directory: ./Mobypark api v2
 
       # ------------------------------------------------------------
       # EF Core 8 tools (MATCHT VERSIE!)
