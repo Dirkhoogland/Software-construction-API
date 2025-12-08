@@ -146,10 +146,12 @@ jobs:
         working-directory: ./tests_v2/Intergration_tests
 
       - name: Install EF Core tools
-        run: dotnet tool install -g dotnet-ef --version 9.0.0
+        run: |
+          dotnet tool install -g dotnet-ef --version 9.0.0
 
       - name: Run EF Core migrations
         run: |
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
           cd "./Mobypark api v2"
           dotnet ef database update
 
