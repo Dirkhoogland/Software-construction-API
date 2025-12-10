@@ -62,8 +62,8 @@ jobs:
           --configuration ${{ env.BUILD_CONFIGURATION }}
           --idempotent
           --output ${{ github.workspace }}/migrations.sql
-          --project ./Mobypark api v2/Mobypark api v2.csproj
-          --startup-project ./Mobypark api v2/Mobypark api v2.csproj
+          --project ./Migrations
+          --startup-project ./Mobypark api v2
 
   test_unit:
     runs-on: ubuntu-latest
