@@ -162,7 +162,10 @@ jobs:
           cd "./Mobypark api v2"
           dotnet tool restore
           sleep 5
+          dotnet ef migrations add GitHubMigration
+          sleep 5
           dotnet ef database update
+          
 
       # ------------------------------------------------------------
       # API opstarten
