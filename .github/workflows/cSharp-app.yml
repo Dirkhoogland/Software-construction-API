@@ -47,6 +47,24 @@ jobs:
         run: dotnet test --no-build --verbosity normal
         working-directory: ./Mobypark api v2
 
+      # Install EF tool globally
+      - name: Install EF tool
+        run: dotnet tool install --global dotnet-ef
+
+      # Build the solution using the supplied configuration
+      - name: Build solution
+        run: dotnet build --configuration ${{ env.BUILD_CONFIGURATION }}
+
+      # Build migrations script
+      - name: Build migrations script
+        run: >-
+          dotnet ef migrations script
+          --configuration ${{ env.BUILD_CONFIGURATION }}
+          --idempotent
+          --output ${{ github.workspace }}/migrations.sql
+          --project ./Mobypark api v2/Mobypark api v2.csproj
+          --startup-project ./Mobypark api v2/Mobypark api v2.csproj
+
   test_unit:
     runs-on: ubuntu-latest
     env:
@@ -109,7 +127,7 @@ jobs:
 
     env:
       ASPNETCORE_ENVIRONMENT: Testing
-      CONNECTIONSTRINGS__DEFAULTCONNECTION: "Data Source=MobyparkDatabase.db;"
+      CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
       SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
       SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
 
