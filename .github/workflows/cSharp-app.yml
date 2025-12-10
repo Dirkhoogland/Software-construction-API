@@ -51,8 +51,8 @@ jobs:
       - name: Build migrations script
         run: >-
           dotnet ef migrations script
-          --project ./Migrations
-          --startup-project ./Mobypark api v2
+          --project "./Mobypark api v2/Mobypark api v2.csproj"
+          --startup-project "./Mobypark api v2/Mobypark api v2.csproj"
         
       - name: Run tests
         run: dotnet test --no-build --verbosity normal
