@@ -116,14 +116,14 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var env = app.Environment;
     
-    if(env.IsEnvironment("Testing"))
-    {
-        db.Database.EnsureCreated();
-    }
-    else
-    {
-        db.Database.Migrate();
-    }
+    // if(env.IsEnvironment("Testing"))
+    // {
+    //     db.Database.EnsureCreated();
+    // }
+    // else
+    // {
+    //     db.Database.Migrate();
+    // }
     // if (!app.Environment.IsProduction())
     // {
     //    db.Database.Migrate();
