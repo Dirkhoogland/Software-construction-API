@@ -38,21 +38,10 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
         working-directory: ./Mobypark api v2
-      
+
       - name: Build
-        run: dotnet build  --no-restore --verbosity minimal # --configuration ${{ env.BUILD_CONFIGURATION }}
+        run: dotnet build  --no-restore --verbosity minimal
         working-directory: ./Mobypark api v2
-
-      # Install EF tool globally
-      - name: Install EF tool
-        run: dotnet tool install --global dotnet-ef
-
-      # Build migrations script
-      - name: Build migrations script
-        run: >-
-          dotnet ef migrations script
-          --project "./Mobypark api v2/Mobypark api v2.csproj"
-          --startup-project "./Mobypark api v2/Mobypark api v2.csproj"
         
       - name: Run tests
         run: dotnet test --no-build --verbosity normal
@@ -120,7 +109,7 @@ jobs:
 
     env:
       ASPNETCORE_ENVIRONMENT: Testing
-      CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
+      CONNECTIONSTRINGS__DEFAULTCONNECTION: "Data Source=MobyparkDatabase.db;"
       SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
       SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
 
