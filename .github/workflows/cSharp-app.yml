@@ -40,7 +40,7 @@ jobs:
         working-directory: ./Mobypark api v2
       
       - name: Build
-        run: dotnet build  --no-restore --verbosity minimal --configuration ${{ env.BUILD_CONFIGURATION }}
+        run: dotnet build  --no-restore --verbosity minimal # --configuration ${{ env.BUILD_CONFIGURATION }}
         working-directory: ./Mobypark api v2
 
       # Install EF tool globally
@@ -51,7 +51,6 @@ jobs:
       - name: Build migrations script
         run: >-
           dotnet ef migrations script
-          --configuration ${{ env.BUILD_CONFIGURATION }}
           --idempotent
           --output ${{ github.workspace }}/migrations.sql
           --project ./Migrations
