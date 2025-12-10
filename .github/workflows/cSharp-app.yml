@@ -51,8 +51,6 @@ jobs:
       - name: Build migrations script
         run: >-
           dotnet ef migrations script
-          --idempotent
-          --output ${{ github.workspace }}/migrations.sql
           --project ./Migrations
           --startup-project ./Mobypark api v2
         
