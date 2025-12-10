@@ -179,5 +179,8 @@ namespace Example
             var result = await controller.UpdateParkingLot(lot.ID, dto);
             Assert.IsType<BadRequestObjectResult>(result);
         }
+
+        // Endpoint-focused tests were moved to integration to ensure middleware
+        // and request pipeline behavior is covered (authorization, model binding).
     }
 }

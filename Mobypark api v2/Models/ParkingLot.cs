@@ -30,5 +30,8 @@ namespace Mobypark_api_v2.Models
 
         [Column(TypeName = "decimal(8,2)")]
         public decimal DayTariff { get; set; }
+
+        // Soft delete flag
+        public bool IsDeleted { get; set; } = false;
     }
 }
