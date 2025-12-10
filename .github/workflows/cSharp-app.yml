@@ -38,10 +38,6 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
         working-directory: ./Mobypark api v2
-
-      - name: Build
-        run: dotnet build  --no-restore --verbosity minimal
-        working-directory: ./Mobypark api v2
         
       - name: Run tests
         run: dotnet test --no-build --verbosity normal
@@ -51,9 +47,9 @@ jobs:
       - name: Install EF tool
         run: dotnet tool install --global dotnet-ef
 
-      # Build the solution using the supplied configuration
-      - name: Build solution
-        run: dotnet build --configuration ${{ env.BUILD_CONFIGURATION }}
+      - name: Build
+        run: dotnet build  --no-restore --verbosity minimal --configuration ${{ env.BUILD_CONFIGURATION }}
+        working-directory: ./Mobypark api v2
 
       # Build migrations script
       - name: Build migrations script
