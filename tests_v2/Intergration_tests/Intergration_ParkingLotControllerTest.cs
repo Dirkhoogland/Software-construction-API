@@ -35,7 +35,7 @@ namespace Intergration_tests
             };
 
             var loginResponse = await _client.PostAsJsonAsync("login", loginPayload);
-            loginResponse.Should().Be(System.Net.HttpStatusCode.OK, because: $"Response body: {loginResponse.Content.ReadAsStringAsync()}");
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
             string body = await loginResponse.Content.ReadAsStringAsync();
 

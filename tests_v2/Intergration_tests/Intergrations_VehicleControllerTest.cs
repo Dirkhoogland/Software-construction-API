@@ -18,17 +18,40 @@ using System.Text.Json;
 
 namespace Intergration_tests
 {
-    public class Intergrations_VehicleControllerTests
+    public class Intergrations_VehicleControllerTests : IClassFixture<CustomWebApplicationFactory>
     {
         private readonly HttpClient _client;
+        private readonly CustomWebApplicationFactory _factory;
 
-        public Intergrations_VehicleControllerTests()
+        public Intergrations_VehicleControllerTests(CustomWebApplicationFactory factory)
         {
-            _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
+            var options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .Options;
+
+            _factory = factory;
+            _client = factory.CreateClient();
         }
         [Fact]
         public async Task Vehicle_FullLifecycle_WorksCorrectly()
         {
+            //
+            // 1. Register user
+            //
+            // var registerPayload = new
+            // {
+            //     // expected id 3 (two seeded users exist: alice=1, bob=2)
+            //     Username = "SuperMario",
+            //     Password = "Mushroom",
+            //     Name = "Mario"
+            // };
+
+            // var registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
+            // registerResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+
+            //
+            // 2. Login user
+            //
             var loginPayload = new
             {
                 Username = "Admin",
@@ -36,20 +59,20 @@ namespace Intergration_tests
             };
 
             var loginResponse = await _client.PostAsJsonAsync("login", loginPayload);
-            loginResponse.Should().Be(System.Net.HttpStatusCode.OK, because: $"Response body: {loginResponse.Content.ReadAsStringAsync()}");
-
-            string body = await loginResponse.Content.ReadAsStringAsync();
+            loginResponse.EnsureSuccessStatusCode();
 
             var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
-            var token = loginJson.GetProperty("session_token").GetString()!;
+            string token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();
 
-            int userId = 1; // SuperMario is created as user ID 3 (alice=1, bob=2 are seeded)
-            
-            // If the API returns user_id in the login response, extract it:
-            if (loginJson.TryGetProperty("user_id", out var userIdProp))
+            // Resolve the actual user ID for SuperMario from the test database
+            int userId;
+            using (var scope = _factory.Services.CreateScope())
             {
-                userId = userIdProp.GetInt32();
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var user = await db.Users.FirstOrDefaultAsync(u => u.Username == "SuperMario");
+                user.Should().NotBeNull();
+                userId = user!.ID;
             }
 
             //
@@ -70,7 +93,7 @@ namespace Intergration_tests
             createRequest.Content = JsonContent.Create(createVehiclePayload);
 
             var createResponse = await _client.SendAsync(createRequest);
-            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created, because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
 
             var createdVehicleJson = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
             int vehicleId = createdVehicleJson.GetProperty("id").GetInt32();
@@ -107,7 +130,7 @@ namespace Intergration_tests
             editRequest.Content = JsonContent.Create(editPayload);
 
             var editResponse = await _client.SendAsync(editRequest);
-            editResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, because: $"Response body: {editResponse.Content.ReadAsStringAsync()}");
+            editResponse.EnsureSuccessStatusCode();
 
             //
             // 6. GET again → verify edit applied
@@ -128,7 +151,7 @@ namespace Intergration_tests
             deleteRequest.Headers.Add("Session-Token", token);
 
             var deleteResponse = await _client.SendAsync(deleteRequest);
-            deleteResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, because: $"Response body: {deleteResponse.Content.ReadAsStringAsync()}");
+            deleteResponse.EnsureSuccessStatusCode();
 
             //
             // 8. Confirm deletion with GET
@@ -136,7 +159,7 @@ namespace Intergration_tests
             var getAfterDeleteRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByVehicleId/{vehicleId}");
             getAfterDeleteRequest.Headers.Add("Session-Token", token);
             var getAfterDelete = await _client.SendAsync(getAfterDeleteRequest);
-            getAfterDelete.StatusCode.Should().Be(System.Net.HttpStatusCode.NotFound, because: $"Response body: {getAfterDelete.Content.ReadAsStringAsync()}");
+            getAfterDelete.StatusCode.Should().Be(System.Net.HttpStatusCode.NotFound);
 
 
             //
@@ -157,7 +180,7 @@ namespace Intergration_tests
             createRequest.Content = JsonContent.Create(createVehiclePayload);
 
             createResponse = await _client.SendAsync(createRequest);
-            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created, because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
 
             createVehiclePayload = new
             {
@@ -175,7 +198,7 @@ namespace Intergration_tests
             createRequest.Content = JsonContent.Create(createVehiclePayload);
 
             createResponse = await _client.SendAsync(createRequest);
-            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created,  because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
+            createResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
 
 
             createVehiclePayload = new
@@ -199,10 +222,10 @@ namespace Intergration_tests
             var getByUserRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/Vehicle/ByUserId/{userId}");
             getByUserRequest.Headers.Add("Session-Token", token);
             var getByUserResponse = await _client.SendAsync(getByUserRequest);
-            getByUserResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.OK,  because: $"Response body: {getByUserResponse.Content.ReadAsStringAsync()}");
+            getByUserResponse.EnsureSuccessStatusCode();
 
             var listJson = await getByUserResponse.Content.ReadFromJsonAsync<JsonElement>();
-            // listJson.GetArrayLength().Should().Be(3);
+            listJson.GetArrayLength().Should().Be(3);
         }
     }
 }
