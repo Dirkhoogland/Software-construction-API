@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development", "Coverage_in_CI"]
+    branches: [ "Development", "Coverage_in_CI", "Coverage_with_Bin_Obj_and_Migration"]
   pull_request:
-    branches: [ "Development", "Coverage_in_CI"]
+    branches: [ "Development", "Coverage_in_CI", "Coverage_with_Bin_Obj_and_Migration"]
 
 jobs:
   build:
