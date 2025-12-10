@@ -14,7 +14,7 @@ namespace Mobypark_api_v2.Models
         [Required]
         public int UserId { get; set; }
         [ForeignKey(nameof(UserId))]
-
+        
         public User? User { get; set; }
 
         [Required]

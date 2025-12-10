@@ -149,6 +149,53 @@ namespace Mobypark_api_v2.Controllers
             };
 
             return Ok(resultDto);
+
+        }
+        [HttpPost("Refund/{transaction}")]
+        public async Task<IActionResult> GiveRefund(string transaction)
+        {
+            Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
+
+            if(payment == null) { return NotFound("Payment not found"); }
+            
+            Reservation? reservation = _db.Reservations.FirstOrDefault(r => r.ID == payment.ReservationId);
+
+            if(reservation == null) { return NotFound("Reservation of Payment not found, refund could not be validated"); }
+            
+            DateTime currentTime = DateTime.Now;
+            DateTime ValidDate = currentTime.AddHours(24);
+            string sub = "Refund request denied:\n";
+            if(reservation.StartTime > ValidDate) { return BadRequest($"{sub}A refund can only be requested up to 24 hours before the reservation starts."); }
+            if(reservation.Status == Status.Refunded) { return BadRequest($"{sub}User has already received a refund"); }
+            // public class Refund
+                // {
+                //     [Key]
+                //     public long RefindId { get; set; }
+                //     public long Id { get; set;}
+                //     [ForeignKey(nameof(Id))]
+                //     Payment Payment { get; set;} = null!;
+                // }
+            Status fallback = reservation.Status; // fallback incase refund fails
+            fallback = (Status)(int)fallback; // prefents refrence binding, 
+            try
+            {
+                Refund refund = new Refund() 
+                { 
+                    Payment = payment,
+                    RefundCreatedAt = DateTimeOffset.UtcNow
+                };
+                reservation.Status = Status.Refunded;
+                _db.Refunds.Add(refund);
+                await _db.SaveChangesAsync();
+                return Ok(refund);
+            }
+            catch(Exception e)
+            {
+                reservation.Status = fallback;
+                Console.WriteLine($"Error:\n{e}");
+                return StatusCode(500, $"Error:\n{e}");
+            }
+            return StatusCode(500, $"Unknown Server Error");
         }
     }
 }

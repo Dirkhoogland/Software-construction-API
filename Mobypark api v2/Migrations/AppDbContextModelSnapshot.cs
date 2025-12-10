@@ -225,6 +225,9 @@ namespace Mobypark_api_v2.Migrations
                     b.Property<int?>("InitiatorId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Transaction")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -233,6 +236,8 @@ namespace Mobypark_api_v2.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("InitiatorId");
+
+                    b.HasIndex("ReservationId");
 
                     b.HasIndex("Transaction")
                         .IsUnique();
@@ -248,6 +253,7 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-alice-001",
                             InitiatorId = 1,
+                            ReservationId = 1,
                             Transaction = "tx-alice-001"
                         },
                         new
@@ -258,6 +264,7 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 9, 15, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-alice-002",
                             InitiatorId = 1,
+                            ReservationId = 2,
                             Transaction = "tx-alice-002"
                         },
                         new
@@ -268,6 +275,7 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 10, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-alice-003",
                             InitiatorId = 1,
+                            ReservationId = 3,
                             Transaction = "tx-alice-003"
                         },
                         new
@@ -278,6 +286,7 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 11, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-alice-004",
                             InitiatorId = 1,
+                            ReservationId = 4,
                             Transaction = "tx-alice-004"
                         },
                         new
@@ -288,6 +297,7 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 8, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-bob-001",
                             InitiatorId = 2,
+                            ReservationId = 5,
                             Transaction = "tx-bob-001"
                         },
                         new
@@ -298,6 +308,7 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 9, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-bob-002",
                             InitiatorId = 2,
+                            ReservationId = 6,
                             Transaction = "tx-bob-002"
                         },
                         new
@@ -308,6 +319,7 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 10, 50, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-bob-003",
                             InitiatorId = 2,
+                            ReservationId = 7,
                             Transaction = "tx-bob-003"
                         },
                         new
@@ -318,8 +330,28 @@ namespace Mobypark_api_v2.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 17, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Hash = "hash-bob-004",
                             InitiatorId = 2,
+                            ReservationId = 8,
                             Transaction = "tx-bob-004"
                         });
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.Refund", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("PaymentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("RefundCreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.ToTable("Refunds");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Reservation", b =>
@@ -356,6 +388,96 @@ namespace Mobypark_api_v2.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Reservations");
+
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            Cost = 10.50m,
+                            CreatedAt = new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 1,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            ID = 2,
+                            Cost = 25.00m,
+                            CreatedAt = new DateTime(2025, 10, 17, 9, 0, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 13, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 1,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 9, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Cost = 100.99m,
+                            CreatedAt = new DateTime(2025, 10, 17, 10, 0, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 14, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 2,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            ID = 4,
+                            Cost = 5.00m,
+                            CreatedAt = new DateTime(2025, 10, 17, 11, 0, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 15, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 1,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 11, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 1,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            ID = 5,
+                            Cost = 12.75m,
+                            CreatedAt = new DateTime(2025, 10, 17, 8, 15, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 12, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 2,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 8, 15, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            ID = 6,
+                            Cost = 42.00m,
+                            CreatedAt = new DateTime(2025, 10, 17, 9, 30, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 14, 15, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 3,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 9, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 1,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            ID = 7,
+                            Cost = 7.20m,
+                            CreatedAt = new DateTime(2025, 10, 17, 10, 45, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 15, 20, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 1,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 10, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            ID = 8,
+                            Cost = 250.00m,
+                            CreatedAt = new DateTime(2025, 10, 17, 11, 50, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTimeOffset(new DateTime(2025, 10, 17, 16, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ParkingLotId = 2,
+                            StartTime = new DateTimeOffset(new DateTime(2025, 10, 17, 11, 50, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 1,
+                            UserId = 2
+                        });
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Session", b =>
@@ -522,7 +644,26 @@ namespace Mobypark_api_v2.Migrations
                         .HasForeignKey("InitiatorId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Mobypark_api_v2.Models.Reservation", "Resevation")
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("InitiatorUser");
+
+                    b.Navigation("Resevation");
+                });
+
+            modelBuilder.Entity("Mobypark_api_v2.Models.Refund", b =>
+                {
+                    b.HasOne("Mobypark_api_v2.Models.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("Mobypark_api_v2.Models.Reservation", b =>

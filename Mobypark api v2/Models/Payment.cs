@@ -26,13 +26,16 @@ namespace Mobypark_api_v2.Models
         public User? InitiatorUser { get; set; }
 
         [Required]
+        public int ReservationId { get; set;}
+        [ForeignKey(nameof(ReservationId))]
+        public Reservation? Resevation { get; set; }
+        [Required]
         public DateTimeOffset CreatedAt { get; set; }
 
         public bool Completed { get; set; } = false;
 
         [MaxLength(256)]
         public string? Hash { get; set; }
-
 
         public BillingInformation? BillingInformation { get; set; }
     }

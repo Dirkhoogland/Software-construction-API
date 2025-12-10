@@ -2,5 +2,7 @@ public enum Status
 {
     Confirmed,
     Pending,
-    Cancelled
+    Cancelled,
+    PendingRefund,
+    Refunded
 }
