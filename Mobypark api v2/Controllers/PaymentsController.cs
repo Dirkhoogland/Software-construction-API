@@ -162,7 +162,7 @@ namespace Mobypark_api_v2.Controllers
                 .Include(r => r.Payment)
                 .FirstOrDefaultAsync(r => r.Payment == payment);
 
-            if(refund == null) { NotFound("No refund for transaction found"); }
+            if(refund == null) { return NotFound("No refund for transaction found"); }
             return Ok(refund);
         }
         [HttpPost("Refund/{transaction}")]
