@@ -165,16 +165,16 @@ namespace Mobypark_api_v2.Controllers
             DateTime currentTime = DateTime.Now;
             DateTime ValidDate = currentTime.AddHours(24);
             string subString = $"User has already cancelled the reservation.\n\nReservation:\n\n{reservation}";
-            if(reservation.StartTime > ValidDate) { return BadRequest($"A refund can only be requested up to 24 hours before the reservation starts."); }
-            if(reservation.Status == Status.Cancelled) { return BadRequest($"{subString}"); }
+            if(reservation.StartTime > ValidDate) { return UnprocessableEntity($"A refund can only be requested up to 24 hours before the reservation starts."); }
+            if(reservation.Status == Status.Cancelled) { return Conflict($"{subString}"); }
             if(reservation.Status == Status.CancelledAndRefunded) 
             { 
                 Refund? readRefund =_db.Refunds
                     .Include(r => r.Payment)
                     .FirstOrDefault(r => r.Payment == payment);
                 
-                if(readRefund == null) { return BadRequest($"{subString}\n\nPayment:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one");  }
-                return BadRequest($"{subString}\n\nPayment:\n\n{readRefund}");
+                if(readRefund == null) { return Conflict($"{subString}\n\nPayment:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one");  }
+                return Conflict($"{subString}\n\nPayment:\n\n{readRefund}");
             }
             Status fallback = reservation.Status; // fallback incase refund fails
             fallback = (Status)(int)fallback; // prefents refrence binding, 
