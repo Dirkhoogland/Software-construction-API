@@ -162,7 +162,7 @@ namespace Mobypark_api_v2.Controllers
                 .Include(r => r.Payment)
                 .FirstOrDefaultAsync(r => r.Payment == payment);
 
-            if(refund == null) { return NotFound("No refund for transaction found"); }
+            if(refund == null) { return NotFound("No refund for payment found"); }
             return Ok(refund);
         }
         [HttpPost("Refund/{transaction}")]
@@ -187,7 +187,7 @@ namespace Mobypark_api_v2.Controllers
                     .Include(r => r.Payment)
                     .FirstOrDefault(r => r.Payment == payment);
                 
-                if(readRefund == null) { return Conflict($"{subString}\n\nPayment:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one");  }
+                if(readRefund == null) { return Conflict($"{subString}\n\nPayment:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one.");  }
                 return Conflict($"{subString}\n\nPayment:\n\n{readRefund}");
             }
             Status fallback = reservation.Status; // fallback incase refund fails
