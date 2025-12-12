@@ -20,3 +20,12 @@ namespace Mobypark_api_v2.Models
         }
     }
 }
+// include required!
+
+// var refunds = await _context.Refunds
+//     .Include(r => r.Payment)
+//     .ToListAsync();
+
+// var refund = await _context.Refunds
+//     .Include(r => r.Payment)
+//     .FirstOrDefaultAsync(r => r.RefundId == id);
