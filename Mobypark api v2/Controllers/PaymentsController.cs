@@ -164,7 +164,7 @@ namespace Mobypark_api_v2.Controllers
             
             DateTime currentTime = DateTime.Now;
             DateTime ValidDate = currentTime.AddHours(24);
-            string subString = "User has already cancelled the reservation.\n\nReservation:\n\n{reservation}";
+            string subString = $"User has already cancelled the reservation.\n\nReservation:\n\n{reservation}";
             if(reservation.StartTime > ValidDate) { return BadRequest($"A refund can only be requested up to 24 hours before the reservation starts."); }
             if(reservation.Status == Status.Cancelled) { return BadRequest($"{subString}"); }
             if(reservation.Status == Status.CancelledAndRefunded) 
@@ -173,17 +173,9 @@ namespace Mobypark_api_v2.Controllers
                     .Include(r => r.Payment)
                     .FirstOrDefault(r => r.Payment == payment);
                 
-                if(readRefund == null) { return BadRequest($"{subString}\n\nPayemnt:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one");  }
-                return BadRequest($"{subString}\n\nPayemnt:\n\n{payment}");
+                if(readRefund == null) { return BadRequest($"{subString}\n\nPayment:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one");  }
+                return BadRequest($"{subString}\n\nPayment:\n\n{readRefund}");
             }
-            // public class Refund
-                // {
-                //     [Key]
-                //     public long RefindId { get; set; }
-                //     public long Id { get; set;}
-                //     [ForeignKey(nameof(Id))]
-                //     Payment Payment { get; set;} = null!;
-                // }
             Status fallback = reservation.Status; // fallback incase refund fails
             fallback = (Status)(int)fallback; // prefents refrence binding, 
             try
@@ -199,7 +191,7 @@ namespace Mobypark_api_v2.Controllers
                     reservation.Status = Status.CancelledAndRefunded;
                     _db.Refunds.Add(refund);
                     await _db.SaveChangesAsync();
-                    return Ok($"Reservation from User {reservation.UserId} cancelled and refunded\nRefund:\n"+ refund);
+                    return Ok($"Reservation from User {reservation.UserId} cancelled and refunded\n\nRefund:\n\n"+ refund);
                 }
                 reservation.Status = Status.Cancelled;
                 await _db.SaveChangesAsync();

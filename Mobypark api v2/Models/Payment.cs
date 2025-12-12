@@ -38,5 +38,10 @@ namespace Mobypark_api_v2.Models
         public string? Hash { get; set; }
 
         public BillingInformation? BillingInformation { get; set; }
+        public override string ToString()
+        {
+            return $"Transaction: {Transaction},\nAmount: {Amount:C},\nInitiatorId: {InitiatorId},\n"
+            + $"ReservationId: {ReservationId},\nCreatedAt: {CreatedAt:u},\nCompleted: {Completed},";
+        }
     }
 }
