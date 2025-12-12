@@ -151,6 +151,20 @@ namespace Mobypark_api_v2.Controllers
             return Ok(resultDto);
 
         }
+        [HttpGet("Refund/{transaction}")]
+        public async Task<IActionResult> GetRefund(string transaction)
+        {
+            Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
+
+            if(payment == null) { return NotFound("Payment not found"); }
+
+            Refund? refund = await _db.Refunds
+                .Include(r => r.Payment)
+                .FirstOrDefaultAsync(r => r.Payment == payment);
+
+            if(refund == null) { NotFound("No refund for transaction found"); }
+            return Ok(refund);
+        }
         [HttpPost("Refund/{transaction}")]
         public async Task<IActionResult> GiveRefund(string transaction)
         {
