@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Mobypark_api_v2.Migrations
 {
     /// <inheritdoc />
-    public partial class NewCreate : Migration
+    public partial class CreateNew : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -81,30 +81,6 @@ namespace Mobypark_api_v2.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Payments",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Transaction = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                    Amount = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    InitiatorId = table.Column<int>(type: "INTEGER", nullable: true),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "TEXT", nullable: false),
-                    Completed = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Hash = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Payments", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Payments_Users_InitiatorId",
-                        column: x => x.InitiatorId,
-                        principalTable: "Users",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.SetNull);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Reservations",
                 columns: table => new
                 {
@@ -161,6 +137,37 @@ namespace Mobypark_api_v2.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Payments",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Transaction = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                    Amount = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
+                    InitiatorId = table.Column<int>(type: "INTEGER", nullable: true),
+                    ReservationId = table.Column<int>(type: "INTEGER", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "TEXT", nullable: false),
+                    Completed = table.Column<bool>(type: "INTEGER", nullable: false),
+                    Hash = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Payments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Payments_Reservations_ReservationId",
+                        column: x => x.ReservationId,
+                        principalTable: "Reservations",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Payments_Users_InitiatorId",
+                        column: x => x.InitiatorId,
+                        principalTable: "Users",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "BillingInformations",
                 columns: table => new
                 {
@@ -178,6 +185,26 @@ namespace Mobypark_api_v2.Migrations
                     table.PrimaryKey("PK_BillingInformations", x => x.Id);
                     table.ForeignKey(
                         name: "FK_BillingInformations_Payments_PaymentId",
+                        column: x => x.PaymentId,
+                        principalTable: "Payments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Refunds",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    PaymentId = table.Column<long>(type: "INTEGER", nullable: false),
+                    RefundCreatedAt = table.Column<DateTimeOffset>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Refunds", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Refunds_Payments_PaymentId",
                         column: x => x.PaymentId,
                         principalTable: "Payments",
                         principalColumn: "Id",
@@ -214,18 +241,18 @@ namespace Mobypark_api_v2.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Payments",
-                columns: new[] { "Id", "Amount", "Completed", "CreatedAt", "Hash", "InitiatorId", "Transaction" },
+                table: "Reservations",
+                columns: new[] { "ID", "Cost", "CreatedAt", "EndTime", "ParkingLotId", "StartTime", "Status", "UserId" },
                 values: new object[,]
                 {
-                    { 1L, 10.50m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-001", 1, "tx-alice-001" },
-                    { 2L, 25.00m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 9, 15, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-002", 1, "tx-alice-002" },
-                    { 3L, 100.99m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 10, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-003", 1, "tx-alice-003" },
-                    { 4L, 5.00m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 11, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-004", 1, "tx-alice-004" },
-                    { 5L, 12.75m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 8, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-001", 2, "tx-bob-001" },
-                    { 6L, 42.00m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 9, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-002", 2, "tx-bob-002" },
-                    { 7L, 7.20m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 10, 50, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-003", 2, "tx-bob-003" },
-                    { 8L, 250.00m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-004", 2, "tx-bob-004" }
+                    { 1, 10.50m, new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, new DateTimeOffset(new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 0, 1 },
+                    { 2, 25.00m, new DateTime(2025, 10, 17, 9, 0, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 13, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, new DateTimeOffset(new DateTime(2025, 10, 17, 9, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 0, 1 },
+                    { 3, 100.99m, new DateTime(2025, 10, 17, 10, 0, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 14, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, new DateTimeOffset(new DateTime(2025, 10, 17, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 0, 1 },
+                    { 4, 5.00m, new DateTime(2025, 10, 17, 11, 0, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 15, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, new DateTimeOffset(new DateTime(2025, 10, 17, 11, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, 1 },
+                    { 5, 12.75m, new DateTime(2025, 10, 17, 8, 15, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 12, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, new DateTimeOffset(new DateTime(2025, 10, 17, 8, 15, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 0, 2 },
+                    { 6, 42.00m, new DateTime(2025, 10, 17, 9, 30, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 14, 15, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, new DateTimeOffset(new DateTime(2025, 10, 17, 9, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, 2 },
+                    { 7, 7.20m, new DateTime(2025, 10, 17, 10, 45, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 15, 20, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, new DateTimeOffset(new DateTime(2025, 10, 17, 10, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 0, 2 },
+                    { 8, 250.00m, new DateTime(2025, 10, 17, 11, 50, 0, 0, DateTimeKind.Utc), new DateTimeOffset(new DateTime(2025, 10, 17, 16, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, new DateTimeOffset(new DateTime(2025, 10, 17, 11, 50, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -236,6 +263,21 @@ namespace Mobypark_api_v2.Migrations
                     { 1, "Blue", new DateTime(2025, 10, 17, 6, 0, 0, 0, DateTimeKind.Utc), "ABC123", "Toyota", "Corolla", 1, 2018 },
                     { 2, "Black", new DateTime(2025, 10, 17, 7, 0, 0, 0, DateTimeKind.Utc), "XYZ789", "Honda", "Civic", 2, 2020 },
                     { 3, "White", new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Utc), "JKL456", "Tesla", "Model 3", 1, 2022 }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Payments",
+                columns: new[] { "Id", "Amount", "Completed", "CreatedAt", "Hash", "InitiatorId", "ReservationId", "Transaction" },
+                values: new object[,]
+                {
+                    { 1L, 10.50m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 8, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-001", 1, 1, "tx-alice-001" },
+                    { 2L, 25.00m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 9, 15, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-002", 1, 2, "tx-alice-002" },
+                    { 3L, 100.99m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 10, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-003", 1, 3, "tx-alice-003" },
+                    { 4L, 5.00m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 11, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-alice-004", 1, 4, "tx-alice-004" },
+                    { 5L, 12.75m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 8, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-001", 2, 5, "tx-bob-001" },
+                    { 6L, 42.00m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 9, 45, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-002", 2, 6, "tx-bob-002" },
+                    { 7L, 7.20m, true, new DateTimeOffset(new DateTime(2025, 10, 17, 10, 50, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-003", 2, 7, "tx-bob-003" },
+                    { 8L, 250.00m, false, new DateTimeOffset(new DateTime(2025, 10, 17, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "hash-bob-004", 2, 8, "tx-bob-004" }
                 });
 
             migrationBuilder.InsertData(
@@ -259,10 +301,20 @@ namespace Mobypark_api_v2.Migrations
                 column: "InitiatorId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Payments_ReservationId",
+                table: "Payments",
+                column: "ReservationId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Payments_Transaction",
                 table: "Payments",
                 column: "Transaction",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Refunds_PaymentId",
+                table: "Refunds",
+                column: "PaymentId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Reservations_ParkingLotId",
@@ -295,7 +347,7 @@ namespace Mobypark_api_v2.Migrations
                 name: "ParkingSessions");
 
             migrationBuilder.DropTable(
-                name: "Reservations");
+                name: "Refunds");
 
             migrationBuilder.DropTable(
                 name: "Sessions");
@@ -305,6 +357,9 @@ namespace Mobypark_api_v2.Migrations
 
             migrationBuilder.DropTable(
                 name: "Payments");
+
+            migrationBuilder.DropTable(
+                name: "Reservations");
 
             migrationBuilder.DropTable(
                 name: "ParkingLots");

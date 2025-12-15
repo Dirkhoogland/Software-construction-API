@@ -149,6 +149,75 @@ namespace Mobypark_api_v2.Controllers
             };
 
             return Ok(resultDto);
+
+        }
+        [HttpGet("Refund/{transaction}")]
+        public async Task<IActionResult> GetRefund(string transaction)
+        {
+            Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
+
+            if(payment == null) { return NotFound("Payment not found"); }
+
+            Refund? refund = await _db.Refunds
+                .Include(r => r.Payment)
+                .FirstOrDefaultAsync(r => r.Payment == payment);
+
+            if(refund == null) { return NotFound("No refund for payment found"); }
+            return Ok(refund);
+        }
+        [HttpPost("Refund/{transaction}")]
+        public async Task<IActionResult> GiveRefund(string transaction)
+        {
+            Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
+
+            if(payment == null) { return NotFound("Payment not found"); }
+            
+            Reservation? reservation = _db.Reservations.FirstOrDefault(r => r.ID == payment.ReservationId);
+
+            if(reservation == null) { return NotFound("Reservation of Payment not found, refund could not be validated"); }
+            
+            DateTime currentTime = DateTime.Now;
+            DateTime ValidDate = currentTime.AddHours(24);
+            string subString = $"User has already cancelled the reservation.\n\nReservation:\n\n{reservation}";
+            if(reservation.StartTime > ValidDate) { return UnprocessableEntity($"A refund can only be requested up to 24 hours before the reservation starts."); }
+            if(reservation.Status == Status.Cancelled) { return Conflict($"{subString}"); }
+            if(reservation.Status == Status.CancelledAndRefunded) 
+            { 
+                Refund? readRefund =_db.Refunds
+                    .Include(r => r.Payment)
+                    .FirstOrDefault(r => r.Payment == payment);
+                
+                if(readRefund == null) { return Conflict($"{subString}\n\nPayment:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one.");  }
+                return Conflict($"{subString}\n\nPayment:\n\n{readRefund}");
+            }
+            Status fallback = reservation.Status; // fallback incase refund fails
+            fallback = (Status)(int)fallback; // prefents refrence binding, 
+            try
+            {
+                
+                if(payment.Completed == true)
+                {
+                    Refund refund = new Refund() 
+                    { 
+                        Payment = payment,
+                        RefundCreatedAt = DateTimeOffset.UtcNow,
+                    };
+                    reservation.Status = Status.CancelledAndRefunded;
+                    _db.Refunds.Add(refund);
+                    await _db.SaveChangesAsync();
+                    return Ok($"Reservation from User {reservation.UserId} cancelled and refunded\n\nRefund:\n\n"+ refund);
+                }
+                reservation.Status = Status.Cancelled;
+                await _db.SaveChangesAsync();
+                return Ok($"Reservation from User {reservation.UserId} cancelled");
+            }
+            catch(Exception e)
+            {
+                reservation.Status = fallback;
+                Console.WriteLine($"Error:\n{e}");
+                return StatusCode(500, $"Error:\n{e}");
+            }
+            return StatusCode(500, $"Unknown Server Error");
         }
     }
 }
