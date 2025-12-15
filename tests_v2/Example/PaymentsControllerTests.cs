@@ -205,5 +205,123 @@ namespace Example
 
             Assert.IsType<ConflictObjectResult>(result);
         }
+        [Fact]
+        public async Task GetRefund_ReturnsOk_WhenRefundExists()
+        {
+            using var ctx = CreateContext(nameof(GetRefund_ReturnsOk_WhenRefundExists));
+
+            var payment = ctx.Payments.Single(p => p.Transaction == "tx-2");
+
+            ctx.Refunds.Add(new Refund
+            {
+                Payment = payment,
+                RefundCreatedAt = DateTimeOffset.UtcNow
+            });
+            await ctx.SaveChangesAsync();
+
+            var controller = new PaymentsController(ctx);
+
+            var result = await controller.GetRefund("tx-2");
+
+            var ok = Assert.IsType<OkObjectResult>(result);
+            var refund = Assert.IsType<Refund>(ok.Value);
+
+            Assert.Equal("tx-2", refund.Payment.Transaction);
+        }
+        [Fact]
+        public async Task GetRefund_ReturnsNotFound_WhenPaymentDoesNotExist()
+        {
+            using var ctx = CreateContext(nameof(GetRefund_ReturnsNotFound_WhenPaymentDoesNotExist));
+            var controller = new PaymentsController(ctx);
+
+            var result = await controller.GetRefund("tx-unknown");
+
+            var notFound = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.Equal("Payment not found", notFound.Value);
+        }
+        [Fact]
+        public async Task GetRefund_ReturnsNotFound_WhenRefundDoesNotExist()
+        {
+            using var ctx = CreateContext(nameof(GetRefund_ReturnsNotFound_WhenRefundDoesNotExist));
+            var controller = new PaymentsController(ctx);
+
+            var result = await controller.GetRefund("tx-1");
+
+            var notFound = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.Equal("No refund for payment found", notFound.Value);
+        }
+        [Fact]
+        public async Task GiveRefund_ReturnsOk_WhenPaymentCompleted()
+        {
+            using var ctx = CreateContext(nameof(GiveRefund_ReturnsOk_WhenPaymentCompleted));
+
+            var payment = ctx.Payments.Single(p => p.Transaction == "tx-2");
+
+            ctx.Reservations.Add(new Reservation
+            {
+                ID = ctx.Reservations.Count() + 1,
+                UserId = payment.InitiatorId!.Value,
+                ParkingLotId = 1,
+                StartTime = DateTimeOffset.UtcNow.AddDays(2),
+                EndTime = DateTimeOffset.UtcNow.AddDays(2).AddHours(1),
+                Status = Status.Pending,
+                Cost = payment.Amount
+            });
+            await ctx.SaveChangesAsync();
+
+            payment.ReservationId = ctx.Reservations.Count();
+            await ctx.SaveChangesAsync();
+
+            var controller = new PaymentsController(ctx);
+
+            var result = await controller.GiveRefund("tx-2");
+
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.Contains("cancelled and refunded", ok.Value!.ToString());
+
+            var reservation = ctx.Reservations.Where(r => r.ID == ctx.Reservations.Count()).First();
+            Assert.Equal(Status.CancelledAndRefunded, reservation.Status);
+            Assert.Single(ctx.Refunds);
+        }
+        [Fact]
+        public async Task GiveRefund_Returns422_WhenTooLate()
+        {
+            using var ctx = CreateContext(nameof(GiveRefund_Returns422_WhenTooLate));
+
+            var payment = ctx.Payments.Single(p => p.Transaction == "tx-1");
+
+            ctx.Reservations.Add(new Reservation
+            {
+                ID = ctx.Reservations.Count() + 1,
+                UserId = payment.InitiatorId!.Value,
+                ParkingLotId = 1,
+                StartTime = DateTimeOffset.UtcNow.AddHours(10),
+                EndTime = DateTimeOffset.UtcNow.AddHours(12),
+                Status = Status.Pending,
+                Cost = payment.Amount
+            });
+            await ctx.SaveChangesAsync();
+
+            payment.ReservationId = ctx.Reservations.Count();
+            await ctx.SaveChangesAsync();
+
+            var controller = new PaymentsController(ctx);
+
+            var result = await controller.GiveRefund("tx-1");
+
+            var unprocessable = Assert.IsType<UnprocessableEntityObjectResult>(result);
+            Assert.Contains("24 hours", unprocessable.Value!.ToString());
+        }
+        [Fact]
+        public async Task GiveRefund_ReturnsNotFound_WhenPaymentNotFound()
+        {
+            using var ctx = CreateContext(nameof(GiveRefund_ReturnsNotFound_WhenPaymentNotFound));
+            var controller = new PaymentsController(ctx);
+
+            var result = await controller.GiveRefund("tx-does-not-exist");
+
+            var notFound = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.Equal("Payment not found", notFound.Value);
+        }
     }
 }

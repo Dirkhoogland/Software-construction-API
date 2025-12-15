@@ -179,7 +179,7 @@ namespace Mobypark_api_v2.Controllers
             DateTime currentTime = DateTime.Now;
             DateTime ValidDate = currentTime.AddHours(24);
             string subString = $"User has already cancelled the reservation.\n\nReservation:\n\n{reservation}";
-            if(reservation.StartTime > ValidDate) { return UnprocessableEntity($"A refund can only be requested up to 24 hours before the reservation starts."); }
+            if(reservation.StartTime < ValidDate) { return UnprocessableEntity($"A refund can only be requested up to 24 hours before the reservation starts."); }
             if(reservation.Status == Status.Cancelled) { return Conflict($"{subString}"); }
             if(reservation.Status == Status.CancelledAndRefunded) 
             { 
