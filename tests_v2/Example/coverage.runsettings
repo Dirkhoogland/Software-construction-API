@@ -4,6 +4,9 @@
     <DataCollectors>
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
+          <Exclude>
+            <ClassName>.*Program</ClassName>
+          </Exclude>
           <Format>cobertura</Format>
 
           <!-- Include your API project -->

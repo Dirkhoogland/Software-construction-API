@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development", "Coverage_in_CI"]
+    branches: [ "Development", "Excluded_Coverage"]
   pull_request:
-    branches: [ "Development", "Coverage_in_CI"]
+    branches: [ "Development", "Excluded_Coverage"]
 
 jobs:
   build:
