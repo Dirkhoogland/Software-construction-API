@@ -6,6 +6,7 @@
         <Configuration>
           <Exclude>
             <ClassName>.*Program</ClassName>
+            <ClassName>Program</ClassName>
           </Exclude>
           <Format>cobertura</Format>
 
