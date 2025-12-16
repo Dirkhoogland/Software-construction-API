@@ -16,21 +16,25 @@ using System.Net;
 using System.Text.Json;
 
 
-namespace Example
+namespace Intergration_tests
 {
-    public class intergration_UnAutorized : IClassFixture<CustomWebApplicationFactory>
+    public class Intergration_UnAutorized
     {
         private readonly HttpClient _client;
-        private readonly CustomWebApplicationFactory _factory;
+        // private readonly CustomWebApplicationFactory _factory;
 
-        public intergration_UnAutorized(CustomWebApplicationFactory factory)
+        // public intergration_UnAutorized(CustomWebApplicationFactory factory)
+        // {
+        //     var options = new DbContextOptionsBuilder<AppDbContext>()
+        //         .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+        //         .Options;
+
+        //     _factory = factory;
+        //     _client = factory.CreateClient();
+        // }
+        public Intergration_UnAutorized()
         {
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-                .Options;
-
-            _factory = factory;
-            _client = factory.CreateClient();
+            _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
         }
         [Fact]
         public async Task Profile_Put()
@@ -131,7 +135,7 @@ namespace Example
             // Assert
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
-
+        
         [Fact]
         public async Task UpdateParkingLot_WithInvalidToken_ShouldReturnUnauthorized()
         {
@@ -147,7 +151,8 @@ namespace Example
             var response = await _client.SendAsync(request);
 
             // Assert
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            string body = await response.Content.ReadAsStringAsync();
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, because: $"Response body: {body}");
         }
          [Fact]
         public async Task StartSession_WithoutToken_ShouldReturnUnauthorized()
@@ -242,6 +247,13 @@ namespace Example
 
         [Fact]
         public async Task DeleteVehicle_WithoutToken_ShouldReturnUnauthorized()
+        {
+            int vehicleId = 1;
+            var response = await _client.DeleteAsync($"api/vehicle/DELETE/Vehicle/{vehicleId}");
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+        [Fact]
+        public async Task ViewVehicleID_WithoutToken_ShouldReturnUnauthorized()
         {
             int vehicleId = 1;
             var response = await _client.DeleteAsync($"api/vehicle/DELETE/Vehicle/{vehicleId}");

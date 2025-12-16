@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Mobypark_api_v2.Tests
 {
-    public class PriceCalculatorTest
+    public class Example
     {
         private static ParkingLot BaseLot() => new ParkingLot
         {

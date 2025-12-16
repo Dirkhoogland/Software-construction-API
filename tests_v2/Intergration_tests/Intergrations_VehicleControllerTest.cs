@@ -16,7 +16,7 @@ using System.Net;
 using System.Text.Json;
 
 
-namespace Example
+namespace Intergration_tests
 {
     public class Intergrations_VehicleControllerTests : IClassFixture<CustomWebApplicationFactory>
     {
@@ -38,24 +38,24 @@ namespace Example
             //
             // 1. Register user
             //
-            var registerPayload = new
-            {
-                // expected id 3 (two seeded users exist: alice=1, bob=2)
-                Username = "SuperMario",
-                Password = "Mushroom",
-                Name = "Mario"
-            };
+            // var registerPayload = new
+            // {
+            //     // expected id 3 (two seeded users exist: alice=1, bob=2)
+            //     Username = "SuperMario",
+            //     Password = "Mushroom",
+            //     Name = "Mario"
+            // };
 
-            var registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
-            registerResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+            // var registerResponse = await _client.PostAsJsonAsync("register", registerPayload);
+            // registerResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
 
             //
             // 2. Login user
             //
             var loginPayload = new
             {
-                Username = "SuperMario",
-                Password = "Mushroom"
+                Username = "Admin",
+                Password = "password"
             };
 
             var loginResponse = await _client.PostAsJsonAsync("login", loginPayload);

@@ -9,44 +9,46 @@ using Mobypark_api_v2.Models.Enums;
 using Xunit;
 
 
-namespace Example
+namespace Intergration_tests
 {
-    public class Intergration_ParkingLotControllerTest : IClassFixture<CustomWebApplicationFactory>
+    public class Intergration_ParkingLotControllerTest
     {
         private readonly HttpClient _client;
-        private readonly CustomWebApplicationFactory _factory;
+        // private readonly CustomWebApplicationFactory _factory;
 
-        public Intergration_ParkingLotControllerTest(CustomWebApplicationFactory factory)
+        // public Intergration_ParkingLotControllerTest(CustomWebApplicationFactory factory)
+        // {
+        //     _factory = factory;
+        //     _client = factory.CreateClient();
+        // }
+        public Intergration_ParkingLotControllerTest()
         {
-            _factory = factory;
-            _client = factory.CreateClient();
+            _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
         }
-
         [Fact]
         public async Task ParkingLot_FullLifecycle_WorksCorrectly()
         {
-            // Seed an Admin user and a valid session token directly in the test DB
-            string token = "it-admin-token";
-            using (var scope = _factory.Services.CreateScope())
+            var loginPayload = new
             {
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var admin = new Mobypark_api_v2.Models.User
-                {
-                    Username = "itadmin",
-                    Email = "itadmin@example.local",
-                    Password = "irrelevant",
-                    Role = Role.Admin
-                };
-                db.Users.Add(admin);
-                db.Sessions.Add(new Mobypark_api_v2.Models.Session
-                {
-                    Token = token,
-                    Username = admin.Username,
-                    Name = admin.Username,
-                    Role = admin.Role.ToString(),
-                    DateTimeExp = DateTime.UtcNow.AddHours(1)
-                });
-                db.SaveChanges();
+                Username = "Admin",
+                Password = "password"
+            };
+
+            var loginResponse = await _client.PostAsJsonAsync("login", loginPayload);
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            string body = await loginResponse.Content.ReadAsStringAsync();
+
+            var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
+            var token = loginJson.GetProperty("session_token").GetString()!;
+            token.Should().NotBeNullOrWhiteSpace();
+
+            int userId = -1; // SuperMario is created as user ID 3 (alice=1, bob=2 are seeded)
+            
+            // If the API returns user_id in the login response, extract it:
+            if (loginJson.TryGetProperty("user_id", out var userIdProp))
+            {
+                userId = userIdProp.GetInt32();
             }
 
             //
@@ -68,7 +70,7 @@ namespace Example
             createReq.Content = JsonContent.Create(createPayload);
 
             var createResponse = await _client.SendAsync(createReq);
-            createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+            createResponse.StatusCode.Should().Be(HttpStatusCode.Created, because: $"Response body: {createResponse.Content.ReadAsStringAsync()}");
 
             var createdJson = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
             int lotId = createdJson.GetProperty("id").GetInt32();
