@@ -21,6 +21,15 @@ namespace Mobypark_api_v2.Data
         public DbSet<ParkingSession> ParkingSessions { get; set; } = null!;
         public DbSet<Vehicle> Vehicles { get; set; } = null!;
         public DbSet<Reservation> Reservations { get; set; } = null!;
+
+        // Discount/coupon system
+        public DbSet<DiscountCode> DiscountCodes { get; set; } = null!;
+        public DbSet<DiscountUsage> DiscountUsages { get; set; } = null!;
+        public DbSet<DiscountCodeParkingLot> DiscountCodeParkingLots { get; set; } = null!;
+        public DbSet<DiscountCodeAllowedUser> DiscountCodeAllowedUsers { get; set; } = null!;
+        public DbSet<DiscountCodeAllowedGroup> DiscountCodeAllowedGroups { get; set; } = null!;
+        public DbSet<UserGroup> UserGroups { get; set; } = null!;
+        public DbSet<UserGroupMembership> UserGroupMemberships { get; set; } = null!;
         public DbSet<ParkingLot> ParkingLots { get; set; }
         public DbSet<Refund> Refunds { get; set; }
 
@@ -125,6 +134,86 @@ namespace Mobypark_api_v2.Data
                     .WithMany(u => u.Reservations)
                     .HasForeignKey(r => r.ParkingLotId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                // Optional discount code relationship
+                b.HasOne(r => r.DiscountCode)
+                    .WithMany()
+                    .HasForeignKey(r => r.DiscountCodeId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ----------------------
+            // DiscountCode Configuration
+            // ----------------------
+            modelBuilder.Entity<DiscountCode>(b =>
+            {
+                b.HasKey(d => d.Id);
+                b.HasIndex(d => d.Code).IsUnique();
+                b.Property(d => d.Code).HasMaxLength(64).IsRequired();
+                b.Property(d => d.Value).HasPrecision(18, 2);
+                b.Property(d => d.TotalDiscountedAmount).HasPrecision(18, 2);
+
+                // Store TimeSpan? as ticks for SQLite
+                b.Property(d => d.DailyWindowStart).HasConversion(
+                    v => v.HasValue ? v.Value.Ticks : (long?)null,
+                    v => v.HasValue ? TimeSpan.FromTicks(v.Value) : (TimeSpan?)null);
+
+                b.Property(d => d.DailyWindowEnd).HasConversion(
+                    v => v.HasValue ? v.Value.Ticks : (long?)null,
+                    v => v.HasValue ? TimeSpan.FromTicks(v.Value) : (TimeSpan?)null);
+
+                b.Property(d => d.RowVersion).IsRowVersion();
+            });
+
+            modelBuilder.Entity<DiscountUsage>(b =>
+            {
+                b.HasKey(u => u.Id);
+                b.HasIndex(u => new { u.DiscountCodeId, u.ReservationId }).IsUnique();
+                b.Property(u => u.OriginalAmount).HasPrecision(18, 2);
+                b.Property(u => u.DiscountAmount).HasPrecision(18, 2);
+                b.Property(u => u.FinalAmount).HasPrecision(18, 2);
+
+                b.HasOne(u => u.DiscountCode)
+                    .WithMany(d => d.Usages)
+                    .HasForeignKey(u => u.DiscountCodeId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne(u => u.User)
+                    .WithMany()
+                    .HasForeignKey(u => u.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne(u => u.Reservation)
+                    .WithMany()
+                    .HasForeignKey(u => u.ReservationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<DiscountCodeParkingLot>(b =>
+            {
+                b.HasKey(x => new { x.DiscountCodeId, x.ParkingLotId });
+            });
+
+            modelBuilder.Entity<DiscountCodeAllowedUser>(b =>
+            {
+                b.HasKey(x => new { x.DiscountCodeId, x.UserId });
+            });
+
+            modelBuilder.Entity<DiscountCodeAllowedGroup>(b =>
+            {
+                b.HasKey(x => new { x.DiscountCodeId, x.UserGroupId });
+            });
+
+            modelBuilder.Entity<UserGroup>(b =>
+            {
+                b.HasKey(g => g.Id);
+                b.HasIndex(g => g.Name).IsUnique();
+                b.Property(g => g.Name).HasMaxLength(64).IsRequired();
+            });
+
+            modelBuilder.Entity<UserGroupMembership>(b =>
+            {
+                b.HasKey(m => new { m.UserId, m.UserGroupId });
             });
 
             // ----------------------

@@ -22,12 +22,14 @@ namespace Mobypark_api_v2.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IPriceCalculator _priceCalculator;
+        private readonly IDiscountService _discountService;
         // private readonly ISessionStore _sessionStore; // Needed for auth
 
-        public ReservationController(AppDbContext context, IPriceCalculator priceCalculator /*, ISessionStore sessionStore*/)
+        public ReservationController(AppDbContext context, IPriceCalculator priceCalculator, IDiscountService discountService /*, ISessionStore sessionStore*/)
         {
             _context = context;
             _priceCalculator = priceCalculator;
+            _discountService = discountService;
             // _sessionStore = sessionStore;
         }
 
@@ -106,7 +108,10 @@ namespace Mobypark_api_v2.Controllers
                 EndTime = reservation.EndTime,
                 Status = reservation.Status,
                 CreatedAt = reservation.CreatedAt,
-                Cost = reservation.Cost
+                Cost = reservation.Cost,
+                OriginalCost = reservation.OriginalCost,
+                DiscountCode = reservation.DiscountCode?.Code,
+                DiscountAmount = reservation.DiscountAmount
             };
 
             return Ok(Res_dto);
@@ -151,7 +156,10 @@ namespace Mobypark_api_v2.Controllers
                 EndTime = reservation.EndTime,
                 Status = reservation.Status,
                 CreatedAt = reservation.CreatedAt,
-                Cost = reservation.Cost
+                Cost = reservation.Cost,
+                OriginalCost = reservation.OriginalCost,
+                DiscountCode = reservation.DiscountCode?.Code,
+                DiscountAmount = reservation.DiscountAmount
             }).ToList();
             return Ok(dtos);
         }
@@ -197,11 +205,25 @@ namespace Mobypark_api_v2.Controllers
                 ParkingLot = parkingLot,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
-                Cost = costResult.Amount
+                OriginalCost = costResult.Amount,
+                Cost = costResult.Amount,
+                DiscountAmount = 0m
             };
 
             _context.Reservations.Add(reservation);
             await _context.SaveChangesAsync();
+
+            if (!string.IsNullOrWhiteSpace(dto.DiscountCode))
+            {
+                try
+                {
+                    await _discountService.ApplyToReservationAsync(reservation, dto.DiscountCode!, dto.UserId);
+                }
+                catch (Exception e)
+                {
+                    return UnprocessableEntity(new { error = e.Message });
+                }
+            }
 
             return CreatedAtAction(nameof(GetReservationById), new { id = reservation.ID }, reservation);
         }
@@ -267,18 +289,35 @@ namespace Mobypark_api_v2.Controllers
                 reservation.User = user;
             }
 
-            // Recalculate cost
-            // Ensure we have the parking lot loaded (if it wasn't changed, it might be null in navigation property, so load it)
-            var lotForCalc = reservation.ParkingLot;
-            if (lotForCalc == null)
-            {
-                lotForCalc = await _context.ParkingLots.FindAsync(reservation.ParkingLotId);
-            }
+            // Recalculate base cost for updated time/location
+            var lotForPricing = reservation.ParkingLot ?? await _context.ParkingLots.FindAsync(reservation.ParkingLotId);
+            if (lotForPricing is null) return BadRequest(new { error = "Parking-Lot not found" });
 
-            if (lotForCalc != null)
+            var baseCost = _priceCalculator.Calculate(lotForPricing, reservation.StartTime.UtcDateTime, reservation.EndTime.UtcDateTime);
+            reservation.OriginalCost = baseCost.Amount;
+            reservation.Cost = baseCost.Amount;
+            reservation.DiscountAmount = 0m;
+
+            // If a discount was applied before, re-validate and re-apply it for the updated reservation (incl user changes)
+            string? discountCodeValue = null;
+            if (reservation.DiscountCodeId.HasValue)
             {
-                var costResult = _priceCalculator.Calculate(lotForCalc, dto.StartTime.UtcDateTime, dto.EndTime.UtcDateTime);
-                reservation.Cost = costResult.Amount;
+                discountCodeValue = await _context.DiscountCodes.AsNoTracking()
+                    .Where(d => d.Id == reservation.DiscountCodeId.Value)
+                    .Select(d => d.Code)
+                    .FirstOrDefaultAsync();
+
+                if (!string.IsNullOrWhiteSpace(discountCodeValue))
+                {
+                    try
+                    {
+                        await _discountService.ApplyToReservationAsync(reservation, discountCodeValue, reservation.UserId);
+                    }
+                    catch (Exception e)
+                    {
+                        return UnprocessableEntity(new { error = e.Message });
+                    }
+                }
             }
 
             _context.Entry(reservation).State = EntityState.Modified;
@@ -289,14 +328,17 @@ namespace Mobypark_api_v2.Controllers
             {
                 ID = reservation.ID,
                 UserId = reservation.UserId,
-                Username = reservation.User?.Username,
+                Username = reservation.User?.Username ?? await _context.Users.AsNoTracking().Where(u => u.ID == reservation.UserId).Select(u => u.Username).FirstOrDefaultAsync(),
                 ParkingLotId = reservation.ParkingLotId,
-                ParkingLotName = reservation.ParkingLot?.Name,
+                ParkingLotName = reservation.ParkingLot?.Name ?? lotForPricing.Name,
                 StartTime = reservation.StartTime,
                 EndTime = reservation.EndTime,
                 Status = reservation.Status,
                 CreatedAt = reservation.CreatedAt,
-                Cost = reservation.Cost
+                Cost = reservation.Cost,
+                OriginalCost = reservation.OriginalCost,
+                DiscountCode = discountCodeValue,
+                DiscountAmount = reservation.DiscountAmount
             };
 
             return Ok(updatedDto);
