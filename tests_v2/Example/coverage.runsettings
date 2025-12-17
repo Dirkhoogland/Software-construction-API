@@ -4,21 +4,21 @@
     <DataCollectors>
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
+
           <Format>cobertura</Format>
 
-          <!-- Include your API project -->
-          <Include>.*Mobypark api v2.*</Include>
-
-          <!-- Optional: include the test assembly too -->
-          <Include>.*Example.*</Include>
-          
+          <!-- Exclude DTOs and Program -->
           <ExcludeByFile>
             **/*Dto.cs
             **/*DTO.cs
-          </ExcludeByFile>
-          <ExcludeByFile>
             **/Program.cs
           </ExcludeByFile>
+
+          <!-- Exclude compiler-generated async/state-machine code -->
+          <ExcludeByAttribute>
+            System.Runtime.CompilerServices.CompilerGeneratedAttribute
+          </ExcludeByAttribute>
+
         </Configuration>
       </DataCollector>
     </DataCollectors>
