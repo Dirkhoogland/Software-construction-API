@@ -312,18 +312,30 @@ jobs:
         if: always()
         run: |
           python - <<'PY'
-          import xml.etree.ElementTree as ET, os
-
+          import os, xml.etree.ElementTree as ET
           cov_file = "${{ steps.findcov.outputs.coverage_file }}"
           root = ET.parse(cov_file).getroot()
-
-          total = float(root.attrib.get("line-rate", 0)) * 100
+          # total coverage
+          total_rate = float(root.attrib.get("line-rate", 0)) * 100
+          # collect per-class rows
+          rows = []
+          for cls in root.findall(".//class"):
+            name = cls.attrib.get("name")
+            pct = float(cls.attrib.get("line-rate", 0)) * 100
+            rows.append((name, pct))
+          # write markdown table
           summary = os.environ["GITHUB_STEP_SUMMARY"]
-
           with open(summary, "a") as f:
               f.write("## Test Coverage Summary\n\n")
-              f.write(f"**Total coverage:** {total:.2f}%\n")
+              f.write(f"**Total coverage:** {total_rate:.2f}%\n\n")
+              f.write("| Class | Coverage |\n")
+              f.write("|--------|----------|\n")
+              for name, pct in rows:
+                  f.write(f"| {name} | {pct:.2f}% |\n")
           PY
+
+
+          
 
             
   python_api:
