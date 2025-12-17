@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: [ "Development", "Excluded_Coverage"]
+    branches: [ "Development", "Excluded_Coverage", "ALT_Exclude-solution-"]
   pull_request:
-    branches: [ "Development", "Excluded_Coverage"]
+    branches: [ "Development", "Excluded_Coverage", "ALT_Exclude-solution-"]
 
 jobs:
   build:
@@ -216,132 +216,114 @@ jobs:
           name: test-results-integration
           path: "**/TestResults/*.trx"
 
-  test_coverage:
-    runs-on: ubuntu-latest
-    env:
-      CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
-      SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
-      SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
-    needs: build
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+test_coverage:
+  runs-on: ubuntu-latest
+  needs: build
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v3
-        with:
-          dotnet-version: '8.0.x'
+  env:
+    CONNECTIONSTRINGS__DEFAULTCONNECTION: ${{ secrets.DB_CONNECTION_STRING }}
+    SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
+    SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
 
-      - name: Restore Example test project dependencies
-        run: dotnet restore
-        working-directory: ./tests_v2/Example
+  steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
-      - name: Build Example tests
-        run: dotnet build --configuration Release
-        working-directory: ./tests_v2/Example
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
 
-      - name: Run Example tests with coverage (controllers + models)
-        run: |
-          dotnet test ./tests_v2/Example/Example.csproj --configuration Release --verbosity normal --collect:"XPlat Code Coverage" --settings ./tests_v2/Example/coverage.runsettings --results-directory ./tests_v2/Example/TestResults/coverage
+    # 1️⃣ Restore + build
+    - name: Restore Example test project
+      run: dotnet restore ./tests_v2/Example/Example.csproj
 
-      - name: Find coverage file
-        id: findcov
-        run: |
-          echo "Searching for coverage files..."
-          find . -type f -name "coverage.cobertura.xml" | tee found.txt
+    - name: Build Example test project
+      run: dotnet build ./tests_v2/Example/Example.csproj --configuration Release
 
-          FILE=$(head -n 1 found.txt)
-          if [ -z "$FILE" ]; then 
-            echo "coverage_file=" >> $GITHUB_OUTPUT
-            exit 0
-          fi
+    # 2️⃣ SINGLE test run with coverage
+    - name: Run tests with coverage
+      run: |
+        dotnet test ./tests_v2/Example/Example.csproj \
+          --configuration Release \
+          --settings ./tests_v2/Example/coverage.runsettings \
+          --results-directory ./tests_v2/Example/TestResults/coverage
 
-          echo "Found coverage file: $FILE"
-          echo "coverage_file=$FILE" >> $GITHUB_OUTPUT
+    # 3️⃣ Find EXACT coverage file (no guessing)
+    - name: Locate coverage file
+      id: findcov
+      run: |
+        FILE=$(find ./tests_v2/Example/TestResults/coverage -name "coverage.cobertura.xml" | head -n 1)
 
-      - name: Evaluate coverage threshold (80%)
-        if: ${{ steps.findcov.outputs.coverage_file != '' }}
-        run: |
-          python - <<'PY'
-          import os,sys,xml.etree.ElementTree as ET
+        if [ -z "$FILE" ]; then
+          echo "coverage_file=" >> $GITHUB_OUTPUT
+          echo "No coverage file found"
+          exit 0
+        fi
 
-          cov_file = '${{ steps.findcov.outputs.coverage_file }}'
-          if not cov_file or not os.path.exists(cov_file):
-              print('Coverage file not found at', cov_file)
-              sys.exit(2)
+        echo "coverage_file=$FILE" >> $GITHUB_OUTPUT
+        echo "Using coverage file: $FILE"
 
-          root = ET.parse(cov_file).getroot()
-          rate = float(root.attrib.get('line-rate', '0'))
-          pct = rate * 100.0
-          print(f'Total coverage: {pct:.2f}%')
+    # 4️⃣ Evaluate threshold
+    - name: Evaluate coverage threshold (80%)
+      if: ${{ steps.findcov.outputs.coverage_file != '' }}
+      run: |
+        python - <<'PY'
+        import xml.etree.ElementTree as ET, sys
 
-          print("\n=== Per-class coverage ===")
-          for cls in root.findall(".//class"):
-              name = cls.attrib.get('name')
-              line_rate = float(cls.attrib.get('line-rate', 0))
-              pct = line_rate * 100
-              print(f"{name}: {pct:.2f}%")
+        cov_file = "${{ steps.findcov.outputs.coverage_file }}"
+        root = ET.parse(cov_file).getroot()
 
-          # threshold check
-          if rate * 100 < 80.0:
-              print('ERROR: Coverage below threshold (80%)')
-              sys.exit(1)
+        pct = float(root.attrib.get("line-rate", 0)) * 100
+        print(f"Total coverage: {pct:.2f}%")
 
-          print('Coverage threshold met')
-          PY
+        if pct < 80:
+            print("ERROR: Coverage below 80%")
+            sys.exit(1)
 
-      - name: Upload coverage artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: |
-            tests_v2/Example/TestResults/**/*.cobertura.xml"
+        print("Coverage threshold met")
+        PY
 
-      - name: Generate coverage report (ReportGenerator)
-        if: ${{ steps.findcov.outputs.coverage_file != '' }}
-        run: |
-          dotnet tool install -g dotnet-reportgenerator-globaltool
-          reportgenerator -reports:"${{ steps.findcov.outputs.coverage_file }}" -targetdir:"coverage-report-html" -reporttypes:Html
-          
-      - name: Upload HTML coverage report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report-html
-          path: coverage-report-html/
+    # 5️⃣ Upload raw coverage
+    - name: Upload coverage XML
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-xml
+        path: ./tests_v2/Example/TestResults/coverage/**/coverage.cobertura.xml
 
-      - name: Write dynamic coverage summary
-        if: always()
-        run: |
-          python - <<'PY'
-          import os, xml.etree.ElementTree as ET
+    # 6️⃣ Generate HTML report
+    - name: Generate HTML report
+      if: ${{ steps.findcov.outputs.coverage_file != '' }}
+      run: |
+        dotnet tool install -g dotnet-reportgenerator-globaltool
+        reportgenerator \
+          -reports:"${{ steps.findcov.outputs.coverage_file }}" \
+          -targetdir:"coverage-report-html" \
+          -reporttypes:Html
 
-          cov_file = "${{ steps.findcov.outputs.coverage_file }}"
-          root = ET.parse(cov_file).getroot()
+    - name: Upload HTML coverage report
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report-html
+        path: coverage-report-html/
 
-          # total coverage
-          total_rate = float(root.attrib.get("line-rate", 0)) * 100
+    # 7️⃣ Write concise summary
+    - name: Write coverage summary
+      if: ${{ steps.findcov.outputs.coverage_file != '' }}
+      run: |
+        python - <<'PY'
+        import xml.etree.ElementTree as ET, os
 
-          # collect per-class rows
-          rows = []
-          for cls in root.findall(".//class"):
-            name = cls.attrib.get("name")
-            pct = float(cls.attrib.get("line-rate", 0)) * 100
-            rows.append((name, pct))
+        cov_file = "${{ steps.findcov.outputs.coverage_file }}"
+        root = ET.parse(cov_file).getroot()
 
-          # write markdown table
-          summary = os.environ["GITHUB_STEP_SUMMARY"]
+        total = float(root.attrib.get("line-rate", 0)) * 100
+        summary = os.environ["GITHUB_STEP_SUMMARY"]
 
-          with open(summary, "a") as f:
-              f.write("## Test Coverage Summary\n\n")
-              f.write(f"**Total coverage:** {total_rate:.2f}%\n\n")
-              f.write("| Class | Coverage |\n")
-              f.write("|--------|----------|\n")
-              for name, pct in rows:
-                  f.write(f"| {name} | {pct:.2f}% |\n")
-
-          PY
+        with open(summary, "a") as f:
+            f.write("## Test Coverage Summary\n\n")
+            f.write(f"**Total coverage:** {total:.2f}%\n")
+        PY
 
             
   python_api:
@@ -365,19 +347,3 @@ jobs:
           nohup python api/server.py > api-server.log 2>&1 &
           echo $! > api-server.pid
           sleep 3
-
-#       - name: Smoke test API (swagger endpoint)
-#         run: |
-#           set -o pipefail
-#           if command -v curl >/dev/null 2>&1; then
-#             curl -sSf http://localhost:8000/swagger/ || (echo "Smoke test failed, outputting server log:" && tail -n +1 api-server.log && exit 1)
-#           else
-#             python - <<'PY'
-            
-# try:
-#     urllib.request.urlopen('http://localhost:8000/swagger/').read()
-# except Exception as e:
-#     print('Smoke test failed:', e)
-#     print(open('api-server.log','r').read())
-#     sys.exit(1)
-# PY
