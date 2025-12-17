@@ -266,7 +266,7 @@ jobs:
 
       # 4️⃣ Evaluate threshold
       - name: Evaluate coverage threshold (80%)
-        if: ${{ steps.findcov.outputs.coverage_file != '' }}
+        if: always()
         run: |
           python - <<'PY'
           import xml.etree.ElementTree as ET, sys
@@ -293,7 +293,7 @@ jobs:
 
       # 6️⃣ Generate HTML report
       - name: Generate HTML report
-        if: ${{ steps.findcov.outputs.coverage_file != '' }}
+        if: always()
         run: |
           dotnet tool install -g dotnet-reportgenerator-globaltool
           reportgenerator \
@@ -309,7 +309,7 @@ jobs:
 
       # 7️⃣ Write concise summary
       - name: Write coverage summary
-        if: ${{ steps.findcov.outputs.coverage_file != '' }}
+        if: always()
         run: |
           python - <<'PY'
           import xml.etree.ElementTree as ET, os
