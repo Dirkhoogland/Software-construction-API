@@ -8,11 +8,11 @@
           <Format>cobertura</Format>
 
           <!-- Exclude DTOs and Program -->
-          <ExcludeByFile>
+          <!-- <ExcludeByFile>
             **/*Dto.cs
             **/*DTO.cs
             **/Program.cs
-          </ExcludeByFile>
+          </ExcludeByFile> -->
 
           <!-- Exclude compiler-generated async/state-machine code -->
           <ExcludeByAttribute>
