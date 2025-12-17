@@ -12,9 +12,13 @@
           <!-- Optional: include the test assembly too -->
           <Include>.*Example.*</Include>
           
-          <Exclude>
-              <ClassName>.*</ClassName>
-          </Exclude>
+          <ExcludeByFile>
+            **/*Dto.cs
+            **/*DTO.cs
+          </ExcludeByFile>
+          <ExcludeByFile>
+            **/Program.cs
+          </ExcludeByFile>
         </Configuration>
       </DataCollector>
     </DataCollectors>
