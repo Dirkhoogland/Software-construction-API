@@ -38,10 +38,8 @@ namespace Mobypark_api_v2.Models
 
         public ICollection<DiscountCodeParkingLot> AllowedParkingLots { get; set; } = new List<DiscountCodeParkingLot>();
         public ICollection<DiscountCodeAllowedUser> AllowedUsers { get; set; } = new List<DiscountCodeAllowedUser>();
-        public ICollection<DiscountCodeAllowedGroup> AllowedGroups { get; set; } = new List<DiscountCodeAllowedGroup>();
         public ICollection<DiscountUsage> Usages { get; set; } = new List<DiscountUsage>();
 
-        [Timestamp]
-        public byte[]? RowVersion { get; set; }
+
     }
 }

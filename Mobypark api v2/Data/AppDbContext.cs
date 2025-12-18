@@ -27,9 +27,6 @@ namespace Mobypark_api_v2.Data
         public DbSet<DiscountUsage> DiscountUsages { get; set; } = null!;
         public DbSet<DiscountCodeParkingLot> DiscountCodeParkingLots { get; set; } = null!;
         public DbSet<DiscountCodeAllowedUser> DiscountCodeAllowedUsers { get; set; } = null!;
-        public DbSet<DiscountCodeAllowedGroup> DiscountCodeAllowedGroups { get; set; } = null!;
-        public DbSet<UserGroup> UserGroups { get; set; } = null!;
-        public DbSet<UserGroupMembership> UserGroupMemberships { get; set; } = null!;
         public DbSet<ParkingLot> ParkingLots { get; set; }
         public DbSet<Refund> Refunds { get; set; }
 
@@ -162,7 +159,6 @@ namespace Mobypark_api_v2.Data
                     v => v.HasValue ? v.Value.Ticks : (long?)null,
                     v => v.HasValue ? TimeSpan.FromTicks(v.Value) : (TimeSpan?)null);
 
-                b.Property(d => d.RowVersion).IsRowVersion();
             });
 
             modelBuilder.Entity<DiscountUsage>(b =>
@@ -197,23 +193,6 @@ namespace Mobypark_api_v2.Data
             modelBuilder.Entity<DiscountCodeAllowedUser>(b =>
             {
                 b.HasKey(x => new { x.DiscountCodeId, x.UserId });
-            });
-
-            modelBuilder.Entity<DiscountCodeAllowedGroup>(b =>
-            {
-                b.HasKey(x => new { x.DiscountCodeId, x.UserGroupId });
-            });
-
-            modelBuilder.Entity<UserGroup>(b =>
-            {
-                b.HasKey(g => g.Id);
-                b.HasIndex(g => g.Name).IsUnique();
-                b.Property(g => g.Name).HasMaxLength(64).IsRequired();
-            });
-
-            modelBuilder.Entity<UserGroupMembership>(b =>
-            {
-                b.HasKey(m => new { m.UserId, m.UserGroupId });
             });
 
             // ----------------------

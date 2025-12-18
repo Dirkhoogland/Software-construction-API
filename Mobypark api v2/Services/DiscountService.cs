@@ -41,7 +41,6 @@ namespace Mobypark_api_v2.Services
             var discount = await _db.DiscountCodes
                 .Include(d => d.AllowedParkingLots)
                 .Include(d => d.AllowedUsers)
-                .Include(d => d.AllowedGroups)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(d => d.Code == normalized);
 
@@ -89,16 +88,6 @@ namespace Mobypark_api_v2.Services
                     return new DiscountValidationResult(false, "Discount code not valid for this user", 0m, originalAmount);
             }
 
-            if (discount.AllowedGroups.Count > 0)
-            {
-                var groupIds = discount.AllowedGroups.Select(g => g.UserGroupId).ToArray();
-                var inGroup = await _db.UserGroupMemberships.AsNoTracking()
-                    .AnyAsync(m => m.UserId == userId && groupIds.Contains(m.UserGroupId));
-
-                if (!inGroup)
-                    return new DiscountValidationResult(false, "Discount code not valid for this user", 0m, originalAmount);
-            }
-
             var discountAmount = CalculateDiscountAmount(discount, originalAmount);
             var final = Math.Max(0m, originalAmount - discountAmount);
             return new DiscountValidationResult(true, null, discountAmount, final);
@@ -117,7 +106,6 @@ namespace Mobypark_api_v2.Services
                 var discount = await _db.DiscountCodes
                     .Include(d => d.AllowedParkingLots)
                     .Include(d => d.AllowedUsers)
-                    .Include(d => d.AllowedGroups)
                     .FirstOrDefaultAsync(d => d.Code == normalized);
 
                 if (discount is null) throw new InvalidOperationException("Invalid discount code");

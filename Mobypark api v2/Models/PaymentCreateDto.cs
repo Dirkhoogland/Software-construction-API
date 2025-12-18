@@ -7,7 +7,7 @@ namespace Mobypark_api_v2.Models
         [Required]
         [MaxLength(128)]
         public string Transaction { get; set; } = null!;
-        
+
         [Required]
         [Range(0.0, double.MaxValue)]
         public decimal Amount { get; set; }
@@ -15,6 +15,10 @@ namespace Mobypark_api_v2.Models
         // only the user's ID is required from the client
         [Required]
         public int InitiatorId { get; set; }
+
+        // reservation being paid for
+        [Required]
+        public int ReservationId { get; set; }
 
         // optional: allow client to provide created timestamp, otherwise server will set UTC now
         public DateTimeOffset? CreatedAt { get; set; }
