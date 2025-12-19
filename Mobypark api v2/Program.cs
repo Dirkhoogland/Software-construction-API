@@ -8,9 +8,10 @@ using Mobypark_api_v2.Models.Enums;
 using System.IO;
 using System.Text;
 using Mobypark_api_v2.Services.Security;
-
 using System.Text.Json.Serialization;
+using System.Diagnostics.CodeAnalysis;
 
+[assembly: ExcludeFromCodeCoverage]
 var builder = WebApplication.CreateBuilder(args);
 
 // Simple .env loader (development convenience). ASP.NET Core doesn't auto-load .env files.
@@ -246,5 +247,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.Run();
 
+[ExcludeFromCodeCoverage]
 // Required for integration tests using WebApplicationFactory<Program>
 public partial class Program { }
