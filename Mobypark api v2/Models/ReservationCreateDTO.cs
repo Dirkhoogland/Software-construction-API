@@ -1,7 +1,9 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 namespace Mobypark_api_v2.Models
 {
+    [ExcludeFromCodeCoverage]
     public class ReservationCreateDTO
     {
         [Required]

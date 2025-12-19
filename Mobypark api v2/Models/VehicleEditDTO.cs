@@ -3,9 +3,12 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.InteropServices;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Mobypark_api_v2.Models
 {
+    
+    [ExcludeFromCodeCoverage]
     public class VehicleEditDTO
     {
         public int ID { get; set; }
