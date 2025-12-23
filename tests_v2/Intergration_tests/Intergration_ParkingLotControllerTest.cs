@@ -14,13 +14,7 @@ namespace Intergration_tests
     public class Intergration_ParkingLotControllerTest
     {
         private readonly HttpClient _client;
-        // private readonly CustomWebApplicationFactory _factory;
-
-        // public Intergration_ParkingLotControllerTest(CustomWebApplicationFactory factory)
-        // {
-        //     _factory = factory;
-        //     _client = factory.CreateClient();
-        // }
+        
         public Intergration_ParkingLotControllerTest()
         {
             _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
@@ -43,9 +37,9 @@ namespace Intergration_tests
             var token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();
 
-            int userId = -1; // SuperMario is created as user ID 3 (alice=1, bob=2 are seeded)
+            int userId = -1; 
             
-            // If the API returns user_id in the login response, extract it:
+
             if (loginJson.TryGetProperty("user_id", out var userIdProp))
             {
                 userId = userIdProp.GetInt32();
@@ -283,7 +277,7 @@ namespace Intergration_tests
             var created = await createResp.Content.ReadFromJsonAsync<JsonElement>();
             lotId = created.GetProperty("id").GetInt32();
 
-            // Seed active reservation
+            
             using (var scope = _factory.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
