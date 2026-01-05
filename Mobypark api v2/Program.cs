@@ -8,8 +8,8 @@ using Mobypark_api_v2.Models.Enums;
 using System.IO;
 using System.Text;
 using Mobypark_api_v2.Services.Security;
-
 using System.Text.Json.Serialization;
+using System.Diagnostics.CodeAnalysis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -246,5 +246,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.Run();
 
+[ExcludeFromCodeCoverage]
 // Required for integration tests using WebApplicationFactory<Program>
 public partial class Program { }
