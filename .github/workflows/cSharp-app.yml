@@ -122,9 +122,6 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      # ------------------------------------------------------------
-      # NuGet cache + clean
-      # ------------------------------------------------------------
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
@@ -146,17 +143,11 @@ jobs:
         run: dotnet restore
         working-directory: ./Mobypark api v2
 
-      # ------------------------------------------------------------
-      # EF Core 8 tools (MATCHT VERSIE!)
-      # ------------------------------------------------------------
       - name: Install EF Core tools
         run: |
           dotnet tool install -g dotnet-ef --version 9.0.10
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
-      # ------------------------------------------------------------
-      # Database migration
-      # ------------------------------------------------------------
       - name: Run EF Core migrations
         run: |
           cd "./Mobypark api v2"
@@ -166,10 +157,6 @@ jobs:
           sleep 5
           dotnet ef database update
           
-
-      # ------------------------------------------------------------
-      # API opstarten
-      # ------------------------------------------------------------
       - name: Start API
         run: |
           cd "./Mobypark api v2"
@@ -177,9 +164,6 @@ jobs:
           echo $! > ../api.pid
           sleep 10
 
-      # ------------------------------------------------------------
-      # Health check
-      # ------------------------------------------------------------
       - name: Check API health
         run: |
           for i in {1..20}; do
@@ -195,9 +179,6 @@ jobs:
           cat api.log
           exit 1
 
-      # ------------------------------------------------------------
-      # Tests
-      # ------------------------------------------------------------
       - name: Build tests
         run: dotnet build --configuration Release --no-restore
         working-directory: ./tests_v2/Intergration_tests
@@ -206,9 +187,6 @@ jobs:
         run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
         working-directory: ./tests_v2/Intergration_tests
 
-      # ------------------------------------------------------------
-      # Artifacts
-      # ------------------------------------------------------------
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -234,14 +212,12 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      # 1️⃣ Restore + build
       - name: Restore Example test project
         run: dotnet restore ./tests_v2/Example/Example.csproj
 
       - name: Build Example test project
         run: dotnet build ./tests_v2/Example/Example.csproj --configuration Release
 
-      # 2️⃣ SINGLE test run with coverage
       - name: Run tests with coverage
         run: |
           dotnet test ./tests_v2/Example/Example.csproj \
@@ -249,7 +225,6 @@ jobs:
             --settings ./tests_v2/Example/coverage.runsettings \
             --results-directory ./tests_v2/Example/TestResults/coverage
 
-      # 3️⃣ Find EXACT coverage file (no guessing)
       - name: Locate coverage file
         id: findcov
         run: |
@@ -264,7 +239,6 @@ jobs:
           echo "coverage_file=$FILE" >> $GITHUB_OUTPUT
           echo "Using coverage file: $FILE"
 
-      # 4️⃣ Evaluate threshold
       - name: Evaluate coverage threshold (80%)
         if: always()
         run: |
@@ -284,14 +258,12 @@ jobs:
           print("Coverage threshold met")
           PY
 
-      # 5️⃣ Upload raw coverage
       - name: Upload coverage XML
         uses: actions/upload-artifact@v4
         with:
           name: coverage-xml
           path: ./tests_v2/Example/TestResults/coverage/**/coverage.cobertura.xml
 
-      # 6️⃣ Generate HTML report
       - name: Generate HTML report
         if: always()
         run: |
@@ -307,7 +279,6 @@ jobs:
           name: coverage-report-html
           path: coverage-report-html/
 
-      # 7️⃣ Write concise summary
       - name: Write coverage summary
         if: always()
         run: |
@@ -340,7 +311,6 @@ jobs:
             
   python_api:
     runs-on: ubuntu-latest
-    # Runs the Python API server in the repo's `api/` folder and performs a quick smoke check
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
