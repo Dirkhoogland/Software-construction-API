@@ -14,7 +14,13 @@ namespace Mobypark_api_v2.Services
             _context = context;
         }
 
-        // Start een nieuwe parking sessie
+
+        public async Task<IEnumerable<ParkingSession>> GetAllFromUserSessionAsync(string username)
+        {
+            return await _context.ParkingSessions
+                .Where(s => s.User == username)
+                .ToListAsync();
+        }
         public async Task<ParkingSession> StartSessionAsync(int lotId, string plate, string username)
         {
             // Controleer of er al een actieve sessie is voor deze auto

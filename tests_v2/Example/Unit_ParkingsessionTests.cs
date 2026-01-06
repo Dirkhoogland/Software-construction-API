@@ -156,5 +156,85 @@ namespace Example
                 Assert.InRange(item.Amount, 0m, decimal.MaxValue);
             }
         }
+
+        [Fact]
+        public async Task GetAllFromUserSession_Returns_Unauthorized_When_No_User()
+        {
+            // Arrange
+            var ctx = CreateContext(nameof(GetAllFromUserSession_Returns_Unauthorized_When_No_User));
+            var service = new ParkingsessionsTest(ctx);
+            var controller = new ParkingSessionsController(service, ctx);
+
+            // Act
+            var result = await controller.GetAllFromUserSession();
+
+            // Assert
+            Assert.IsType<UnauthorizedResult>(result);
+        }
+
+        [Fact]
+        public async Task GetAllFromUserSession_Returns_Only_Current_User_Sessions()
+        {
+            // Arrange
+            var ctx = CreateContext(nameof(GetAllFromUserSession_Returns_Only_Current_User_Sessions));
+            var lot1 = new ParkingLot { ID = 1, Name = "L1", Location = "X", Tariff = 2m, DayTariff = 10m, Capacity = 10, Available = 10, Reserved = 0 };
+            var lot2 = new ParkingLot { ID = 2, Name = "L2", Location = "Y", Tariff = 3m, DayTariff = 12m, Capacity = 10, Available = 10, Reserved = 0 };
+            ctx.ParkingLots.Add(lot1);
+            ctx.ParkingLots.Add(lot2);
+
+            var now = DateTime.UtcNow;
+            ctx.ParkingSessions.AddRange(
+                new ParkingSession { Id = 1, ParkingLotId = lot1.ID, LicensePlate = "A", User = "bob", Started = now.AddHours(-2), Stopped = now.AddHours(-1) },
+                new ParkingSession { Id = 2, ParkingLotId = lot2.ID, LicensePlate = "B", User = "bob", Started = now.AddHours(-5), Stopped = now },
+                new ParkingSession { Id = 3, ParkingLotId = lot1.ID, LicensePlate = "C", User = "alice", Started = now.AddHours(-3), Stopped = now }
+            );
+            await ctx.SaveChangesAsync();
+
+            var service = new ParkingsessionsTest(ctx);
+            var controller = new ParkingSessionsController(service, ctx);
+            AttachUser(controller, "bob", Role.Customer);
+
+            // Act
+            var actionResult = await controller.GetAllFromUserSession();
+
+            // Assert
+            var ok = Assert.IsType<OkObjectResult>(actionResult);
+            var list = Assert.IsType<List<ParkingSession>>(ok.Value);
+            Assert.Equal(2, list.Count);
+            foreach (var s in list)
+            {
+                Assert.Equal("bob", s.User);
+            }
+        }
+
+        [Fact]
+        public async Task GetAllFromUserSession_Returns_Empty_List_When_No_Sessions()
+        {
+            // Arrange
+            var ctx = CreateContext(nameof(GetAllFromUserSession_Returns_Empty_List_When_No_Sessions));
+            ctx.ParkingLots.Add(new ParkingLot { ID = 5, Name = "Lot5", Location = "Z", Tariff = 1m, DayTariff = 0m, Capacity = 5, Available = 5, Reserved = 0 });
+            ctx.ParkingSessions.Add(new ParkingSession
+            {
+                Id = 10,
+                ParkingLotId = 5,
+                LicensePlate = "XYZ",
+                User = "someone",
+                Started = DateTime.UtcNow.AddHours(-1),
+                Stopped = DateTime.UtcNow
+            });
+            await ctx.SaveChangesAsync();
+
+            var service = new ParkingsessionsTest(ctx);
+            var controller = new ParkingSessionsController(service, ctx);
+            AttachUser(controller, "nobody", Role.Customer);
+
+            // Act
+            var result = await controller.GetAllFromUserSession();
+
+            // Assert
+            var ok = Assert.IsType<OkObjectResult>(result);
+            var list = Assert.IsType<List<ParkingSession>>(ok.Value);
+            Assert.Empty(list);
+        }
     }
 }

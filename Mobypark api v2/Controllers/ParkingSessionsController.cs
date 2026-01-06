@@ -26,7 +26,6 @@ namespace Mobypark_api_v2.Controllers
             _context = context;
         }
 
-        // Public endpoints (no auth) ---------------------------------
         // POST /parking-lots/{lotId}/sessions/start
         [HttpPost("start")]
         public async Task<IActionResult> StartSession(int lotId, [FromBody] StartSessionRequest request)
@@ -69,7 +68,7 @@ namespace Mobypark_api_v2.Controllers
             }
         }
 
-        // GET /parking-lots/{lotId}/sessions
+        // GET /parking-lots/{lotId}/sessions  (Admin)
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetSessions(int lotId)
@@ -118,6 +117,18 @@ namespace Mobypark_api_v2.Controllers
             };
 
             return Ok(dto);
+        }
+
+        // GET /parking-lots/sessions/me  (Current user)
+        [HttpGet("~/parking-lots/sessions/me")]
+        public async Task<IActionResult> GetAllFromUserSession()
+        {
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
+
+            var parkingsessions = await _service.GetAllFromUserSessionAsync(username);
+
+            return Ok(parkingsessions);
         }
 
         // DELETE /parking-lots/{lotId}/sessions/{sessionId}
