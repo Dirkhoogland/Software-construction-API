@@ -61,6 +61,7 @@ builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddScoped<IUserStore, UserStore>();
 builder.Services.AddScoped<ISessionStore, SessionStore>();
 builder.Services.AddScoped<IPriceCalculator, PriceCalculator>();
+builder.Services.AddScoped<IDiscountService, DiscountService>();
 // Add header-based authentication using Session-Token
 builder.Services.AddAuthentication(options =>
 {
@@ -115,7 +116,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var env = app.Environment;
-    
+
     // if(env.IsEnvironment("Testing"))
     // {
     //     db.Database.EnsureCreated();

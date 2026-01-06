@@ -22,5 +22,9 @@ namespace Mobypark_api_v2.Models
         public DateTime CreatedAt { get; set; }
 
         public decimal Cost { get; set; }
+
+        public decimal? OriginalCost { get; set; }
+        public string? DiscountCode { get; set; }
+        public decimal DiscountAmount { get; set; }
     }
 }
