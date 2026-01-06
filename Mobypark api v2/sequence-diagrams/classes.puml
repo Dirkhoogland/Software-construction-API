@@ -16,6 +16,7 @@ package "Data" {
     + Vehicles : DbSet<Vehicle>
     + Reservations : DbSet<Reservation>
     + ParkingLots : DbSet<ParkingLot>
+    + Refunds : DbSet<Refund>
     + OnModelCreating(modelBuilder)
   }
 }
@@ -43,6 +44,7 @@ package "Models" {
     + Amount : decimal
     + InitiatorId : int?
     + InitiatorUser : User
+    + ReservationId : int?
     + CreatedAt : DateTimeOffset
     + Completed : bool
     + Hash : string
@@ -90,8 +92,17 @@ package "Models" {
     + ParkingLotId : int
     + StartTime : DateTimeOffset
     + EndTime : DateTimeOffset
+    + Status : Status
+    + CreatedAt : DateTime
+    + Cost : decimal
     + User : User
     + ParkingLot : ParkingLot
+  }
+
+  enum Status {
+    Pending
+    Confirmed
+    Cancelled
   }
 
   class ParkingSession {
@@ -107,6 +118,14 @@ package "Models" {
   class Session {
     ' Properties not shown in provided context
   }
+
+  class Refund {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Reason : string
+    + CreatedAt : DateTimeOffset
+  }
 }
 
 package "Services" {
@@ -116,6 +135,7 @@ package "Services" {
     + GetAllAsync(lotId:int) : Task<List<ParkingSession>>
     + GetByIdAsync(lotId:int, sessionId:int) : Task<ParkingSession?>
     + DeleteSessionAsync(lotId:int, sessionId:int) : Task<bool>
+    + GetAllFromUserSessionAsync(username:string) : Task<IEnumerable<ParkingSession>>
   }
 }
 
@@ -137,12 +157,21 @@ package "Controllers" {
     + GetAll() : Task<IActionResult>
   }
 
+  class ReservationController {
+    + Get(id:int) : Task<IActionResult>
+    + ReservationsByUserId(userId:int) : Task<IActionResult>
+    + Post(dto:Reservation) : Task<IActionResult>
+    + Put(id:int, dto:Reservation) : Task<IActionResult>
+    + Delete(id:int) : Task<IActionResult>
+  }
+
   class ParkingSessionsController {
     + StartSession(lotId:int, request:StartSessionRequest) : Task<IActionResult>
     + StopSession(lotId:int, request:StopSessionDto) : Task<IActionResult>
     + GetSessions(lotId:int) : Task<IActionResult>
     + GetSession(lotId:int, sessionId:int) : Task<IActionResult>
     + DeleteSession(lotId:int, sessionId:int) : Task<IActionResult>
+    + GetAllFromUserSession() : Task<IActionResult>
     - CalculateAmount(lot:ParkingLot, session:ParkingSession) : decimal
   }
 
@@ -211,6 +240,21 @@ package "Controllers" {
     + Session : ParkingSession
     + Amount : decimal
   }
+
+  class CurrentUser {
+    + Username : string
+    + Role : string
+  }
+
+  class VehicleDTO {
+    + ID : int
+    + UserId : int
+    + LicensePlate : string
+    + Make : string
+    + Model : string
+    + Color : string
+    + Year : int
+  }
 }
 
 ' Relationships (as per EF configuration)
@@ -225,6 +269,9 @@ ParkingLot "1" o-- "0..*" ParkingSession : via ParkingLotId
 ' Vehicle belongs to User
 User "1" o-- "0..*" Vehicle : Cascade
 
+' Payments can optionally reference a Reservation
+Payment "1" o-- "0..*" Reservation : via ReservationId (optional)
+
 ' Controllers and services depend on DbContext/services
 AppDbContext ..> User
 AppDbContext ..> Payment
@@ -233,6 +280,7 @@ AppDbContext ..> ParkingSession
 AppDbContext ..> Vehicle
 AppDbContext ..> Reservation
 AppDbContext ..> ParkingLot
+AppDbContext ..> Refund
 AppDbContext ..> Session
 
 ParkingSessionsController ..> ParkingSessionService
@@ -240,6 +288,7 @@ ParkingSessionsController ..> AppDbContext
 ParkingLotsController ..> AppDbContext
 PaymentsController ..> AppDbContext
 BillingController ..> AppDbContext
+ReservationController ..> AppDbContext
 
 @enduml
 
