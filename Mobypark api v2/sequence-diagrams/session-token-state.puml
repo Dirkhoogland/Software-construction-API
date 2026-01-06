@@ -1,0 +1,15 @@
+@startuml
+title Session Token - State Diagram (Mobypark API v2)
+
+skinparam shadowing false
+
+' Based on Models/Session.cs + SessionStore.IsValidAsync() check.
+
+[*] --> Active : login creates session
+Active --> Expired : DateTimeExp <= now
+Active --> Revoked : logout removes session
+
+Expired --> [*]
+Revoked --> [*]
+
+@enduml

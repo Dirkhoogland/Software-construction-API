@@ -1,0 +1,18 @@
+@startuml
+title DiscountUsage - State Diagram (Mobypark API v2)
+
+skinparam shadowing false
+
+' Based on Models/Enums/DiscountUsageStatus.cs and DiscountService behavior.
+
+[*] --> Reserved : discount applied to reservation
+Reserved --> Confirmed : payment completed
+
+' Reverted exists as an enum value but no implementation currently sets it.
+Reserved --> Reverted : revert (not implemented)
+Confirmed --> Reverted : revert (not implemented)
+
+Confirmed --> [*]
+Reverted --> [*]
+
+@enduml

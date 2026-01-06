@@ -1,0 +1,113 @@
+@startuml
+title Mobypark API v2 - State Diagrams Overview
+
+stateDiagram-v2
+left to right direction
+skinparam shadowing false
+
+state "Mobypark API v2 - State Machines" as AllStateMachines {
+
+  ' Separate state machines: no cross-links.
+  ' Inner state aliases are unique per machine to prevent accidental merges.
+
+    state "Reservation" as ReservationSM {
+      [*] --> Res_Pending : reservation created
+      Res_Pending --> Res_Confirmed : confirm (business/admin/system)
+      Res_Pending --> Res_Cancelled : cancel without refund
+      Res_Confirmed --> Res_Cancelled : cancel without refund
+      Res_Pending --> Res_CancelledAndRefunded : cancel + refund
+      Res_Confirmed --> Res_CancelledAndRefunded : cancel + refund
+      Res_Cancelled --> [*]
+      Res_CancelledAndRefunded --> [*]
+
+      state "Pending" as Res_Pending
+      state "Confirmed" as Res_Confirmed
+      state "Cancelled" as Res_Cancelled
+      state "CancelledAndRefunded" as Res_CancelledAndRefunded
+    }
+
+    state "Payment" as PaymentSM {
+      [*] --> Pay_Created : payment created
+      Pay_Created --> Pay_Completed : Completed = true
+      Pay_Created --> Pay_Created : Completed = false
+      Pay_Completed --> [*]
+
+      state "Created" as Pay_Created
+      state "Completed" as Pay_Completed
+    }
+
+    state "DiscountUsage" as DiscountUsageSM {
+      [*] --> Du_Reserved : discount applied to reservation
+      Du_Reserved --> Du_Confirmed : payment completed
+      Du_Reserved --> Du_Reverted : revert (not implemented)
+      Du_Confirmed --> Du_Reverted : revert (not implemented)
+      Du_Confirmed --> [*]
+      Du_Reverted --> [*]
+
+      state "Reserved" as Du_Reserved
+      state "Confirmed" as Du_Confirmed
+      state "Reverted" as Du_Reverted
+    }
+
+    state "DiscountCode" as DiscountCodeSM {
+      [*] --> Dc_Active : created (IsActive=true)
+      [*] --> Dc_Inactive : created (IsActive=false)
+
+      Dc_Active --> Dc_Inactive : deactivate
+      Dc_Inactive --> Dc_Active : activate (via update)
+
+      Dc_Active --> Dc_NotYetValid : now < ValidFrom
+      Dc_NotYetValid --> Dc_Active : now >= ValidFrom
+
+      Dc_Active --> Dc_Expired : now > ValidTo
+      Dc_Expired --> Dc_Active : extend ValidTo
+
+      Dc_Active --> Dc_LimitReached : TotalUses >= MaxTotalUses
+      Dc_LimitReached --> Dc_Active : increase MaxTotalUses
+
+      Dc_Inactive --> Dc_Expired : time passes
+      Dc_NotYetValid --> Dc_Inactive : deactivate
+
+      Dc_Expired --> [*]
+      Dc_Inactive --> [*]
+
+      state "Active" as Dc_Active
+      state "Inactive" as Dc_Inactive
+      state "NotYetValid" as Dc_NotYetValid
+      state "Expired" as Dc_Expired
+      state "LimitReached" as Dc_LimitReached
+    }
+
+    state "Session Token" as SessionTokenSM {
+      [*] --> St_Active : login creates session
+      St_Active --> St_Expired : DateTimeExp <= now
+      St_Active --> St_Revoked : logout
+      St_Expired --> [*]
+      St_Revoked --> [*]
+
+      state "Active" as St_Active
+      state "Expired" as St_Expired
+      state "Revoked" as St_Revoked
+    }
+
+    state "ParkingSession" as ParkingSessionSM {
+      [*] --> Ps_Active : start session
+      Ps_Active --> Ps_Stopped : stop session
+      Ps_Stopped --> [*]
+
+      state "Active" as Ps_Active
+      state "Stopped" as Ps_Stopped
+    }
+
+    state "ParkingLot" as ParkingLotSM {
+      [*] --> Pl_Active : created (IsDeleted=false)
+      Pl_Active --> Pl_Deleted : soft delete (IsDeleted=true)
+      Pl_Deleted --> Pl_Active : restore (not implemented)
+      Pl_Deleted --> [*]
+
+      state "Active" as Pl_Active
+      state "Deleted" as Pl_Deleted
+    }
+}
+
+@enduml

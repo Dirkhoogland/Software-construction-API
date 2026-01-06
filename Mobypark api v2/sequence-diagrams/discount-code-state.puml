@@ -1,0 +1,36 @@
+@startuml
+title DiscountCode - State Diagram (Mobypark API v2)
+
+skinparam shadowing false
+
+' DiscountCode has state-like fields:
+' - IsActive (bool)
+' - ValidFrom / ValidTo (time window)
+' - MaxTotalUses / MaxUsesPerUser (limits)
+'
+' This diagram models the practical lifecycle as seen by validation.
+
+[*] --> Active : created (IsActive=true)
+[*] --> Inactive : created (IsActive=false)
+
+Active --> Inactive : deactivate
+Inactive --> Active : activate (via update)
+
+' Time-based availability (computed during validation)
+Active --> NotYetValid : now < ValidFrom
+NotYetValid --> Active : now >= ValidFrom
+
+Active --> Expired : ValidTo set and now > ValidTo
+Expired --> Active : extend ValidTo (via update)
+
+' Limit reached is computed from TotalUses / MaxTotalUses
+Active --> LimitReached : TotalUses >= MaxTotalUses
+LimitReached --> Active : increase MaxTotalUses (via update)
+
+Inactive --> Expired : time passes beyond ValidTo
+NotYetValid --> Inactive : deactivate
+
+Expired --> [*]
+Inactive --> [*]
+
+@enduml

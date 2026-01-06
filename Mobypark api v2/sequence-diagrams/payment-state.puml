@@ -1,0 +1,19 @@
+@startuml
+title Payment - State Diagram (Mobypark API v2)
+
+skinparam shadowing false
+
+' Payment has a boolean Completed flag.
+' The API creates a payment and may confirm discount usage when Completed=true.
+
+[*] --> Created : payment created
+
+state Created {
+}
+
+Created --> Completed : Completed = true
+Created --> Created : Completed = false (default)
+
+Completed --> [*]
+
+@enduml

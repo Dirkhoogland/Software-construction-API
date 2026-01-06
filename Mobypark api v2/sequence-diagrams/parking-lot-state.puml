@@ -1,0 +1,14 @@
+@startuml
+title ParkingLot - State Diagram (Mobypark API v2)
+
+skinparam shadowing false
+
+' ParkingLot uses a soft-delete flag IsDeleted.
+
+[*] --> Active : created (IsDeleted=false)
+Active --> Deleted : soft delete (IsDeleted=true)
+Deleted --> Active : restore (not implemented)
+
+Deleted --> [*]
+
+@enduml
