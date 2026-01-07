@@ -11,10 +11,37 @@ using Mobypark_api_v2.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
+using Mobypark_api_v2.Services;
+
 namespace Example
 {
     public class PaymentsControllerTests
     {
+        // Minimal no-op implementation to satisfy PaymentsController dependency.
+        private sealed class NoopDiscountService : IDiscountService
+        {
+            public Task ApplyToReservationAsync(Reservation reservation, string code, int userId)
+            {
+                return Task.CompletedTask;
+            }
+
+            public Task ConfirmReservationDiscountAsync(int? reservationId)
+            {
+                // Intentionally do nothing for tests.
+                return Task.CompletedTask;
+            }
+
+            public Task ConfirmReservationDiscountAsync(int reservationId)
+            {
+                return Task.CompletedTask;
+            }
+
+            public Task<DiscountValidationResult> ValidateAsync(string code, int userId, int parkingLotId, DateTimeOffset startUtc, DateTimeOffset endUtc, decimal originalAmount)
+            {
+                throw new NotImplementedException();
+            }
+        }
+
         private static AppDbContext CreateContext(string dbName)
         {
             // Ensure each test uses a truly isolated in-memory database by appending a GUID.
@@ -69,7 +96,7 @@ namespace Example
         public async Task Get_ReturnsPaymentDto_WhenFound()
         {
             using var ctx = CreateContext(nameof(Get_ReturnsPaymentDto_WhenFound));
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             // Seed admin for auth context and attach ClaimsPrincipal
             ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
@@ -95,7 +122,7 @@ namespace Example
         public async Task Get_ReturnsNotFound_WhenMissing()
         {
             using var ctx = CreateContext(nameof(Get_ReturnsNotFound_WhenMissing));
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
             ctx.SaveChanges();
@@ -114,7 +141,7 @@ namespace Example
         public async Task GetByInitiatorId_ReturnsList_WhenExists()
         {
             using var ctx = CreateContext(nameof(GetByInitiatorId_ReturnsList_WhenExists));
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             // Attach authenticated admin to bypass ownership restriction
             ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
@@ -137,24 +164,50 @@ namespace Example
         public async Task Post_CreatesPayment_ReturnsOk()
         {
             using var ctx = CreateContext(nameof(Post_CreatesPayment_ReturnsOk));
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
+            // Attach admin identity
             ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
-            ctx.SaveChanges();
+            await ctx.SaveChangesAsync();
             var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
             controller.ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
             };
 
+            // Ensure initiator exists
+            var initiator = ctx.Users.First(u => u.Username == "bob");
+
+            // Create parking lot and reservation with known cost
+            var lot = new ParkingLot { Name = "Lot A", Location = "Center", Capacity = 100, Available = 100, Reserved = 0, Tariff = 5m, DayTariff = 50m };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var start = DateTimeOffset.UtcNow;
+            var end = start.AddHours(1);
+            var reservation = new Reservation
+            {
+                UserId = initiator.ID,
+                ParkingLotId = lot.ID,
+                StartTime = start,
+                EndTime = end,
+                OriginalCost = 5m, // 1 hour * tariff
+                Cost = 5m,
+                DiscountAmount = 0m,
+                Status = Status.Pending
+            };
+            ctx.Reservations.Add(reservation);
+            await ctx.SaveChangesAsync();
+
             var dto = new PaymentCreateDto
             {
                 Transaction = "tx-new",
-                Amount = 5m,
-                InitiatorId = 2,
+                Amount = reservation.Cost,       // must equal reservation.Cost
+                InitiatorId = initiator.ID,      // same user as reservation
                 CreatedAt = DateTimeOffset.UtcNow,
                 Completed = true,
-                Hash = "h-new"
+                Hash = "h-new",
+                ReservationId = reservation.ID   // valid reservation
             };
 
             var result = await controller.Post(dto);
@@ -162,8 +215,8 @@ namespace Example
             var ok = Assert.IsType<OkObjectResult>(result);
             var created = Assert.IsType<PaymentDto>(ok.Value);
             Assert.Equal("tx-new", created.Transaction);
-            Assert.Equal(5m, created.Amount);
-            Assert.Equal(2, created.InitiatorId);
+            Assert.Equal(reservation.Cost, created.Amount);
+            Assert.Equal(initiator.ID, created.InitiatorId);
 
             // ensure persisted
             var saved = ctx.Payments.SingleOrDefault(p => p.Transaction == "tx-new");
@@ -174,37 +227,73 @@ namespace Example
         public async Task Post_ReturnsConflict_OnDuplicateTransaction()
         {
             using var ctx = CreateContext(nameof(Post_ReturnsConflict_OnDuplicateTransaction));
-            // Pre-insert a payment with transaction "dup-tx"
+
+            // Seed initiator user (ID=1 from CreateContext seeding or fetch explicitly)
+            var initiator = ctx.Users.First(u => u.Username == "alice");
+
+            // Seed a parking lot to compute a valid reservation cost
+            var lot = new ParkingLot { Name = "Lot A", Location = "Center", Capacity = 100, Available = 100, Reserved = 0, Tariff = 2m, DayTariff = 20m };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            // Create a valid reservation for initiator and compute cost
+            var start = DateTimeOffset.UtcNow;
+            var end = start.AddHours(1);
+            var reservation = new Reservation
+            {
+                UserId = initiator.ID,
+                ParkingLotId = lot.ID,
+                StartTime = start,
+                EndTime = end,
+                // mimic PriceCalculator: 1 hour * Tariff = 2m
+                OriginalCost = 2m,
+                Cost = 2m,
+                DiscountAmount = 0m,
+                Status = Status.Pending
+            };
+            ctx.Reservations.Add(reservation);
+            await ctx.SaveChangesAsync();
+
+            // Pre-insert a payment with duplicate transaction "dup-tx"
             ctx.Payments.Add(new Payment
             {
                 Transaction = "dup-tx",
-                Amount = 1m,
-                InitiatorId = 1,
-                CreatedAt = DateTimeOffset.UtcNow
+                Amount = 1m, // irrelevant for duplicate check
+                InitiatorId = initiator.ID,
+                CreatedAt = DateTimeOffset.UtcNow,
+                ReservationId = reservation.ID
             });
-            ctx.SaveChanges();
+            await ctx.SaveChangesAsync();
 
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
-            ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
-            ctx.SaveChanges();
+            // Attach admin identity
+            if (!ctx.Users.Any(u => u.Username == "admin"))
+            {
+                ctx.Users.Add(new User { Username = "admin", Email = "admin@example.com", Password = "x", Role = Role.Admin });
+                await ctx.SaveChangesAsync();
+            }
             var claims = new[] { new Claim(ClaimTypes.Name, "admin"), new Claim(ClaimTypes.Role, Role.Admin.ToString()) };
             controller.ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) }
             };
 
+            // Ensure dto passes all validations to reach the duplicate transaction check
             var dto = new PaymentCreateDto
             {
                 Transaction = "dup-tx",
-                Amount = 2m,
-                InitiatorId = 1
+                Amount = reservation.Cost,       // must match reservation cost
+                InitiatorId = initiator.ID,      // same user
+                ReservationId = reservation.ID,  // valid reservation
+                Completed = false
             };
 
             var result = await controller.Post(dto);
 
             Assert.IsType<ConflictObjectResult>(result);
         }
+
         [Fact]
         public async Task GetRefund_ReturnsOk_WhenRefundExists()
         {
@@ -219,7 +308,7 @@ namespace Example
             });
             await ctx.SaveChangesAsync();
 
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             var result = await controller.GetRefund("tx-2");
 
@@ -228,28 +317,31 @@ namespace Example
 
             Assert.Equal("tx-2", refund.Payment.Transaction);
         }
+
         [Fact]
         public async Task GetRefund_ReturnsNotFound_WhenPaymentDoesNotExist()
         {
             using var ctx = CreateContext(nameof(GetRefund_ReturnsNotFound_WhenPaymentDoesNotExist));
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             var result = await controller.GetRefund("tx-unknown");
 
             var notFound = Assert.IsType<NotFoundObjectResult>(result);
             Assert.Equal("Payment not found", notFound.Value);
         }
+
         [Fact]
         public async Task GetRefund_ReturnsNotFound_WhenRefundDoesNotExist()
         {
             using var ctx = CreateContext(nameof(GetRefund_ReturnsNotFound_WhenRefundDoesNotExist));
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             var result = await controller.GetRefund("tx-1");
 
             var notFound = Assert.IsType<NotFoundObjectResult>(result);
             Assert.Equal("No refund for payment found", notFound.Value);
         }
+
         [Fact]
         public async Task GiveRefund_ReturnsOk_WhenPaymentCompleted()
         {
@@ -272,7 +364,7 @@ namespace Example
             payment.ReservationId = ctx.Reservations.Count();
             await ctx.SaveChangesAsync();
 
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             var result = await controller.GiveRefund("tx-2");
 
@@ -283,6 +375,7 @@ namespace Example
             Assert.Equal(Status.CancelledAndRefunded, reservation.Status);
             Assert.Single(ctx.Refunds);
         }
+
         [Fact]
         public async Task GiveRefund_Returns422_WhenTooLate()
         {
@@ -305,18 +398,19 @@ namespace Example
             payment.ReservationId = ctx.Reservations.Count();
             await ctx.SaveChangesAsync();
 
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             var result = await controller.GiveRefund("tx-1");
 
             var unprocessable = Assert.IsType<UnprocessableEntityObjectResult>(result);
             Assert.Contains("24 hours", unprocessable.Value!.ToString());
         }
+
         [Fact]
         public async Task GiveRefund_ReturnsNotFound_WhenPaymentNotFound()
         {
             using var ctx = CreateContext(nameof(GiveRefund_ReturnsNotFound_WhenPaymentNotFound));
-            var controller = new PaymentsController(ctx);
+            var controller = new PaymentsController(ctx, new NoopDiscountService());
 
             var result = await controller.GiveRefund("tx-does-not-exist");
 

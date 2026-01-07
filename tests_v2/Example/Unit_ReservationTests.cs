@@ -10,12 +10,40 @@ using Mobypark_api_v2.Controllers;
 using Mobypark_api_v2.Models.Enums;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
+using Mobypark_api_v2.Services;
 
 namespace Example
 {
 
+
     public class ReservationControllerTests
     {
+        // Minimal no-op implementation to satisfy ReservationController dependency.
+        private sealed class NoopDiscountService : IDiscountService
+        {
+            public Task ApplyToReservationAsync(Reservation reservation, string code, int userId)
+            {
+                // Do nothing; reservation stays unchanged for tests.
+                return Task.CompletedTask;
+            }
+
+            public Task ConfirmReservationDiscountAsync(int? reservationId)
+            {
+                // Do nothing for tests.
+                return Task.CompletedTask;
+            }
+
+            public Task ConfirmReservationDiscountAsync(int reservationId)
+            {
+                throw new NotImplementedException();
+            }
+
+            public Task<DiscountValidationResult> ValidateAsync(string code, int userId, int parkingLotId, DateTimeOffset startUtc, DateTimeOffset endUtc, decimal originalAmount)
+            {
+                throw new NotImplementedException();
+            }
+        }
+
         private static AppDbContext CreateInMemoryDb()
         {
             var options = new DbContextOptionsBuilder<AppDbContext>()
@@ -27,7 +55,8 @@ namespace Example
         private static ReservationController CreateController(AppDbContext db)
         {
             var price = new PriceCalculator();
-            var controller = new ReservationController(db, price);
+            var discounts = new NoopDiscountService();
+            var controller = new ReservationController(db, price, discounts);
             // Seed and attach an Admin user to satisfy [Authorize] and owner checks in tests
             if (!db.Users.Any(u => u.Username == "admin"))
             {
