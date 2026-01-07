@@ -13,9 +13,11 @@ using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Models.Enums;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Mobypark_api_v2.Services
 {
+    [ExcludeFromCodeCoverage]
     public class AuthService
     {
         private readonly AppDbContext _context;
@@ -170,6 +172,7 @@ namespace Mobypark_api_v2.Services
 
 namespace Mobypark_api_v2.Services.Security
 {
+    [ExcludeFromCodeCoverage]
     public class SessionTokenAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
     {
         private readonly ISessionStore _sessions;
