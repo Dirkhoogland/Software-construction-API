@@ -27,15 +27,16 @@ end
 @enduml
 
 @startuml
-title POST /parking-lots/{lotId}/sessions/stop
+title POST /parking-lots/{lotId}/sessions/stop (with optional discount code)
 
 actor Client
 participant API
 participant Auth
 participant Service
+participant DiscountService
 database Db
 
-Client -> API: POST /parking-lots/{lotId}/sessions/stop { licensePlate }
+Client -> API: POST /parking-lots/{lotId}/sessions/stop { licensePlate, discountCode? }
 API -> Auth: Validate session token
 Auth --> API: Authorized
 API -> Service: StopSessionAsync(lotId, plate)
@@ -45,21 +46,35 @@ Service -> Db: Update session.Stopped = now
 Db --> Service: Updated
 API -> Db: Find ParkingLot(lotId)
 Db --> API: ParkingLot
-API -> API: CalculateAmount(lot, session)
-API --> Client: 200 OK { "message": "Session stopped", amount, session }
+API -> API: CalculateAmount(lot, session) => baseAmount
 
-alt No active session / lot missing / auth error
-API --> Client: 404/401/409 error
+alt discountCode provided
+  API -> DiscountService: ValidateAsync(code, currentUserId, now)
+  DiscountService -> Db: Lookup DiscountCode by Code, date window, Active, MaxUses
+  Db --> DiscountService: DiscountCode or null
+  alt valid
+    DiscountService --> API: discount
+    API -> DiscountService: Apply(baseAmount, discount)
+    DiscountService --> API: discountedAmount
+    API -> Db: Optionally persist discount usage (increment)
+    Db --> API: OK
+    API --> Client: 200 OK { message, amount: discountedAmount, session, discountApplied, discountCode }
+  else invalid
+    API --> Client: 400 { error: "Invalid or expired discount code" }
+  end
+else no discountCode
+  API --> Client: 200 OK { message, amount: baseAmount, session }
 end
 @enduml
 
 @startuml
-title GET /parking-lots/{lotId}/sessions
+title GET /parking-lots/{lotId}/sessions (Admin) with discount in response DTO
 
 actor Client
 participant API
 participant Auth
 participant Service
+participant DiscountService
 database Db
 
 Client -> API: GET /parking-lots/{lotId}/sessions
@@ -71,12 +86,15 @@ Db --> API: ParkingLot or null
 alt Lot not found
 API --> Client: 404 { error }
 else Lot exists
-API -> Service: GetAllAsync(lotId)
-Service -> Db: Query sessions by lotId
-Db --> Service: List<ParkingSession>
-Service --> API: sessions
-API -> API: CalculateAmount for each
-API --> Client: 200 OK [ { session, amount }, ... ]
+  API -> Service: GetAllAsync(lotId)
+  Service -> Db: Query sessions by lotId
+  Db --> Service: List<ParkingSession>
+  Service --> API: sessions
+  loop each session
+    API -> API: CalculateAmount(lot, session) => baseAmount
+    API -> API: Map to ParkingSessionResponseDto (include potential discount fields if used)
+  end
+  API --> Client: 200 OK [ { session, amount, discountCode?, discountApplied }, ... ]
 end
 @enduml
 
@@ -276,14 +294,15 @@ end
 @enduml
 
 @startuml
-title POST /api/payments
+title POST /api/payments (with optional discount code)
 
 actor Client
 participant API
 participant Auth
+participant DiscountService
 database Db
 
-Client -> API: POST /api/payments (PaymentCreateDto)
+Client -> API: POST /api/payments (PaymentCreateDto { ..., discountCode? })
 API -> Auth: Validate session token
 Auth --> API: Authorized (currentUser)
 API -> API: Check Admin/SuperAdmin OR currentUser.ID == dto.InitiatorId
@@ -291,25 +310,37 @@ API -> API: Check Admin/SuperAdmin OR currentUser.ID == dto.InitiatorId
 alt Forbidden
 API --> Client: 403
 else Allowed
-API -> Db: Find User(dto.InitiatorId)
-Db --> API: User or null
-
-alt Initiator missing
-API --> Client: 400 { error: "Initiator user not found" }
-else Exists
-API -> Db: Any payment with same Transaction?
-Db --> API: true/false
-
-alt Exists
-API --> Client: 409 { error: "Transaction already exists" }
-else Unique
-API -> Db: Insert Payment (CreatedAt=provided or UtcNow, ReservationId=optional)
-Db --> API: Created / DbUpdateException
-
-alt DbUpdateException
-API --> Client: 409 { error: "Database update error" }
-else OK
-API --> Client: 200 OK PaymentDto
+  API -> Db: Find User(dto.InitiatorId)
+  Db --> API: User or null
+  alt Initiator missing
+    API --> Client: 400 { error: "Initiator user not found" }
+  else Exists
+    API -> Db: Any payment with same Transaction?
+    Db --> API: true/false
+    alt Exists
+      API --> Client: 409 { error: "Transaction already exists" }
+    else Unique
+      alt discountCode provided
+        API -> DiscountService: ValidateAsync(code, dto.InitiatorId, now)
+        DiscountService -> Db: Lookup DiscountCode
+        Db --> DiscountService: DiscountCode or null
+        alt valid
+          DiscountService --> API: discount
+          API -> DiscountService: Apply(dto.Amount, discount)
+          DiscountService --> API: finalAmount
+          API -> Db: Insert Payment (Amount=finalAmount, DiscountCodeId, DiscountApplied)
+          Db --> API: Created
+          API --> Client: 200 OK PaymentDto { amount, discountCode, discountApplied }
+        else invalid
+          API --> Client: 400 { error: "Invalid or expired discount code" }
+        end
+      else no discountCode
+        API -> Db: Insert Payment (Amount=dto.Amount)
+        Db --> API: Created
+        API --> Client: 200 OK PaymentDto
+      end
+    end
+  end
 end
 @enduml
 
@@ -336,7 +367,7 @@ alt Forbidden
 API --> Client: 403
 else Allowed
 API -> Db: BillingInformations.Include(Payment.InitiatorUser).Where(Payment.InitiatorId == user.ID)
-Db --> API: List<BillingInformation]
+Db --> API: List<BillingInformation>
 
 alt None
 API --> Client: 200 OK [] // empty list
