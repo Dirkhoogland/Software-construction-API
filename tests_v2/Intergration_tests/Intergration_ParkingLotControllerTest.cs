@@ -14,7 +14,7 @@ namespace Intergration_tests
     public class Intergration_ParkingLotControllerTest
     {
         private readonly HttpClient _client;
-        
+
         public Intergration_ParkingLotControllerTest()
         {
             _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
@@ -37,8 +37,8 @@ namespace Intergration_tests
             var token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();
 
-            int userId = -1; 
-            
+            int userId = -1;
+
 
             if (loginJson.TryGetProperty("user_id", out var userIdProp))
             {
@@ -277,7 +277,7 @@ namespace Intergration_tests
             var created = await createResp.Content.ReadFromJsonAsync<JsonElement>();
             lotId = created.GetProperty("id").GetInt32();
 
-            
+
             using (var scope = _factory.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
