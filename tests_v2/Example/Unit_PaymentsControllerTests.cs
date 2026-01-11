@@ -204,7 +204,6 @@ namespace Example
                 Transaction = "tx-new",
                 Amount = reservation.Cost,       // must equal reservation.Cost
                 InitiatorId = initiator.ID,      // same user as reservation
-                CreatedAt = DateTimeOffset.UtcNow,
                 Completed = true,
                 Hash = "h-new",
                 ReservationId = reservation.ID   // valid reservation
@@ -213,10 +212,14 @@ namespace Example
             var result = await controller.Post(dto);
 
             var ok = Assert.IsType<OkObjectResult>(result);
-            var created = Assert.IsType<PaymentDto>(ok.Value);
+
+            var created = Assert.IsType<PaymentPostDto>(ok.Value);
             Assert.Equal("tx-new", created.Transaction);
             Assert.Equal(reservation.Cost, created.Amount);
             Assert.Equal(initiator.ID, created.InitiatorId);
+            Assert.Equal(reservation.ID, created.ReservationId);
+            Assert.True(created.Completed);
+            Assert.Equal("h-new", created.Hash);
 
             // ensure persisted
             var saved = ctx.Payments.SingleOrDefault(p => p.Transaction == "tx-new");

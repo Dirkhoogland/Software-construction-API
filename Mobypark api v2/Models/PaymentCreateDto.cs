@@ -22,9 +22,6 @@ namespace Mobypark_api_v2.Models
         [Required]
         public int ReservationId { get; set; }
 
-        // optional: allow client to provide created timestamp, otherwise server will set UTC now
-        public DateTimeOffset? CreatedAt { get; set; }
-
         // optional
         public bool? Completed { get; set; }
 

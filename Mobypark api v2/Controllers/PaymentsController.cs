@@ -134,8 +134,8 @@ namespace Mobypark_api_v2.Controllers
                 Amount = dto.Amount,
                 InitiatorId = dto.InitiatorId,
                 ReservationId = dto.ReservationId,
-                // set CreatedAt to provided value or server UTC now
-                CreatedAt = dto.CreatedAt ?? DateTimeOffset.UtcNow,
+                // set CreatedAt server-side (not client-controlled)
+                CreatedAt = DateTimeOffset.UtcNow,
                 Completed = dto.Completed ?? false,
                 Hash = dto.Hash
             };
@@ -154,7 +154,7 @@ namespace Mobypark_api_v2.Controllers
                 return Conflict(new { error = "Database update error" });
             }
 
-            var resultDto = new PaymentDto
+            var resultDto = new PaymentPostDto
             {
                 Id = payment.Id,
                 Transaction = payment.Transaction,
@@ -162,7 +162,6 @@ namespace Mobypark_api_v2.Controllers
                 InitiatorId = payment.InitiatorId,
                 ReservationId = payment.ReservationId,
                 InitiatorUsername = user.Username,
-                CreatedAt = payment.CreatedAt,
                 Completed = payment.Completed,
                 Hash = payment.Hash
             };

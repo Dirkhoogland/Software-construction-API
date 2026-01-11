@@ -292,7 +292,24 @@ namespace Mobypark_api_v2.Controllers
             discount.IsActive = false;
             await _db.SaveChangesAsync();
 
-            return Ok(discount);
+            return Ok(new { message = "Discount code has been deactivated" });
+        }
+
+        [HttpPost("{id:int}/activate")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> Activate(int id)
+        {
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser is null) return Unauthorized();
+            if (!IsAdmin(currentUser.Role)) return Forbid();
+
+            var discount = await _db.DiscountCodes.FindAsync(id);
+            if (discount is null) return NotFound(new { error = "Discount code not found" });
+
+            discount.IsActive = true;
+            await _db.SaveChangesAsync();
+
+            return Ok(new { message = "Discount code has been activated" });
         }
 
         // Helper for CreatedAtAction
