@@ -9,7 +9,7 @@ using Mobypark_api_v2.Data;
 using Xunit;
 using System.Threading.Tasks;
 
-namespace IntegrationTests.Billing
+namespace Intergration_tests
 {
     public sealed class BillingControllerTests : IClassFixture<CustomWebApplicationFactory>
     {

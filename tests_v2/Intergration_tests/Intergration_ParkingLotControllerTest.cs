@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models.Enums;
@@ -11,13 +12,19 @@ using Xunit;
 
 namespace Intergration_tests
 {
-    public class Intergration_ParkingLotControllerTest
+    public sealed class Intergration_ParkingLotControllerTest : IClassFixture<CustomWebApplicationFactory>
     {
         private readonly HttpClient _client;
+        private readonly CustomWebApplicationFactory _factory;
 
-        public Intergration_ParkingLotControllerTest()
+        public Intergration_ParkingLotControllerTest(CustomWebApplicationFactory factory)
         {
-            _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
+            var options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .Options;
+
+            _factory = factory;
+            _client = factory.CreateClient();
         }
         [Fact]
         public async Task ParkingLot_FullLifecycle_WorksCorrectly()
