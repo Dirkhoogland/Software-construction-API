@@ -1,0 +1,362 @@
+' Mobypark API v2 - Endpoint Sequence Diagrams (PlantUML)
+' Updated: januari 06, 2026
+
+@startuml
+title POST /parking-lots/{lotId}/sessions/start
+
+actor Client
+participant API
+participant Auth
+participant Service
+database Db
+
+Client -> API: POST /parking-lots/{lotId}/sessions/start { licensePlate }
+API -> Auth: Validate session token
+Auth --> API: Authorized (User identity)
+API -> Service: StartSessionAsync(lotId, plate, username)
+Service -> Db: Verify no active session for plate in lot
+Db --> Service: OK / Conflict
+Service -> Db: Insert ParkingSession (Started=now, Stopped=null, User=username)
+Db --> Service: Created
+Service --> API: ParkingSession
+API --> Client: 200 OK { "message": "Session started", parksession }
+
+alt Missing licensePlate or auth
+API --> Client: 400/401/409 error
+end
+@enduml
+
+@startuml
+title POST /parking-lots/{lotId}/sessions/stop
+
+actor Client
+participant API
+participant Auth
+participant Service
+database Db
+
+Client -> API: POST /parking-lots/{lotId}/sessions/stop { licensePlate }
+API -> Auth: Validate session token
+Auth --> API: Authorized
+API -> Service: StopSessionAsync(lotId, plate)
+Service -> Db: Find active session by lotId+plate
+Db --> Service: Session found
+Service -> Db: Update session.Stopped = now
+Db --> Service: Updated
+API -> Db: Find ParkingLot(lotId)
+Db --> API: ParkingLot
+API -> API: CalculateAmount(lot, session)
+API --> Client: 200 OK { "message": "Session stopped", amount, session }
+
+alt No active session / lot missing / auth error
+API --> Client: 404/401/409 error
+end
+@enduml
+
+@startuml
+title GET /parking-lots/{lotId}/sessions
+
+actor Client
+participant API
+participant Auth
+participant Service
+database Db
+
+Client -> API: GET /parking-lots/{lotId}/sessions
+API -> Auth: Validate token + Admin role
+Auth --> API: Authorized (Admin)
+API -> Db: Find ParkingLot(lotId)
+Db --> API: ParkingLot or null
+
+alt Lot not found
+API --> Client: 404 { error }
+else Lot exists
+API -> Service: GetAllAsync(lotId)
+Service -> Db: Query sessions by lotId
+Db --> Service: List<ParkingSession>
+Service --> API: sessions
+API -> API: CalculateAmount for each
+API --> Client: 200 OK [ { session, amount }, ... ]
+end
+@enduml
+
+@startuml
+title GET /parking-lots/{lotId}/sessions/{sessionId}
+
+actor Client
+participant API
+participant Auth
+participant Service
+database Db
+
+Client -> API: GET /parking-lots/{lotId}/sessions/{sessionId}
+API -> Auth: Validate session token
+Auth --> API: Authorized
+API -> Service: GetByIdAsync(lotId, sessionId)
+Service -> Db: Find session
+Db --> Service: Session or null
+
+alt Session not found
+API --> Client: 404 { error: "Session not found" }
+else Found
+API -> Db: Find ParkingLot(lotId)
+Db --> API: ParkingLot or null
+
+alt Lot not found
+API --> Client: 404 { error: "Parking lot not found" }
+else Lot found
+API -> API: CalculateAmount(lot, session)
+API --> Client: 200 OK { session, amount }
+end
+@enduml
+
+@startuml
+title DELETE /parking-lots/{lotId}/sessions/{sessionId}
+
+actor Client
+participant API
+participant Auth
+participant Service
+database Db
+
+Client -> API: DELETE /parking-lots/{lotId}/sessions/{sessionId}
+API -> Auth: Validate token + Admin role
+Auth --> API: Authorized (Admin)
+API -> Service: DeleteSessionAsync(lotId, sessionId)
+Service -> Db: Delete session if exists
+Db --> Service: true/false
+
+alt Deleted
+API --> Client: 200 OK { status: "Deleted" }
+else Not found
+API --> Client: 404 { error: "Session not found" }
+end
+@enduml
+
+@startuml
+title GET /parking-lots/sessions/me
+
+actor Client
+participant API
+participant Auth
+participant Service
+database Db
+
+Client -> API: GET /parking-lots/sessions/me
+API -> Auth: Validate session token
+Auth --> API: Authorized (currentUser.Username)
+API -> Service: GetAllFromUserSessionAsync(username)
+Service -> Db: Query ParkingSessions.Where(User == username)
+Db --> Service: List<ParkingSession>
+Service --> API: sessions
+API --> Client: 200 OK List<ParkingSession>
+
+alt Unauthorized
+API --> Client: 401
+end
+@enduml
+
+@startuml
+title POST /parking-lots
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: POST /parking-lots (CreateParkingLotDto)
+API -> Auth: Validate token + Admin role
+Auth --> API: Authorized (Admin)
+API -> API: Validate payload (name, location, capacity, tariffs)
+
+alt Invalid payload
+API --> Client: 400 { error }
+else Valid
+API -> Db: Insert ParkingLot
+Db --> API: Created (ID)
+API --> Client: 201 Created (CreatedAtAction, body: lot)
+end
+@enduml
+
+@startuml
+title PUT /parking-lots/{id}
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: PUT /parking-lots/{id} (UpdateParkingLotDto)
+API -> Auth: Validate token + Admin role
+Auth --> API: Authorized (Admin)
+API -> Db: Find ParkingLot(id)
+Db --> API: ParkingLot or null
+
+alt Not found
+API --> Client: 404 { error }
+else Found
+API -> API: Compute effective fields (skip defaults/zeros)
+API -> API: Validate invariants (capacity, available, tariff)
+
+alt Invalid effective values
+API --> Client: 400 { error }
+else Valid
+API -> Db: Update ParkingLot
+Db --> API: Updated
+API --> Client: 200 OK lot
+end
+@enduml
+
+@startuml
+title GET /parking-lots/{id}
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: GET /parking-lots/{id}
+API -> Auth: Validate session token
+Auth --> API: Authorized
+API -> Db: Find ParkingLot(id)
+Db --> API: ParkingLot or null
+
+alt Not found
+API --> Client: 404 { error }
+else Found
+API --> Client: 200 OK lot
+end
+@enduml
+
+@startuml
+title GET /api/payments/{id}
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: GET /api/payments/{id}
+API -> Auth: Validate session token
+Auth --> API: Authorized
+API -> Db: Include InitiatorUser; Find Payment(id)
+Db --> API: Payment or null
+
+alt Not found
+API --> Client: 404
+else Found
+API --> Client: 200 OK PaymentDto
+end
+@enduml
+
+@startuml
+title GET /api/payments/initiator/{initiatorId}
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: GET /api/payments/initiator/{initiatorId}
+API -> Auth: Validate session token
+Auth --> API: Authorized (currentUser)
+API -> API: Check Admin/SuperAdmin OR currentUser.ID == initiatorId
+
+alt Forbidden
+API --> Client: 403
+else Allowed
+API -> Db: Query Payments by initiatorId (Include InitiatorUser)
+Db --> API: List<Payment>
+
+alt None
+API --> Client: 404
+else Some
+API --> Client: 200 OK List<PaymentDto>
+end
+@enduml
+
+@startuml
+title POST /api/payments
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: POST /api/payments (PaymentCreateDto)
+API -> Auth: Validate session token
+Auth --> API: Authorized (currentUser)
+API -> API: Check Admin/SuperAdmin OR currentUser.ID == dto.InitiatorId
+
+alt Forbidden
+API --> Client: 403
+else Allowed
+API -> Db: Find User(dto.InitiatorId)
+Db --> API: User or null
+
+alt Initiator missing
+API --> Client: 400 { error: "Initiator user not found" }
+else Exists
+API -> Db: Any payment with same Transaction?
+Db --> API: true/false
+
+alt Exists
+API --> Client: 409 { error: "Transaction already exists" }
+else Unique
+API -> Db: Insert Payment (CreatedAt=provided or UtcNow, ReservationId=optional)
+Db --> API: Created / DbUpdateException
+
+alt DbUpdateException
+API --> Client: 409 { error: "Database update error" }
+else OK
+API --> Client: 200 OK PaymentDto
+end
+@enduml
+
+@startuml
+title GET /api/billing/user/{username}
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: GET /api/billing/user/{username}
+API -> Auth: Validate session token
+Auth --> API: Authorized (currentUser)
+API -> Db: Find User(username)
+Db --> API: User or null
+
+alt Not found
+API --> Client: 404 { error: "User not found" }
+else Found
+API -> API: Check Admin/SuperAdmin OR currentUser.Username == username
+
+alt Forbidden
+API --> Client: 403
+else Allowed
+API -> Db: BillingInformations.Include(Payment.InitiatorUser).Where(Payment.InitiatorId == user.ID)
+Db --> API: List<BillingInformation]
+
+alt None
+API --> Client: 200 OK [] // empty list
+else Some
+API --> Client: 200 OK List<BillingInfoDto]
+end
+@enduml
+
+@startuml
+title GET /api/billing
+
+actor Client
+participant API
+participant Auth
+database Db
+
+Client -> API: GET /api/billing
+API -> Auth: Validate token + Admin or SuperAdmin
+Auth --> API: Authorized (Admin/SuperAdmin)
+API -> Db: BillingInformations.Include(Payment.InitiatorUser).OrderBy(Id)
+Db --> API: List<BillingInformation]
+API --> Client: 200 OK List<BillingInfoDto]
+@enduml

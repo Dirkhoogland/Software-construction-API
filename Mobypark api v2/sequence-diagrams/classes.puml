@@ -9,7 +9,18 @@ skinparam shadowing false
 hide empty members
 
 package "Data" {
-  class AppDbContext
+  class AppDbContext {
+    + Users : DbSet<User>
+    + Sessions : DbSet<Session>
+    + Payments : DbSet<Payment>
+    + BillingInformations : DbSet<BillingInformation>
+    + ParkingSessions : DbSet<ParkingSession>
+    + Vehicles : DbSet<Vehicle>
+    + Reservations : DbSet<Reservation>
+    + ParkingLots : DbSet<ParkingLot>
+    + Refunds : DbSet<Refund>
+    + OnModelCreating(modelBuilder)
+  }
 }
 
 package "Models" {
@@ -39,6 +50,77 @@ package "Models" {
     +Tariff : decimal
     +DayTariff : decimal
     +IsDeleted : bool
+  enum Role {
+    Customer
+    Admin
+    SuperAdmin
+  }
+
+  class Payment {
+    + Id : long
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int?
+    + InitiatorUser : User
+    + ReservationId : int?
+    + CreatedAt : DateTimeOffset
+    + Completed : bool
+    + Hash : string
+    + BillingInformation : BillingInformation
+  }
+
+  class BillingInformation {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Date : DateTimeOffset
+    + Method : string
+    + Issuer : string
+    + Bank : string
+    + Payment : Payment
+  }
+
+  class ParkingLot {
+    + ID : int
+    + Name : string
+    + Location : string
+    + Capacity : int
+    + Available : int
+    + Reserved : int
+    + Tariff : decimal
+    + DayTariff : decimal
+    + Reservations : ICollection<Reservation>
+  }
+
+  class Vehicle {
+    + ID : int
+    + UserId : int
+    + LicensePlate : string
+    + Make : string
+    + Model : string
+    + Color : string
+    + Year : int
+    + CreatedAt : DateTime
+    + User : User
+  }
+
+  class Reservation {
+    + ID : int
+    + UserId : int
+    + ParkingLotId : int
+    + StartTime : DateTimeOffset
+    + EndTime : DateTimeOffset
+    + Status : Status
+    + CreatedAt : DateTime
+    + Cost : decimal
+    + User : User
+    + ParkingLot : ParkingLot
+  }
+
+  enum Status {
+    Pending
+    Confirmed
+    Cancelled
   }
 
   class ParkingSession {
@@ -167,6 +249,14 @@ package "Enums" {
     Reserved
     Confirmed
     Reverted
+  }
+
+  class Refund {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Reason : string
+    + CreatedAt : DateTimeOffset
   }
 }
 
