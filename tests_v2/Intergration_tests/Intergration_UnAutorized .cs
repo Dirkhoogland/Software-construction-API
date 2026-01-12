@@ -21,17 +21,6 @@ namespace Intergration_tests
     public class Intergration_UnAutorized
     {
         private readonly HttpClient _client;
-        // private readonly CustomWebApplicationFactory _factory;
-
-        // public intergration_UnAutorized(CustomWebApplicationFactory factory)
-        // {
-        //     var options = new DbContextOptionsBuilder<AppDbContext>()
-        //         .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-        //         .Options;
-
-        //     _factory = factory;
-        //     _client = factory.CreateClient();
-        // }
         public Intergration_UnAutorized()
         {
             _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };

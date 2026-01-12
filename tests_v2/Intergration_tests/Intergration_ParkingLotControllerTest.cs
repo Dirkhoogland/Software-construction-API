@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models.Enums;
@@ -11,13 +12,19 @@ using Xunit;
 
 namespace Intergration_tests
 {
-    public class Intergration_ParkingLotControllerTest
+    public sealed class Intergration_ParkingLotControllerTest : IClassFixture<CustomWebApplicationFactory>
     {
         private readonly HttpClient _client;
-        
-        public Intergration_ParkingLotControllerTest()
+        private readonly CustomWebApplicationFactory _factory;
+
+        public Intergration_ParkingLotControllerTest(CustomWebApplicationFactory factory)
         {
-            _client = new HttpClient { BaseAddress = new Uri("http://localhost:5151") };
+            var options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .Options;
+
+            _factory = factory;
+            _client = factory.CreateClient();
         }
         [Fact]
         public async Task ParkingLot_FullLifecycle_WorksCorrectly()
@@ -37,8 +44,8 @@ namespace Intergration_tests
             var token = loginJson.GetProperty("session_token").GetString()!;
             token.Should().NotBeNullOrWhiteSpace();
 
-            int userId = -1; 
-            
+            int userId = -1;
+
 
             if (loginJson.TryGetProperty("user_id", out var userIdProp))
             {
@@ -277,7 +284,7 @@ namespace Intergration_tests
             var created = await createResp.Content.ReadFromJsonAsync<JsonElement>();
             lotId = created.GetProperty("id").GetInt32();
 
-            
+
             using (var scope = _factory.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
