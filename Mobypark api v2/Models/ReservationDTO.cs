@@ -1,7 +1,9 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 namespace Mobypark_api_v2.Models
 {
+    [ExcludeFromCodeCoverage]
     public class ReservationDTO
     {
         public int ID { get; set; }
@@ -20,5 +22,9 @@ namespace Mobypark_api_v2.Models
         public DateTime CreatedAt { get; set; }
 
         public decimal Cost { get; set; }
+
+        public decimal? OriginalCost { get; set; }
+        public string? DiscountCode { get; set; }
+        public decimal DiscountAmount { get; set; }
     }
 }

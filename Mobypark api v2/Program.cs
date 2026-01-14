@@ -8,8 +8,8 @@ using Mobypark_api_v2.Models.Enums;
 using System.IO;
 using System.Text;
 using Mobypark_api_v2.Services.Security;
-
 using System.Text.Json.Serialization;
+using System.Diagnostics.CodeAnalysis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +61,7 @@ builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddScoped<IUserStore, UserStore>();
 builder.Services.AddScoped<ISessionStore, SessionStore>();
 builder.Services.AddScoped<IPriceCalculator, PriceCalculator>();
+builder.Services.AddScoped<IDiscountService, DiscountService>();
 // Add header-based authentication using Session-Token
 builder.Services.AddAuthentication(options =>
 {
@@ -114,6 +115,20 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var env = app.Environment;
+
+    // if(env.IsEnvironment("Testing"))
+    // {
+    //     db.Database.EnsureCreated();
+    // }
+    // else
+    // {
+    //     db.Database.Migrate();
+    // }
+    // if (!app.Environment.IsProduction())
+    // {
+    //    db.Database.Migrate();
+    // }
     //db.Database.Migrate();
 
     // SuperAdmin bootstrap (idempotent and production-safe)
@@ -232,5 +247,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.Run();
 
+[ExcludeFromCodeCoverage]
 // Required for integration tests using WebApplicationFactory<Program>
 public partial class Program { }

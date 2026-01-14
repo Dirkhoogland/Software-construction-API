@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models.Enums;
+using Mobypark_api_v2.Services;
 
 namespace Mobypark_api_v2.Controllers
 {
@@ -17,10 +18,12 @@ namespace Mobypark_api_v2.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly AppDbContext _db;
+        private readonly IDiscountService _discountService;
 
-        public PaymentsController(AppDbContext db)
+        public PaymentsController(AppDbContext db, IDiscountService discountService)
         {
             _db = db;
+            _discountService = discountService;
         }
 
         // GET api/payments/{id}  geeft het laatste payment terug met payment id
@@ -41,6 +44,7 @@ namespace Mobypark_api_v2.Controllers
                 Transaction = payment.Transaction,
                 Amount = payment.Amount,
                 InitiatorId = payment.InitiatorId,
+                ReservationId = payment.ReservationId,
                 InitiatorUsername = payment.InitiatorUser?.Username,
                 CreatedAt = payment.CreatedAt,
                 Completed = payment.Completed,
@@ -72,6 +76,7 @@ namespace Mobypark_api_v2.Controllers
                 Transaction = payment.Transaction,
                 Amount = payment.Amount,
                 InitiatorId = payment.InitiatorId,
+                ReservationId = payment.ReservationId,
                 InitiatorUsername = payment.InitiatorUser?.Username,
                 CreatedAt = payment.CreatedAt,
                 Completed = payment.Completed,
@@ -106,6 +111,18 @@ namespace Mobypark_api_v2.Controllers
             var user = await _db.Users.FindAsync(dto.InitiatorId);
             if (user is null) return BadRequest(new { error = "Initiator user not found" });
 
+            // make sure the reservation exists
+            var reservation = await _db.Reservations.FindAsync(dto.ReservationId);
+            if (reservation is null) return BadRequest(new { error = "Reservation not found" });
+
+            // Non-admins can only pay for their own reservation
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && reservation.UserId != currentUser.ID)
+                return Forbid();
+
+            // Basic tamper check: amount must match the reservation cost (after discount)
+            if (dto.Amount != reservation.Cost)
+                return UnprocessableEntity(new { error = "Payment amount must match reservation cost" });
+
             // optional: reject duplicate transaction early
             if (await _db.Payments.AnyAsync(p => p.Transaction == dto.Transaction))
                 return Conflict(new { error = "Transaction already exists" });
@@ -116,8 +133,9 @@ namespace Mobypark_api_v2.Controllers
                 Transaction = dto.Transaction,
                 Amount = dto.Amount,
                 InitiatorId = dto.InitiatorId,
-                // set CreatedAt to provided value or server UTC now
-                CreatedAt = dto.CreatedAt ?? DateTimeOffset.UtcNow,
+                ReservationId = dto.ReservationId,
+                // set CreatedAt server-side (not client-controlled)
+                CreatedAt = DateTimeOffset.UtcNow,
                 Completed = dto.Completed ?? false,
                 Hash = dto.Hash
             };
@@ -136,19 +154,93 @@ namespace Mobypark_api_v2.Controllers
                 return Conflict(new { error = "Database update error" });
             }
 
-            var resultDto = new PaymentDto
+            var resultDto = new PaymentPostDto
             {
                 Id = payment.Id,
                 Transaction = payment.Transaction,
                 Amount = payment.Amount,
                 InitiatorId = payment.InitiatorId,
+                ReservationId = payment.ReservationId,
                 InitiatorUsername = user.Username,
-                CreatedAt = payment.CreatedAt,
                 Completed = payment.Completed,
                 Hash = payment.Hash
             };
 
+            // Confirm reserved discount usage once payment is completed
+            if (payment.Completed)
+            {
+                await _discountService.ConfirmReservationDiscountAsync(payment.ReservationId);
+            }
+
             return Ok(resultDto);
+
+        }
+        [HttpGet("Refund/{transaction}")]
+        public async Task<IActionResult> GetRefund(string transaction)
+        {
+            Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
+
+            if (payment == null) { return NotFound("Payment not found"); }
+
+            Refund? refund = await _db.Refunds
+                .Include(r => r.Payment)
+                .FirstOrDefaultAsync(r => r.Payment == payment);
+
+            if (refund == null) { return NotFound("No refund for payment found"); }
+            return Ok(refund);
+        }
+        [HttpPost("Refund/{transaction}")]
+        public async Task<IActionResult> GiveRefund(string transaction)
+        {
+            Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
+
+            if (payment == null) { return NotFound("Payment not found"); }
+
+            Reservation? reservation = _db.Reservations.FirstOrDefault(r => r.ID == payment.ReservationId);
+
+            if (reservation == null) { return NotFound("Reservation of Payment not found, refund could not be validated"); }
+
+            DateTime currentTime = DateTime.Now;
+            DateTime ValidDate = currentTime.AddHours(24);
+            string subString = $"User has already cancelled the reservation.\n\nReservation:\n\n{reservation}";
+            if (reservation.StartTime < ValidDate) { return UnprocessableEntity($"A refund can only be requested up to 24 hours before the reservation starts."); }
+            if (reservation.Status == Status.Cancelled) { return Conflict($"{subString}"); }
+            if (reservation.Status == Status.CancelledAndRefunded)
+            {
+                Refund? readRefund = _db.Refunds
+                    .Include(r => r.Payment)
+                    .FirstOrDefault(r => r.Payment == payment);
+
+                if (readRefund == null) { return Conflict($"{subString}\n\nPayment:\n\nError:\ncould not retrieve refund info.\nAcording to Reservation status user should have received one."); }
+                return Conflict($"{subString}\n\nPayment:\n\n{readRefund}");
+            }
+            Status fallback = reservation.Status; // fallback incase refund fails
+            fallback = (Status)(int)fallback; // prefents refrence binding, 
+            try
+            {
+
+                if (payment.Completed == true)
+                {
+                    Refund refund = new Refund()
+                    {
+                        Payment = payment,
+                        RefundCreatedAt = DateTimeOffset.UtcNow,
+                    };
+                    reservation.Status = Status.CancelledAndRefunded;
+                    _db.Refunds.Add(refund);
+                    await _db.SaveChangesAsync();
+                    return Ok($"Reservation from User {reservation.UserId} cancelled and refunded\n\nRefund:\n\n" + refund);
+                }
+                reservation.Status = Status.Cancelled;
+                await _db.SaveChangesAsync();
+                return Ok($"Reservation from User {reservation.UserId} cancelled");
+            }
+            catch (Exception e)
+            {
+                reservation.Status = fallback;
+                Console.WriteLine($"Error:\n{e}");
+                return StatusCode(500, $"Error:\n{e}");
+            }
         }
     }
 }

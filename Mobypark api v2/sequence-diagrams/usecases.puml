@@ -1,0 +1,88 @@
+@startuml
+title Mobypark API v2 - Use Case Diagram
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor Customer as customer
+actor Admin as admin
+actor SuperAdmin as superadmin
+
+admin --|> customer
+superadmin --|> admin
+
+rectangle "Mobypark API v2" {
+
+  (Register) as UC_Register
+  (Login) as UC_Login
+  (Logout) as UC_Logout
+  (View Profile) as UC_ViewProfile
+  (Update Profile) as UC_UpdateProfile
+
+  (Browse Parking Lots) as UC_BrowseLots
+  (Create Reservation) as UC_CreateReservation
+  (Update Reservation) as UC_UpdateReservation
+  (View Reservation) as UC_ViewReservation
+
+  (Validate Discount Code) as UC_ValidateDiscount
+  (Apply Discount Code to Reservation) as UC_ApplyDiscount
+
+  (Create Payment) as UC_CreatePayment
+  (Request Refund) as UC_RequestRefund
+
+  (View Billing - My) as UC_ViewBillingMy
+  (View Billing - All) as UC_ViewBillingAll
+
+  (Manage Vehicles) as UC_ManageVehicles
+
+  (Start Parking Session) as UC_StartSession
+  (Stop Parking Session) as UC_StopSession
+  (View My Parking Sessions) as UC_ViewMySessions
+
+  (Manage Parking Lots) as UC_ManageLots
+  (Manage Discount Codes) as UC_ManageDiscounts
+  (View Parking Lot Vehicles) as UC_ViewLotVehicles
+  (View Parking Lot Check-ins) as UC_ViewLotCheckins
+  (View All Parking Sessions) as UC_ViewAllSessions
+  (Delete Parking Session) as UC_DeleteSession
+
+}
+
+' Customer capabilities
+customer --> UC_Register
+customer --> UC_Login
+customer --> UC_Logout
+customer --> UC_ViewProfile
+customer --> UC_UpdateProfile
+customer --> UC_BrowseLots
+customer --> UC_CreateReservation
+customer --> UC_UpdateReservation
+customer --> UC_ViewReservation
+customer --> UC_ValidateDiscount
+customer --> UC_CreatePayment
+customer --> UC_RequestRefund
+customer --> UC_ViewBillingMy
+customer --> UC_ManageVehicles
+customer --> UC_StartSession
+customer --> UC_StopSession
+customer --> UC_ViewMySessions
+
+' Discount integration
+UC_CreateReservation .> UC_ApplyDiscount : <<extend>>
+UC_UpdateReservation .> UC_ApplyDiscount : <<extend>>
+UC_ApplyDiscount .> UC_ValidateDiscount : <<include>>
+
+' Payment integration
+UC_CreatePayment .> UC_ApplyDiscount : <<include>>
+
+' Admin capabilities
+admin --> UC_ManageLots
+admin --> UC_ViewLotVehicles
+admin --> UC_ViewLotCheckins
+admin --> UC_ViewAllSessions
+admin --> UC_DeleteSession
+admin --> UC_ViewBillingAll
+admin --> UC_ManageDiscounts
+
+@enduml

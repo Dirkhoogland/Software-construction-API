@@ -1,0 +1,450 @@
+@startuml
+title Mobypark API v2 - C# Class Diagram
+
+' Note: this file is intended to compile as PlantUML.
+' Do not place non-PlantUML text after @enduml.
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+package "Data" {
+  class AppDbContext {
+    + Users : DbSet<User>
+    + Sessions : DbSet<Session>
+    + Payments : DbSet<Payment>
+    + BillingInformations : DbSet<BillingInformation>
+    + ParkingSessions : DbSet<ParkingSession>
+    + Vehicles : DbSet<Vehicle>
+    + Reservations : DbSet<Reservation>
+    + ParkingLots : DbSet<ParkingLot>
+    + Refunds : DbSet<Refund>
+    + OnModelCreating(modelBuilder)
+  }
+}
+
+package "Models" {
+  class User {
+    +ID : int
+    +Username : string
+    +Email : string
+    +Password : string
+    +Role : Role
+  }
+
+  class Session {
+    +Token : string
+    +Username : string
+    +Role : string
+    +Name : string
+    +DateTimeExp : DateTime
+  }
+
+  class ParkingLot {
+    +ID : int
+    +Name : string
+    +Location : string
+    +Capacity : int
+    +Available : int
+    +Reserved : int
+    +Tariff : decimal
+    +DayTariff : decimal
+    +IsDeleted : bool
+  enum Role {
+    Customer
+    Admin
+    SuperAdmin
+  }
+
+  class Payment {
+    + Id : long
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int?
+    + InitiatorUser : User
+    + ReservationId : int?
+    + CreatedAt : DateTimeOffset
+    + Completed : bool
+    + Hash : string
+    + BillingInformation : BillingInformation
+  }
+
+  class BillingInformation {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Date : DateTimeOffset
+    + Method : string
+    + Issuer : string
+    + Bank : string
+    + Payment : Payment
+  }
+
+  class ParkingLot {
+    + ID : int
+    + Name : string
+    + Location : string
+    + Capacity : int
+    + Available : int
+    + Reserved : int
+    + Tariff : decimal
+    + DayTariff : decimal
+    + Reservations : ICollection<Reservation>
+  }
+
+  class Vehicle {
+    + ID : int
+    + UserId : int
+    + LicensePlate : string
+    + Make : string
+    + Model : string
+    + Color : string
+    + Year : int
+    + CreatedAt : DateTime
+    + User : User
+  }
+
+  class Reservation {
+    + ID : int
+    + UserId : int
+    + ParkingLotId : int
+    + StartTime : DateTimeOffset
+    + EndTime : DateTimeOffset
+    + Status : Status
+    + CreatedAt : DateTime
+    + Cost : decimal
+    + User : User
+    + ParkingLot : ParkingLot
+  }
+
+  enum Status {
+    Pending
+    Confirmed
+    Cancelled
+  }
+
+  class ParkingSession {
+    +Id : int
+    +ParkingLotId : int
+    +LicensePlate : string
+    +User : string
+    +Started : DateTime
+    +Stopped : DateTime?
+  }
+
+  class Vehicle {
+    +ID : int
+    +UserId : int
+    +LicensePlate : string
+    +Make : string?
+    +Model : string?
+    +Color : string?
+    +Year : int?
+    +CreatedAt : DateTime
+  }
+
+  class Reservation {
+    +ID : int
+    +UserId : int
+    +ParkingLotId : int
+    +StartTime : DateTimeOffset
+    +EndTime : DateTimeOffset
+    +Status : Status
+    +CreatedAt : DateTime
+    +Cost : decimal
+    +OriginalCost : decimal?
+    +DiscountCodeId : int?
+    +DiscountAmount : decimal
+  }
+
+  class Payment {
+    +Id : long
+    +Transaction : string
+    +Amount : decimal
+    +InitiatorId : int?
+    +ReservationId : int
+    +CreatedAt : DateTimeOffset
+    +Completed : bool
+    +Hash : string?
+  }
+
+  class BillingInformation {
+    +Id : long
+    +PaymentId : long
+    +Amount : decimal
+    +Date : DateTimeOffset
+    +Method : string?
+    +Issuer : string?
+    +Bank : string?
+  }
+
+  class Refund {
+    +Id : long
+    +PaymentId : long
+    +RefundCreatedAt : DateTimeOffset
+  }
+
+  class DiscountCode {
+    +Id : int
+    +Code : string
+    +Type : DiscountType
+    +Value : decimal
+    +ValidFrom : DateTimeOffset
+    +ValidTo : DateTimeOffset?
+    +IsActive : bool
+    +MaxTotalUses : int?
+    +MaxUsesPerUser : int?
+    +DailyWindowStart : TimeSpan?
+    +DailyWindowEnd : TimeSpan?
+    +TotalUses : int
+    +TotalDiscountedAmount : decimal
+    +CreatedAt : DateTimeOffset
+    +CreatedByUserId : int?
+  }
+
+  class DiscountUsage {
+    +Id : long
+    +DiscountCodeId : int
+    +UserId : int
+    +ReservationId : int
+    +UsedAt : DateTimeOffset
+    +OriginalAmount : decimal
+    +DiscountAmount : decimal
+    +FinalAmount : decimal
+    +Status : DiscountUsageStatus
+    +ConfirmedAt : DateTimeOffset?
+  }
+
+  class DiscountCodeAllowedUser {
+    +DiscountCodeId : int
+    +UserId : int
+  }
+
+  class DiscountCodeParkingLot {
+    +DiscountCodeId : int
+    +ParkingLotId : int
+  }
+}
+
+package "Enums" {
+  enum Role {
+    SuperAdmin
+    Admin
+    Customer
+  }
+
+  enum Status {
+    Confirmed
+    Pending
+    Cancelled
+    CancelledAndRefunded
+  }
+
+  enum DiscountType {
+    Percentage
+    FixedAmount
+  }
+
+  enum DiscountUsageStatus {
+    Reserved
+    Confirmed
+    Reverted
+  }
+
+  class Refund {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Reason : string
+    + CreatedAt : DateTimeOffset
+  }
+}
+
+package "Services" {
+  interface IPriceCalculator
+  class PriceCalculator
+  class PriceResult <<record>>
+
+  interface IDiscountService
+  class DiscountService
+  class DiscountValidationResult <<record>>
+
+  class ParkingSessionService
+
+  class AuthService
+  class InMemorySession
+}
+
+package "Stores" {
+  interface IUserStore
+  class UserStore
+
+  interface ISessionStore
+  class SessionStore
+}
+
+package "Security" {
+  interface IPasswordHasher
+  class BcryptPasswordHasher
+  class SessionTokenAuthenticationHandler
+}
+
+package "Controllers" {
+  class AuthController
+  class ParkingLotsController
+  class ParkingSessionsController
+  class ReservationController
+  class PaymentsController
+  class BillingController
+  class VehicleController
+  class DiscountCodesController
+}
+
+' ----------------------
+' Model relationships (from FK + EF configuration)
+' ----------------------
+
+User "1" ||--o{ Payment : initiates (InitiatorId, nullable)
+Reservation "1" ||--o{ Payment : is paid by (ReservationId)
+Payment "1" ||-- "0..1" BillingInformation : has billing info (PaymentId)
+Payment "1" ||-- "0..1" Refund : may have refund (PaymentId)
+
+User "1" ||--o{ Vehicle : owns (UserId)
+
+User "1" ||--o{ Reservation : makes (UserId)
+ParkingLot "1" ||--o{ Reservation : for lot (ParkingLotId)
+
+ParkingLot "1" ||--o{ ParkingSession : hosts sessions (ParkingLotId)
+
+DiscountCode "1" ||--o{ Reservation : applies to (DiscountCodeId, optional)
+DiscountCode "1" ||--o{ DiscountUsage : usage log (DiscountCodeId)
+User "1" ||--o{ DiscountUsage : uses (UserId)
+Reservation "1" ||--o{ DiscountUsage : has usage record (ReservationId)
+
+DiscountCode "1" ||--o{ DiscountCodeAllowedUser : restricts allowed users
+User "1" ||--o{ DiscountCodeAllowedUser : is allowed
+
+DiscountCode "1" ||--o{ DiscountCodeParkingLot : restricts allowed lots
+ParkingLot "1" ||--o{ DiscountCodeParkingLot : is allowed
+
+' ----------------------
+' Service relationships
+' ----------------------
+
+IPriceCalculator <|.. PriceCalculator
+IDiscountService <|.. DiscountService
+
+UserStore ..> AppDbContext
+SessionStore ..> AppDbContext
+ParkingSessionService ..> AppDbContext
+DiscountService ..> AppDbContext
+AuthService ..> AppDbContext
+
+IPasswordHasher <|.. BcryptPasswordHasher
+SessionTokenAuthenticationHandler ..> ISessionStore
+SessionTokenAuthenticationHandler ..> IUserStore
+
+' ----------------------
+' Controller dependencies (constructor injection)
+' ----------------------
+
+AuthController ..> IPasswordHasher
+AuthController ..> IUserStore
+AuthController ..> ISessionStore
+
+ParkingLotsController ..> AppDbContext
+ParkingSessionsController ..> ParkingSessionService
+ParkingSessionsController ..> AppDbContext
+
+ReservationController ..> AppDbContext
+ReservationController ..> IPriceCalculator
+ReservationController ..> IDiscountService
+
+PaymentsController ..> AppDbContext
+PaymentsController ..> IDiscountService
+
+BillingController ..> AppDbContext
+VehicleController ..> AppDbContext
+
+DiscountCodesController ..> AppDbContext
+DiscountCodesController ..> IDiscountService
+DiscountCodesController ..> IPriceCalculator
+
+@enduml
+�	/login retourneert een sessietoken en de rol van de gebruiker; vervolgrequests vereisen Session-Token in de header.
+�	Autorisatie gebruikt Claims (Name, Role) en/of een DB-lookup van de huidige gebruiker.
+�	Policy �Authenticated� vereist een geldige geauthenticeerde gebruiker; sommige acties vereisen expliciet rollen via [Authorize(Roles=�)].
+
+Permissies per domein en endpoint Parking lots
+�	POST /parking-lots (aanmaken)
+�	Alleen Admin (via [Authorize(Roles = "Admin")]); caller moet geauthenticeerd zijn.
+�	PUT /parking-lots/{id} (wijzigen)
+�	Alleen Admin.
+�	GET /parking-lots/{id} (ophalen)
+�	Auth vereist (controller [Authorize]); elke geauthenticeerde gebruiker kan lezen.
+
+Parking sessions
+�	Routes onder /parking-lots/{lotId}/sessions (controller [Authorize]).
+�	Start: POST /parking-lots/{lotId}/sessions/start
+�	Geauthenticeerde gebruikers mogen een sessie starten; service controleert dubbele actieve sessies voor hetzelfde kenteken.
+�	Stop: POST /parking-lots/{lotId}/sessions/stop
+�	Geauthenticeerde gebruikers stoppen hun eigen sessie; bedrag wordt berekend op basis van tarieven van het parkeerterrein.
+�	Lijst: GET /parking-lots/{lotId}/sessions
+�	Volledige inzage doorgaans alleen voor Admin; niet-admins zien meestal alleen eigen sessies.
+�	Detail: GET /parking-lots/{lotId}/sessions/{sessionId}
+�	Auth vereist; toegang beperkt tot eigenaar, tenzij Admin.
+�	Verwijderen: DELETE /parking-lots/{lotId}/sessions/{sessionId}
+�	Alleen Admin.
+
+Payments
+�	Controller: /api/payments (controller [Authorize]).
+�	GET /api/payments/{id}
+�	Auth vereist; iedere geauthenticeerde gebruiker kan een betaling op id bekijken.
+�	GET /api/payments/initiator/{initiatorId}
+�	Toegestaan als caller Admin/SuperAdmin is OF wanneer caller.ID == initiatorId; anders Forbid.
+�	POST /api/payments
+�	Toegestaan als caller Admin/SuperAdmin is OF wanneer caller.ID == dto.InitiatorId; anders Forbid.
+�	Valideert bestaan van initiator en unieke Transaction.
+
+Billing
+�	Controller: /api/billing (controller [Authorize]).
+�	GET /api/billing/user/{username}
+�	Toegestaan voor Admin/SuperAdmin OF wanneer caller.Username == username; anders Forbid.
+�	GET /api/billing
+�	Alleen Admin of SuperAdmin.
+
+Reservations
+�	Controller: /api/reservation (controller [Authorize]).
+�	GET /api/reservation/{id}
+�	Auth vereist; alleen Admin/SuperAdmin of eigenaar mag bekijken.
+�	GET /api/reservation/ReservationsByUserId/{userId}
+�	Alleen Admin/SuperAdmin of dezelfde gebruiker (caller.ID == userId).
+�	POST /api/reservation
+�	Alleen Admin/SuperAdmin of dezelfde gebruiker (caller.ID == dto.UserId).
+�	PUT /api/reservation/{id}
+�	Alleen Admin/SuperAdmin of eigenaar.
+�	Wijziging van UserId (overdragen) is alleen voor Admin/SuperAdmin.
+�	DELETE /api/reservation/{id}
+�	Alleen Admin/SuperAdmin of eigenaar.
+
+Registratie en profiel
+�	POST /register
+�	Publiek; standaardrol Customer.
+�	Aanmaken van Admin vereist een geauthenticeerde Admin/SuperAdmin.
+�	Aanmaken van SuperAdmin via deze endpoint is verboden.
+�	POST /login
+�	Publiek; retourneert sessietoken en rol.
+�	GET /logout
+�	Vereist Session-Token; ongeldig maakt de sessie.
+�	GET/PUT /profile
+�	Auth vereist; werkt op de huidige gebruiker, met validaties voor gebruikersnaam/wachtwoord.
+
+Hulpmethodes
+�	RoleHelpers.IsAdmin: true voor Admin of SuperAdmin.
+�	RoleHelpers.IsSuperAdmin: true voor SuperAdmin.
+�	RoleHelpers.IsCustomer: true voor Customer.
+
+Notities
+�	Sommige controllers gebruiken [Authorize(Roles="Admin")] voor compile-time rolafdwinging; andere controllers doen runtime rolchecks via de huidige gebruiker uit de database.
+�	SuperAdmin-bootstrapping: via env vars SUPERADMIN_EMAIL en SUPERADMIN_PASSWORD bij startup; ontbreekt dit en bestaat er geen SuperAdmin, dan start de app zonder en logt een waarschuwing.
+�	Tests attacheren claims direct om identiteit/rol te simuleren voor controlleracties.

@@ -1,0 +1,187 @@
+@startuml
+title Mobypark API v2 - Database Model (ER Diagram)
+
+hide methods
+hide stereotypes
+skinparam shadowing false
+skinparam linetype ortho
+
+' Tables reflect DbSets in AppDbContext + EF Core relationships.
+
+entity "Users" as users {
+  *ID : int <<PK>>
+  --
+  Username : string
+  Email : string
+  Password : string
+  Role : string
+}
+
+entity "Sessions" as sessions {
+  *Token : string <<PK>>
+  --
+  Username : string
+  Role : string
+  Name : string
+  DateTimeExp : datetime
+}
+
+entity "ParkingLots" as parkingLots {
+  *ID : int <<PK>>
+  --
+  Name : string
+  Location : string
+  Capacity : int
+  Available : int
+  Reserved : int
+  Tariff : decimal
+  DayTariff : decimal
+  IsDeleted : bool
+}
+
+entity "ParkingSessions" as parkingSessions {
+  *Id : int <<PK>>
+  --
+  ParkingLotId : int <<FK>>
+  LicensePlate : string
+  User : string
+  Started : datetime
+  Stopped : datetime?
+}
+
+entity "Vehicles" as vehicles {
+  *ID : int <<PK>>
+  --
+  UserId : int <<FK>>
+  LicensePlate : string
+  Make : string?
+  Model : string?
+  Color : string?
+  Year : int?
+  CreatedAt : datetime
+}
+
+entity "Reservations" as reservations {
+  *ID : int <<PK>>
+  --
+  UserId : int <<FK>>
+  ParkingLotId : int <<FK>>
+  StartTime : datetimeoffset
+  EndTime : datetimeoffset
+  Status : string
+  CreatedAt : datetime
+  Cost : decimal
+  OriginalCost : decimal?
+  DiscountCodeId : int? <<FK>>
+  DiscountAmount : decimal
+}
+
+entity "Payments" as payments {
+  *Id : long <<PK>>
+  --
+  Transaction : string
+  Amount : decimal
+  InitiatorId : int? <<FK>>
+  ReservationId : int <<FK>>
+  CreatedAt : datetimeoffset
+  Completed : bool
+  Hash : string?
+}
+
+entity "BillingInformations" as billingInfos {
+  *Id : long <<PK>>
+  --
+  PaymentId : long <<FK, UNIQUE>>
+  Amount : decimal
+  Date : datetimeoffset
+  Method : string?
+  Issuer : string?
+  Bank : string?
+}
+
+entity "Refunds" as refunds {
+  *Id : long <<PK>>
+  --
+  PaymentId : long <<FK>>
+  RefundCreatedAt : datetimeoffset
+}
+
+entity "DiscountCodes" as discountCodes {
+  *Id : int <<PK>>
+  --
+  Code : string <<UNIQUE>>
+  Type : int
+  Value : decimal
+  ValidFrom : datetimeoffset
+  ValidTo : datetimeoffset?
+  IsActive : bool
+  MaxTotalUses : int?
+  MaxUsesPerUser : int?
+  DailyWindowStart : timespan?
+  DailyWindowEnd : timespan?
+  TotalUses : int
+  TotalDiscountedAmount : decimal
+  CreatedAt : datetimeoffset
+  CreatedByUserId : int?
+}
+
+entity "DiscountUsages" as discountUsages {
+  *Id : long <<PK>>
+  --
+  DiscountCodeId : int <<FK>>
+  UserId : int <<FK>>
+  ReservationId : int <<FK>>
+  UsedAt : datetimeoffset
+  OriginalAmount : decimal
+  DiscountAmount : decimal
+  FinalAmount : decimal
+  Status : int
+  ConfirmedAt : datetimeoffset?
+}
+
+entity "DiscountCodeAllowedUsers" as dcAllowedUsers {
+  *DiscountCodeId : int <<PK, FK>>
+  *UserId : int <<PK, FK>>
+}
+
+entity "DiscountCodeParkingLots" as dcParkingLots {
+  *DiscountCodeId : int <<PK, FK>>
+  *ParkingLotId : int <<PK, FK>>
+}
+
+' ----------------------
+' Relationships (crow's foot)
+' ----------------------
+
+users ||--o{ reservations : "UserId"
+parkingLots ||--o{ reservations : "ParkingLotId"
+
+users ||--o{ vehicles : "UserId"
+
+parkingLots ||--o{ parkingSessions : "ParkingLotId"
+
+users ||--o{ payments : "InitiatorId (nullable)"
+reservations ||--o{ payments : "ReservationId"
+
+payments ||--|| billingInfos : "PaymentId (1:1)"
+payments ||--o| refunds : "PaymentId"
+
+' Discount code on reservation is optional
+
+discountCodes ||--o{ reservations : "DiscountCodeId (optional)"
+
+' Usage log
+
+discountCodes ||--o{ discountUsages : "DiscountCodeId"
+users ||--o{ discountUsages : "UserId"
+reservations ||--o{ discountUsages : "ReservationId"
+
+' Restriction join tables
+
+discountCodes ||--o{ dcAllowedUsers : "DiscountCodeId"
+users ||--o{ dcAllowedUsers : "UserId"
+
+discountCodes ||--o{ dcParkingLots : "DiscountCodeId"
+parkingLots ||--o{ dcParkingLots : "ParkingLotId"
+
+@enduml

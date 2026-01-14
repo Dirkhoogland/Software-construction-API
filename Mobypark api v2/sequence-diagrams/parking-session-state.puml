@@ -1,0 +1,12 @@
+@startuml
+title ParkingSession - State Diagram (Mobypark API v2)
+
+skinparam shadowing false
+
+' ParkingSession is "active" while Stopped is null.
+
+[*] --> Active : start session
+Active --> Stopped : stop session
+Stopped --> [*]
+
+@enduml

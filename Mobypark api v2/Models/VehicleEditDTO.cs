@@ -3,20 +3,12 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.InteropServices;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Mobypark_api_v2.Models
 {
-    public class NewVehicleDTO
-    {
-        public int UserId { get; set; }
-        // Navigation property
-
-        public string LicensePlate { get; set; } = string.Empty;
-        public string? Make { get; set; }
-        public string? Model { get; set; }
-        public string? Color { get; set; }
-        public int? Year { get; set; }
-    }
+    
+    [ExcludeFromCodeCoverage]
     public class VehicleEditDTO
     {
         public int ID { get; set; }

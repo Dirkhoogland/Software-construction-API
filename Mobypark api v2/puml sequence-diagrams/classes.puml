@@ -1,0 +1,366 @@
+' Mobypark API v2 - Class Diagram (PlantUML)
+' Updated: januari 06, 2026
+
+@startuml
+title Solution Class Diagram
+
+skinparam classAttributeIconSize 0
+
+package "Data" {
+  class AppDbContext {
+    + Users : DbSet<User>
+    + Sessions : DbSet<Session>
+    + Payments : DbSet<Payment>
+    + BillingInformations : DbSet<BillingInformation>
+    + ParkingSessions : DbSet<ParkingSession>
+    + Vehicles : DbSet<Vehicle>
+    + Reservations : DbSet<Reservation>
+    + ParkingLots : DbSet<ParkingLot>
+    + Refunds : DbSet<Refund>
+    + DiscountCodes : DbSet<DiscountCode>
+    + OnModelCreating(modelBuilder)
+  }
+}
+
+package "Models" {
+  class User {
+    + ID : int
+    + Username : string
+    + Email : string
+    + Password : string
+    + Role : Role
+    + Payments : ICollection<Payment>
+    + Reservations : ICollection<Reservation>
+  }
+
+  enum Role {
+    Customer
+    Admin
+    SuperAdmin
+  }
+
+  class Payment {
+    + Id : long
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int?
+    + InitiatorUser : User
+    + ReservationId : int?
+    + DiscountCodeId : long?
+    + DiscountApplied : decimal
+    + CreatedAt : DateTimeOffset
+    + Completed : bool
+    + Hash : string
+    + BillingInformation : BillingInformation
+    + DiscountCode : DiscountCode
+  }
+
+  class BillingInformation {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Date : DateTimeOffset
+    + Method : string
+    + Issuer : string
+    + Bank : string
+    + Payment : Payment
+  }
+
+  class ParkingLot {
+    + ID : int
+    + Name : string
+    + Location : string
+    + Capacity : int
+    + Available : int
+    + Reserved : int
+    + Tariff : decimal
+    + DayTariff : decimal
+    + Reservations : ICollection<Reservation>
+  }
+
+  class Vehicle {
+    + ID : int
+    + UserId : int
+    + LicensePlate : string
+    + Make : string
+    + Model : string
+    + Color : string
+    + Year : int
+    + CreatedAt : DateTime
+    + User : User
+  }
+
+  class Reservation {
+    + ID : int
+    + UserId : int
+    + ParkingLotId : int
+    + StartTime : DateTimeOffset
+    + EndTime : DateTimeOffset
+    + Status : Status
+    + CreatedAt : DateTime
+    + Cost : decimal
+    + DiscountCodeId : long?
+    + DiscountApplied : decimal
+    + User : User
+    + ParkingLot : ParkingLot
+    + DiscountCode : DiscountCode
+  }
+
+  enum Status {
+    Pending
+    Confirmed
+    Cancelled
+  }
+
+  class ParkingSession {
+    + Id : int
+    + ParkingLotId : int
+    + LicensePlate : string
+    + User : string
+    + Started : DateTime
+    + Stopped : DateTime?
+  }
+
+  ' Legacy/other session type referenced by DbContext
+  class Session {
+    ' Properties not shown in provided context
+  }
+
+  class Refund {
+    + Id : long
+    + PaymentId : long
+    + Amount : decimal
+    + Reason : string
+    + CreatedAt : DateTimeOffset
+  }
+
+  class DiscountCode {
+    + Id : long
+    + Code : string
+    + Percentage : decimal?
+    + FixedAmount : decimal?
+    + StartsAt : DateTimeOffset?
+    + EndsAt : DateTimeOffset?
+    + MaxUses : int?
+    + TimesUsed : int
+    + Active : bool
+    + AppliesToReservation : bool
+    + AppliesToPayment : bool
+    + CreatedAt : DateTimeOffset
+  }
+}
+
+package "Services" {
+  class ParkingSessionService {
+    + StartSessionAsync(lotId:int, plate:string, username:string) : Task<ParkingSession>
+    + StopSessionAsync(lotId:int, plate:string) : Task<ParkingSession>
+    + GetAllAsync(lotId:int) : Task<List<ParkingSession>>
+    + GetByIdAsync(lotId:int, sessionId:int) : Task<ParkingSession?>
+    + DeleteSessionAsync(lotId:int, sessionId:int) : Task<bool>
+    + GetAllFromUserSessionAsync(username:string) : Task<IEnumerable<ParkingSession>>
+  }
+
+  class PriceCalculator {
+    + Calculate(lot:ParkingLot, startedUtc:DateTime, endedUtc:DateTime?) : PriceResult
+  }
+
+  class PriceResult {
+    + FinalPrice : decimal
+    + BillableHours : int
+    + BillableDays : int
+    + Duration : TimeSpan
+    + IsFreeByGrace : bool
+  }
+
+  class DiscountService {
+    + ValidateAsync(code:string, userId:int?, now:DateTimeOffset) : Task<DiscountCode?>
+    + Apply(amount:decimal, discount:DiscountCode) : decimal
+    + IncrementUsageAsync(discountId:long) : Task
+  }
+}
+
+package "Controllers" {
+  class ParkingLotsController {
+    + CreateParkingLot(dto:CreateParkingLotDto) : Task<IActionResult>
+    + UpdateParkingLot(id:int, dto:UpdateParkingLotDto) : Task<IActionResult>
+    + GetParkingLot(id:int) : Task<IActionResult>
+  }
+
+  class PaymentsController {
+    + Get(id:long) : Task<IActionResult>
+    + GetByInitiatorId(initiatorId:int) : Task<IActionResult>
+    + Post(dto:PaymentCreateDto) : Task<IActionResult>
+  }
+
+  class BillingController {
+    + GetByUsername(username:string) : Task<IActionResult>
+    + GetAll() : Task<IActionResult>
+  }
+
+  class ReservationController {
+    + Get(id:int) : Task<IActionResult>
+    + ReservationsByUserId(userId:int) : Task<IActionResult>
+    + Post(dto:Reservation) : Task<IActionResult>
+    + Put(id:int, dto:Reservation) : Task<IActionResult>
+    + Delete(id:int) : Task<IActionResult>
+  }
+
+  class ParkingSessionsController {
+    + StartSession(lotId:int, request:StartSessionRequest) : Task<IActionResult>
+    + StopSession(lotId:int, request:StopSessionDto) : Task<IActionResult>
+    + GetSessions(lotId:int) : Task<IActionResult>
+    + GetSession(lotId:int, sessionId:int) : Task<IActionResult>
+    + DeleteSession(lotId:int, sessionId:int) : Task<IActionResult>
+    + GetAllFromUserSession() : Task<IActionResult>
+    - CalculateAmount(lot:ParkingLot, session:ParkingSession) : decimal
+  }
+
+  class CreateParkingLotDto {
+    + Name : string
+    + Location : string
+    + Capacity : int
+    + Available : int
+    + Reserved : int
+    + Tariff : decimal
+    + DayTariff : decimal
+  }
+
+  class UpdateParkingLotDto {
+    + Name : string?
+    + Location : string?
+    + Capacity : int?
+    + Available : int?
+    + Reserved : int?
+    + Tariff : decimal?
+    + DayTariff : decimal?
+  }
+
+  class PaymentCreateDto {
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int
+    + CreatedAt : DateTimeOffset?
+    + Completed : bool?
+    + Hash : string
+    + DiscountCode : string?
+  }
+
+  class PaymentDto {
+    + Id : long
+    + Transaction : string
+    + Amount : decimal
+    + InitiatorId : int
+    + InitiatorUsername : string
+    + CreatedAt : DateTimeOffset
+    + Completed : bool
+    + Hash : string
+    + DiscountCode : string?
+    + DiscountApplied : decimal
+  }
+
+  class BillingInfoDto {
+    + Id : long
+    + PaymentId : long
+    + Transaction : string
+    + Amount : decimal
+    + Date : DateTimeOffset
+    + Method : string
+    + Issuer : string
+    + Bank : string
+    + InitiatorId : int
+    + InitiatorUsername : string
+  }
+
+  class StartSessionRequest {
+    + LicensePlate : string
+  }
+
+  class StopSessionDto {
+    + LicensePlate : string
+    + DiscountCode : string?
+  }
+
+  class ParkingSessionResponseDto {
+    + Session : ParkingSession
+    + Amount : decimal
+    + DiscountCode : string?
+    + DiscountApplied : decimal
+  }
+
+  class CurrentUser {
+    + Username : string
+    + Role : string
+  }
+
+  class VehicleDTO {
+    + ID : int
+    + UserId : int
+    + LicensePlate : string
+    + Make : string
+    + Model : string
+    + Color : string
+    + Year : int
+  }
+}
+
+' Relationships (as per EF configuration)
+User "1" o-- "0..*" Payment : InitiatorUser\nInitiatorId (optional)\nSetNull
+Payment "1" o-- "1" BillingInformation : one-to-one\nCascade
+User "1" o-- "0..*" Reservation : Cascade
+ParkingLot "1" o-- "0..*" Reservation : Restrict
+
+' ParkingSession references ParkingLot via ParkingLotId (no nav specified here)
+ParkingLot "1" o-- "0..*" ParkingSession : via ParkingLotId
+
+' Vehicle belongs to User
+User "1" o-- "0..*" Vehicle : Cascade
+
+' Payments can optionally reference a Reservation
+Payment "1" o-- "0..*" Reservation : via ReservationId (optional)
+
+' Optional discount associations
+DiscountCode "1" o-- "0..*" Payment : via DiscountCodeId (optional)
+DiscountCode "1" o-- "0..*" Reservation : via DiscountCodeId (optional)
+
+' Controllers and services depend on DbContext/services
+AppDbContext ..> User
+AppDbContext ..> Payment
+AppDbContext ..> BillingInformation
+AppDbContext ..> ParkingSession
+AppDbContext ..> Vehicle
+AppDbContext ..> Reservation
+AppDbContext ..> ParkingLot
+AppDbContext ..> Refund
+AppDbContext ..> DiscountCode
+AppDbContext ..> Session
+
+ParkingSessionsController ..> ParkingSessionService
+ParkingSessionsController ..> AppDbContext
+ParkingLotsController ..> AppDbContext
+PaymentsController ..> AppDbContext
+BillingController ..> AppDbContext
+ReservationController ..> AppDbContext
+@enduml
+
+Rollen
+•	SuperAdmin
+•	Enum: Role.SuperAdmin
+•	Hoogste privileges; mag alle Admin-acties uitvoeren.
+•	Kan niet via de publieke endpoint /register worden aangemaakt; alleen via omgevingsvariabelen bij startup of via database-promotie.
+•	Admin
+•	Enum: Role.Admin
+•	Beheerdersrol met verhoogde rechten.
+•	Kan via /register worden aangemaakt, maar alleen door een reeds geauthenticeerde Admin/SuperAdmin.
+•	Customer
+•	Enum: Role.Customer
+•	Standaardrol voor publieke registratie en normale eindgebruikers.
+
+Authenticatie
+•	Header-gebaseerde authenticatie via Session-Token.
+•	/login retourneert een sessietoken en de rol van de gebruiker; vervolgrequests vereisen Session-Token in de header.
+•	Autorisatie gebruikt Claims (Name, Role) en/of een DB-lookup van de huidige gebruiker.
+•	Policy “Authenticated” vereist een geldige geauthenticeerde gebruiker; sommige acties vereisen expliciet rollen via [Authorize(Roles=…)].
+
+Permissies per domein en endpoint
+•	Kortingscodes/DiscountCodes beheren: doorgaans Admin/SuperAdmin.
+•	Toepassing van discount codes: toegestaan voor geauthenticeerde gebruikers conform endpointregels hierboven.

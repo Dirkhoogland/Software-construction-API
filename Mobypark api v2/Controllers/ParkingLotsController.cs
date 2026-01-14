@@ -114,6 +114,145 @@ namespace Mobypark_api_v2.Controllers
             if (lot == null) return NotFound(new { error = "Parking lot not found" });
             return Ok(lot);
         }
+
+        // GET /parking-lots/{id}/vehicles
+        // Admin-only overview of all vehicles associated with a parking lot (via sessions history)
+        [HttpGet("{id:int}/vehicles")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult GetVehiclesForParkingLot(int id)
+        {
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
+
+            var lot = _context.ParkingLots.FirstOrDefault(pl => pl.ID == id);
+            if (lot == null) return NotFound(new { error = "Parking lot not found" });
+
+            // find license plates that have sessions in this lot
+            var plates = _context.ParkingSessions
+                .Where(s => s.ParkingLotId == id)
+                .Select(s => s.LicensePlate)
+                .Distinct()
+                .ToList();
+
+            // Vehicles that match those plates
+            var vehicles = _context.Vehicles
+                .Where(v => plates.Contains(v.LicensePlate))
+                .Select(v => new VehicleOverviewDto
+                {
+                    LicensePlate = v.LicensePlate,
+                    Make = v.Make,
+                    Model = v.Model,
+                    Color = v.Color,
+                    Year = v.Year,
+                    RegisteredAt = v.CreatedAt
+                })
+                .ToList();
+
+            return Ok(new { parkingLotId = id, count = vehicles.Count, vehicles });
+        }
+
+        // GET /parking-lots/{id}/checkins?page={page}&pageSize={pageSize}
+        // Admin-only overview of check-in activities (ParkingSessions) with pagination
+        [HttpGet("{id:int}/checkins")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult GetCheckInsForParkingLot(int id, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        {
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
+
+            var lot = _context.ParkingLots.FirstOrDefault(pl => pl.ID == id);
+            if (lot == null) return NotFound(new { error = "Parking lot not found" });
+
+            if (page <= 0) page = 1;
+            if (pageSize <= 0) pageSize = 20;
+            const int maxPageSize = 100;
+            pageSize = Math.Min(pageSize, maxPageSize);
+
+            var query = _context.ParkingSessions
+                .Where(s => s.ParkingLotId == id)
+                .OrderByDescending(s => s.Started);
+
+            var total = query.Count();
+            var items = query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(s => new CheckInOverviewDto
+                {
+                    LicensePlate = s.LicensePlate,
+                    Started = s.Started,
+                    Stopped = s.Stopped
+                })
+                .ToList();
+
+            var result = new
+            {
+                parkingLotId = id,
+                page,
+                pageSize,
+                total,
+                totalPages = (int)Math.Ceiling(total / (double)pageSize),
+                items
+            };
+
+            return Ok(result);
+        }
+
+        // DELETE /parking-lots/{id}
+        // Soft delete: only ADMIN allowed; enforce integrity checks
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> SoftDeleteParkingLot(int id)
+        {
+            var username = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
+
+            var lot = await _context.ParkingLots.FindAsync(id);
+            if (lot == null) return NotFound(new { error = "Parking lot not found" });
+
+            if (lot.IsDeleted)
+            {
+                // Already deleted; idempotent OK
+                return Ok(new { message = $"Parkeerplaats {id} is al gedeactiveerd." });
+            }
+
+            // Controle 1: Actieve of toekomstige reserveringen gekoppeld aan deze parkeerplaats
+            var now = DateTimeOffset.UtcNow;
+            var activeStatuses = new[] { Status.Pending, Status.Confirmed };
+            // SQLite provider has limited translation for DateTimeOffset comparisons.
+            // Filter status and lot in DB, then apply EndTime comparison in memory.
+            var hasBlockingReservations = _context.Reservations
+                .Where(r => r.ParkingLotId == id)
+                .Where(r => activeStatuses.Contains(r.Status))
+                .AsEnumerable()
+                .Any(r => r.EndTime >= now);
+
+            if (hasBlockingReservations)
+            {
+                return Conflict(new
+                {
+                    code = "RESERVATIONS_ACTIVE",
+                    message = "Soft delete geweigerd: er zijn actieve of toekomstige reserveringen voor deze parkeerplaats."
+                });
+            }
+
+            // Controle 2: Onvoltooide/openstaande sessies als proxy voor betalingen (geen directe koppeling naar Payment)
+            var hasOpenSessions = _context.ParkingSessions.Any(s => s.ParkingLotId == id && s.Stopped == null);
+            if (hasOpenSessions)
+            {
+                return Conflict(new
+                {
+                    code = "PAYMENTS_OPEN",
+                    message = "Soft delete geweigerd: er zijn openstaande parkeer sessies die mogelijk betalingen vereisen."
+                });
+            }
+
+            // Voer soft delete uit
+            lot.IsDeleted = true;
+            _context.ParkingLots.Update(lot);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = $"Parkeerplaats {id} succesvol gedeactiveerd." });
+        }
     }
 
     public class CreateParkingLotDto
@@ -137,5 +276,22 @@ namespace Mobypark_api_v2.Controllers
         public int? Reserved { get; set; }
         public decimal? Tariff { get; set; }
         public decimal? DayTariff { get; set; }
+    }
+
+    public class VehicleOverviewDto
+    {
+        public string LicensePlate { get; set; } = string.Empty;
+        public string? Make { get; set; }
+        public string? Model { get; set; }
+        public string? Color { get; set; }
+        public int? Year { get; set; }
+        public DateTime RegisteredAt { get; set; }
+    }
+
+    public class CheckInOverviewDto
+    {
+        public string LicensePlate { get; set; } = string.Empty;
+        public DateTime Started { get; set; }
+        public DateTime? Stopped { get; set; }
     }
 }

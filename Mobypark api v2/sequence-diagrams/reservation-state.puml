@@ -1,0 +1,24 @@
+@startuml
+title Reservation - State Diagram (Mobypark API v2)
+
+skinparam shadowing false
+
+' Based on Models/Enums/Status.cs and controllers that mutate reservation.Status.
+
+[*] --> Pending : reservation created
+
+' Reservation stays pending until the system/business confirms it.
+' (No explicit "confirm" endpoint found in controllers; seeding uses Confirmed.)
+Pending --> Confirmed : confirm (business/admin/system)
+
+' Refund endpoint can cancel reservations
+Pending --> Cancelled : cancel without refund
+Confirmed --> Cancelled : cancel without refund
+
+Pending --> CancelledAndRefunded : cancel + refund (payment completed)
+Confirmed --> CancelledAndRefunded : cancel + refund (payment completed)
+
+Cancelled --> [*]
+CancelledAndRefunded --> [*]
+
+@enduml

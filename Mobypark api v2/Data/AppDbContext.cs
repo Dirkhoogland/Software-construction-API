@@ -22,7 +22,13 @@ namespace Mobypark_api_v2.Data
         public DbSet<Vehicle> Vehicles { get; set; } = null!;
         public DbSet<Reservation> Reservations { get; set; } = null!;
 
+        // Discount/coupon system
+        public DbSet<DiscountCode> DiscountCodes { get; set; } = null!;
+        public DbSet<DiscountUsage> DiscountUsages { get; set; } = null!;
+        public DbSet<DiscountCodeParkingLot> DiscountCodeParkingLots { get; set; } = null!;
+        public DbSet<DiscountCodeAllowedUser> DiscountCodeAllowedUsers { get; set; } = null!;
         public DbSet<ParkingLot> ParkingLots { get; set; }
+        public DbSet<Refund> Refunds { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -125,31 +131,203 @@ namespace Mobypark_api_v2.Data
                     .WithMany(u => u.Reservations)
                     .HasForeignKey(r => r.ParkingLotId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                // Optional discount code relationship
+                b.HasOne(r => r.DiscountCode)
+                    .WithMany()
+                    .HasForeignKey(r => r.DiscountCodeId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ----------------------
+            // DiscountCode Configuration
+            // ----------------------
+            modelBuilder.Entity<DiscountCode>(b =>
+            {
+                b.HasKey(d => d.Id);
+                b.HasIndex(d => d.Code).IsUnique();
+                b.Property(d => d.Code).HasMaxLength(64).IsRequired();
+                b.Property(d => d.Value).HasPrecision(18, 2);
+                b.Property(d => d.TotalDiscountedAmount).HasPrecision(18, 2);
+
+                // Store TimeSpan? as ticks for SQLite
+                b.Property(d => d.DailyWindowStart).HasConversion(
+                    v => v.HasValue ? v.Value.Ticks : (long?)null,
+                    v => v.HasValue ? TimeSpan.FromTicks(v.Value) : (TimeSpan?)null);
+
+                b.Property(d => d.DailyWindowEnd).HasConversion(
+                    v => v.HasValue ? v.Value.Ticks : (long?)null,
+                    v => v.HasValue ? TimeSpan.FromTicks(v.Value) : (TimeSpan?)null);
+
+            });
+
+            modelBuilder.Entity<DiscountUsage>(b =>
+            {
+                b.HasKey(u => u.Id);
+                b.HasIndex(u => new { u.DiscountCodeId, u.ReservationId }).IsUnique();
+                b.Property(u => u.OriginalAmount).HasPrecision(18, 2);
+                b.Property(u => u.DiscountAmount).HasPrecision(18, 2);
+                b.Property(u => u.FinalAmount).HasPrecision(18, 2);
+
+                b.HasOne(u => u.DiscountCode)
+                    .WithMany(d => d.Usages)
+                    .HasForeignKey(u => u.DiscountCodeId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne(u => u.User)
+                    .WithMany()
+                    .HasForeignKey(u => u.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne(u => u.Reservation)
+                    .WithMany()
+                    .HasForeignKey(u => u.ReservationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<DiscountCodeParkingLot>(b =>
+            {
+                b.HasKey(x => new { x.DiscountCodeId, x.ParkingLotId });
+            });
+
+            modelBuilder.Entity<DiscountCodeAllowedUser>(b =>
+            {
+                b.HasKey(x => new { x.DiscountCodeId, x.UserId });
             });
 
             // ----------------------
             // Data seeding
             // ----------------------
 
-            var hasher = new BcryptPasswordHasher();
+            // var hasher = new BcryptPasswordHasher();
 
             // Seed Users (dev/demo)
             modelBuilder.Entity<User>().HasData(
                 new User
                 {
                     ID = 1,
-                    Username = "alice",
-                    Email = "alice@example.com",
-                    Password = hasher.Hash("password"), // Password is "password"
-                    Role = Role.Customer
+                    Username = "Admin",
+                    Email = "admin@example.com",
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
+                    Role = Role.Admin
                 },
                 new User
                 {
                     ID = 2,
+                    Username = "alice",
+                    Email = "alice@example.com",
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", // Password is "password"
+                    Role = Role.Customer
+                },
+                new User
+                {
+                    ID = 3,
                     Username = "bob",
                     Email = "bob@example.com",
-                    Password = hasher.Hash("password"), // Password is "password"
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG", // Password is "password"
                     Role = Role.Customer
+                },
+                new User
+                {
+                    ID = 4,
+                    Username = "SuperMario",
+                    Email = "Mario@example.com",
+                    Password = "$2b$12$awJ4a2dN8LUijC/PiQ5F5.WoLxlBVevnrx/bMeRg60akMlUdSTiSG",
+                    Role = Role.Customer
+                }
+            );
+
+            // ----------------------
+            // Reservations seed
+            // ----------------------
+            modelBuilder.Entity<Reservation>().HasData(
+                new Reservation
+                {
+                    ID = 1,
+                    UserId = 1,
+                    ParkingLotId = 1,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 08, 00, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 12, 00, 00, TimeSpan.Zero),
+                    Status = Status.Confirmed,
+                    CreatedAt = new DateTime(2025, 10, 17, 08, 00, 00, DateTimeKind.Utc),
+                    Cost = 10.50m
+                },
+                new Reservation
+                {
+                    ID = 2,
+                    UserId = 1,
+                    ParkingLotId = 1,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 09, 00, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 13, 00, 00, TimeSpan.Zero),
+                    Status = Status.Confirmed,
+                    CreatedAt = new DateTime(2025, 10, 17, 09, 00, 00, DateTimeKind.Utc),
+                    Cost = 25.00m
+                },
+                new Reservation
+                {
+                    ID = 3,
+                    UserId = 1,
+                    ParkingLotId = 2,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 10, 00, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 14, 30, 00, TimeSpan.Zero),
+                    Status = Status.Confirmed,
+                    CreatedAt = new DateTime(2025, 10, 17, 10, 00, 00, DateTimeKind.Utc),
+                    Cost = 100.99m
+                },
+                new Reservation
+                {
+                    ID = 4,
+                    UserId = 1,
+                    ParkingLotId = 1,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 11, 00, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 15, 45, 00, TimeSpan.Zero),
+                    Status = Status.Pending,
+                    CreatedAt = new DateTime(2025, 10, 17, 11, 00, 00, DateTimeKind.Utc),
+                    Cost = 5.00m
+                },
+                new Reservation
+                {
+                    ID = 5,
+                    UserId = 2,
+                    ParkingLotId = 2,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 08, 15, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 12, 30, 00, TimeSpan.Zero),
+                    Status = Status.Confirmed,
+                    CreatedAt = new DateTime(2025, 10, 17, 08, 15, 00, DateTimeKind.Utc),
+                    Cost = 12.75m
+                },
+                new Reservation
+                {
+                    ID = 6,
+                    UserId = 2,
+                    ParkingLotId = 3,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 09, 30, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 14, 15, 00, TimeSpan.Zero),
+                    Status = Status.Pending,
+                    CreatedAt = new DateTime(2025, 10, 17, 09, 30, 00, DateTimeKind.Utc),
+                    Cost = 42.00m
+                },
+                new Reservation
+                {
+                    ID = 7,
+                    UserId = 2,
+                    ParkingLotId = 1,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 10, 45, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 15, 20, 00, TimeSpan.Zero),
+                    Status = Status.Confirmed,
+                    CreatedAt = new DateTime(2025, 10, 17, 10, 45, 00, DateTimeKind.Utc),
+                    Cost = 7.20m
+                },
+                new Reservation
+                {
+                    ID = 8,
+                    UserId = 2,
+                    ParkingLotId = 2,
+                    StartTime = new DateTimeOffset(2025, 10, 17, 11, 50, 00, TimeSpan.Zero),
+                    EndTime = new DateTimeOffset(2025, 10, 17, 16, 30, 00, TimeSpan.Zero),
+                    Status = Status.Pending,
+                    CreatedAt = new DateTime(2025, 10, 17, 11, 50, 00, DateTimeKind.Utc),
+                    Cost = 250.00m
                 }
             );
 
@@ -161,6 +339,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-alice-001",
                     Amount = 10.50m,
                     InitiatorId = 1,
+                    ReservationId = 1,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 08, 00, 00, TimeSpan.Zero),
                     Completed = false,
                     Hash = "hash-alice-001"
@@ -171,6 +350,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-alice-002",
                     Amount = 25.00m,
                     InitiatorId = 1,
+                    ReservationId = 2,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 09, 15, 00, TimeSpan.Zero),
                     Completed = true,
                     Hash = "hash-alice-002"
@@ -181,6 +361,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-alice-003",
                     Amount = 100.99m,
                     InitiatorId = 1,
+                    ReservationId = 3,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 10, 30, 00, TimeSpan.Zero),
                     Completed = true,
                     Hash = "hash-alice-003"
@@ -191,6 +372,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-alice-004",
                     Amount = 5.00m,
                     InitiatorId = 1,
+                    ReservationId = 4,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 11, 45, 00, TimeSpan.Zero),
                     Completed = false,
                     Hash = "hash-alice-004"
@@ -201,6 +383,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-bob-001",
                     Amount = 12.75m,
                     InitiatorId = 2,
+                    ReservationId = 5,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 08, 30, 00, TimeSpan.Zero),
                     Completed = true,
                     Hash = "hash-bob-001"
@@ -211,6 +394,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-bob-002",
                     Amount = 42.00m,
                     InitiatorId = 2,
+                    ReservationId = 6,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 09, 45, 00, TimeSpan.Zero),
                     Completed = false,
                     Hash = "hash-bob-002"
@@ -221,6 +405,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-bob-003",
                     Amount = 7.20m,
                     InitiatorId = 2,
+                    ReservationId = 7,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 10, 50, 00, TimeSpan.Zero),
                     Completed = true,
                     Hash = "hash-bob-003"
@@ -231,6 +416,7 @@ namespace Mobypark_api_v2.Data
                     Transaction = "tx-bob-004",
                     Amount = 250.00m,
                     InitiatorId = 2,
+                    ReservationId = 8,
                     CreatedAt = new DateTimeOffset(2025, 10, 17, 12, 00, 00, TimeSpan.Zero),
                     Completed = false,
                     Hash = "hash-bob-004"

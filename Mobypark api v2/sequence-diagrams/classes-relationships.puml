@@ -1,0 +1,149 @@
+@startuml
+title Mobypark API v2 - Class Diagram (Relationship Types)
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+package "Data" {
+  class AppDbContext
+}
+
+package "Models" {
+  class User
+  class Session
+  class ParkingLot
+  class ParkingSession
+  class Vehicle
+  class Reservation
+  class Payment
+  class BillingInformation
+  class Refund
+
+  class DiscountCode
+  class DiscountUsage
+  class DiscountCodeAllowedUser
+  class DiscountCodeParkingLot
+}
+
+package "Enums" {
+  enum Role
+  enum Status
+  enum DiscountType
+  enum DiscountUsageStatus
+}
+
+package "Services" {
+  interface IPriceCalculator
+  class PriceCalculator
+  class ParkingSessionService
+
+  interface IDiscountService
+  class DiscountService
+
+  class AuthService
+}
+
+package "Stores" {
+  interface IUserStore
+  class UserStore
+  interface ISessionStore
+  class SessionStore
+}
+
+package "Security" {
+  interface IPasswordHasher
+  class BcryptPasswordHasher
+  class SessionTokenAuthenticationHandler
+}
+
+package "Controllers" {
+  class AuthController
+  class ParkingLotsController
+  class ParkingSessionsController
+  class ReservationController
+  class PaymentsController
+  class BillingController
+  class VehicleController
+  class DiscountCodesController
+}
+
+' ----------------------
+' UML relationship types
+' ----------------------
+
+' Generalization / Inheritance (solid line with hollow triangle)
+' (No major class inheritance in this project besides framework base types, omitted.)
+
+' Realization / Interface implementation (dashed line with hollow triangle)
+IPriceCalculator <|.. PriceCalculator : realizes
+IDiscountService <|.. DiscountService : realizes
+IUserStore <|.. UserStore : realizes
+ISessionStore <|.. SessionStore : realizes
+IPasswordHasher <|.. BcryptPasswordHasher : realizes
+
+' Composition (filled diamond) - strong ownership
+Payment *-- BillingInformation : 1..1 billing info
+Payment *-- Refund : 0..1 refund record
+
+' Aggregation (open diamond) - weaker ownership / reference
+User o-- "0..*" Payment : initiates (InitiatorId)
+User o-- "0..*" Reservation : makes (UserId)
+ParkingLot o-- "0..*" Reservation : for lot (ParkingLotId)
+ParkingLot o-- "0..*" ParkingSession : hosts sessions (ParkingLotId)
+User o-- "0..*" Vehicle : owns (UserId)
+
+' Association (solid line arrow) - navigable reference / FK
+Reservation --> DiscountCode : optional (DiscountCodeId)
+Payment --> Reservation : pays for (ReservationId)
+DiscountUsage --> DiscountCode : (DiscountCodeId)
+DiscountUsage --> Reservation : (ReservationId)
+DiscountUsage --> User : (UserId)
+DiscountCodeAllowedUser --> DiscountCode : (DiscountCodeId)
+DiscountCodeAllowedUser --> User : (UserId)
+DiscountCodeParkingLot --> DiscountCode : (DiscountCodeId)
+DiscountCodeParkingLot --> ParkingLot : (ParkingLotId)
+
+' Dependency (dashed arrow) - uses
+AppDbContext ..> User
+AppDbContext ..> Session
+AppDbContext ..> Payment
+AppDbContext ..> BillingInformation
+AppDbContext ..> Refund
+AppDbContext ..> Vehicle
+AppDbContext ..> ParkingLot
+AppDbContext ..> ParkingSession
+AppDbContext ..> Reservation
+AppDbContext ..> DiscountCode
+AppDbContext ..> DiscountUsage
+AppDbContext ..> DiscountCodeAllowedUser
+AppDbContext ..> DiscountCodeParkingLot
+
+UserStore ..> AppDbContext : queries/persists
+SessionStore ..> AppDbContext : queries/persists
+ParkingSessionService ..> AppDbContext : queries/persists
+DiscountService ..> AppDbContext : queries/persists
+AuthService ..> AppDbContext : queries
+
+SessionTokenAuthenticationHandler ..> ISessionStore : validates
+SessionTokenAuthenticationHandler ..> IUserStore : loads user
+
+AuthController ..> IPasswordHasher
+AuthController ..> IUserStore
+AuthController ..> ISessionStore
+
+ParkingLotsController ..> AppDbContext
+ParkingSessionsController ..> ParkingSessionService
+ParkingSessionsController ..> AppDbContext
+ReservationController ..> AppDbContext
+ReservationController ..> IPriceCalculator
+ReservationController ..> IDiscountService
+PaymentsController ..> AppDbContext
+PaymentsController ..> IDiscountService
+BillingController ..> AppDbContext
+VehicleController ..> AppDbContext
+DiscountCodesController ..> AppDbContext
+DiscountCodesController ..> IDiscountService
+DiscountCodesController ..> IPriceCalculator
+
+@enduml
