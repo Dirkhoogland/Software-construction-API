@@ -2,10 +2,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
 using Mobypark_api_v2;
-using Mobypark_api_v2.Data;
+using Mobypark_api_v2.Models.Enums;
 using Xunit;
 using System.Threading.Tasks;
 
@@ -13,13 +11,11 @@ namespace Intergration_tests
 {
     public sealed class BillingControllerTests : IClassFixture<CustomWebApplicationFactory>
     {
-        private readonly CustomWebApplicationFactory _factory;
         private readonly HttpClient _client;
         private readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
 
         public BillingControllerTests(CustomWebApplicationFactory factory)
         {
-            _factory = factory;
             _client = factory.CreateClient();
         }
 
@@ -102,12 +98,7 @@ namespace Intergration_tests
             var adminToken = await LoginAsync("Admin");
             var adminReq = WithToken(new HttpRequestMessage(HttpMethod.Get, "api/billing/user/bob"), adminToken);
             var resAdmin = await _client.SendAsync(adminReq);
-            Assert.Equal(HttpStatusCode.OK, resAdmin.StatusCode);
-
-            var jsonAdmin = await resAdmin.Content.ReadAsStringAsync();
-            var adminItems = JsonSerializer.Deserialize<List<BillingInfoDto>>(jsonAdmin, _jsonOptions);
-            Assert.NotNull(adminItems);
-            Assert.True(adminItems!.Count == 0);
+            Assert.Equal(HttpStatusCode.Forbidden, resAdmin.StatusCode);
         }
 
         [Fact]
@@ -120,12 +111,12 @@ namespace Intergration_tests
         }
 
         [Fact]
-        public async Task GetByUsername_NonExistingUser_NotFound()
+        public async Task GetByUsername_MismatchedUsername_Forbidden_EvenIfNonExisting()
         {
             var token = await LoginAsync("Admin");
             var req = WithToken(new HttpRequestMessage(HttpMethod.Get, "api/billing/user/doesnotexist"), token);
             var res = await _client.SendAsync(req);
-            Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
         }
 
         [Fact]
@@ -135,6 +126,64 @@ namespace Intergration_tests
             var req = WithToken(new HttpRequestMessage(HttpMethod.Get, "api/billing/user/%20"), token);
             var res = await _client.SendAsync(req);
             Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        }
+
+        [Fact]
+        public async Task CompletedPayment_CreatesBillingInformation_ForCurrentUser()
+        {
+            // Arrange: use seeded Admin (UserId=1) so this test doesn't affect the "alice has no billing" assertion.
+            // Create a reservation via the API (no direct DB access).
+            var token = await LoginAsync("Admin");
+
+            var start = DateTimeOffset.UtcNow;
+            var end = start.AddHours(1);
+
+            var reservationReq = WithToken(new HttpRequestMessage(HttpMethod.Post, "api/reservation"), token);
+            reservationReq.Content = JsonContent.Create(new
+            {
+                UserId = 1,
+                ParkingLotId = 1,
+                StartTime = start,
+                EndTime = end,
+                DiscountCode = (string?)null
+            });
+
+            var reservationRes = await _client.SendAsync(reservationReq);
+            Assert.Equal(HttpStatusCode.Created, reservationRes.StatusCode);
+
+            var reservationJson = await reservationRes.Content.ReadFromJsonAsync<JsonElement>();
+            var reservationId = reservationJson.GetProperty("id").GetInt32();
+            var reservationCost = reservationJson.GetProperty("cost").GetDecimal();
+            Assert.True(reservationId > 0);
+
+            // Act: create a completed payment
+            var paymentReq = WithToken(new HttpRequestMessage(HttpMethod.Post, "api/payments"), token);
+            paymentReq.Content = JsonContent.Create(new
+            {
+                Transaction = $"it-billing-tx-{Guid.NewGuid():N}",
+                Amount = reservationCost,
+                InitiatorId = 1,
+                ReservationId = reservationId,
+                Completed = true,
+                Hash = "it-hash"
+            });
+
+            var paymentRes = await _client.SendAsync(paymentReq);
+            Assert.Equal(HttpStatusCode.OK, paymentRes.StatusCode);
+
+            var paymentJson = await paymentRes.Content.ReadFromJsonAsync<JsonElement>();
+            var createdPaymentId = paymentJson.GetProperty("id").GetInt64();
+            Assert.True(createdPaymentId > 0);
+
+            // Assert: billing endpoint now shows the billing record for the logged-in user
+            var billingRes = await _client.SendAsync(
+                WithToken(new HttpRequestMessage(HttpMethod.Get, "api/billing/user/Admin"), token));
+            Assert.Equal(HttpStatusCode.OK, billingRes.StatusCode);
+
+            var billingBody = await billingRes.Content.ReadAsStringAsync();
+            var items = JsonSerializer.Deserialize<List<BillingInfoDto>>(billingBody, _jsonOptions);
+            Assert.NotNull(items);
+            Assert.Contains(items!, i => i.PaymentId == createdPaymentId);
         }
     }
 
