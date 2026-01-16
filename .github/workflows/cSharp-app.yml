@@ -2,9 +2,11 @@ name: .NET CI
 
 on:
   push:
+
     branches: [ "Development", "main"]
   pull_request:
     branches: [ "Development", "main"]
+
 
 jobs:
   build:
@@ -20,18 +22,18 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: "8.0.x"
 
       - name: Remove corrupted build folders
         run: |
           rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
           rm -rf "./tests_v2/Example/obj" "./tests_v2/Example/bin"
-      
+
       - name: Clean projects
         run: |
-            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
-            dotnet clean "./tests_v2/Example/Example.csproj"
-          
+          dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
+          dotnet clean "./tests_v2/Example/Example.csproj"
+
       - name: Clear NuGet cache
         run: dotnet nuget locals all --clear
 
@@ -42,7 +44,7 @@ jobs:
       - name: Build
         run: dotnet build  --no-restore --verbosity minimal
         working-directory: ./Mobypark api v2
-        
+
       - name: Run tests
         run: dotnet test --no-build --verbosity normal
         working-directory: ./Mobypark api v2
@@ -61,8 +63,8 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '8.0.x'
-          
+          dotnet-version: "8.0.x"
+
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
@@ -75,11 +77,11 @@ jobs:
         run: |
           rm -rf "./Mobypark api v2/obj" "./Mobypark api v2/bin"
           rm -rf "./tests_v2/Example/obj" "./tests_v2/Example/bin"
-      
+
       - name: Clean projects
         run: |
-            dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
-            dotnet clean "./tests_v2/Example/Example.csproj"
+          dotnet clean "./Mobypark api v2/Mobypark api v2.csproj"
+          dotnet clean "./tests_v2/Example/Example.csproj"
       - name: Clear NuGet cache
         run: dotnet nuget locals all --clear
 
@@ -89,15 +91,15 @@ jobs:
 
       - name: Build tests
         run: dotnet build --configuration Release
-        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
+        working-directory: ./tests_v2/Example # this directory was used for testing workflow, rename this to diffrent dir if you want.
 
       - name: Run all tests
         run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
-        working-directory: ./tests_v2/Example  # this directory was used for testing workflow, rename this to diffrent dir if you want.
+        working-directory: ./tests_v2/Example # this directory was used for testing workflow, rename this to diffrent dir if you want.
         continue-on-error: false
 
       - name: Upload test results
-        if: always()  # Upload even if tests fail
+        if: always() # Upload even if tests fail
         uses: actions/upload-artifact@v4
         with:
           name: test-results-unit
@@ -120,7 +122,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: "8.0.x"
 
       - name: Cache NuGet packages
         uses: actions/cache@v4
@@ -138,8 +140,8 @@ jobs:
       - name: Restore dependencie for test
         run: dotnet restore
         working-directory: ./tests_v2/Intergration_tests
-        
-      - name: Restore dependencie for API  
+
+      - name: Restore dependencie for API
         run: dotnet restore
         working-directory: ./Mobypark api v2
 
@@ -156,7 +158,7 @@ jobs:
           dotnet ef migrations add GitHubMigration
           sleep 5
           dotnet ef database update
-          
+
       - name: Start API
         run: |
           cd "./Mobypark api v2"
@@ -210,7 +212,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: "8.0.x"
 
       - name: Restore Example test project
         run: dotnet restore ./tests_v2/Example/Example.csproj
@@ -341,7 +343,7 @@ jobs:
               for name, pct in rows:
                   f.write(f"| {name} | {pct:.2f}% |\n")
           PY
-       
+
   python_api:
     runs-on: ubuntu-latest
     steps:
@@ -351,7 +353,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install Python dependencies (if present)
         run: |

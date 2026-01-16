@@ -32,37 +32,31 @@ namespace Mobypark_api_v2.Controllers
             if (string.IsNullOrWhiteSpace(username))
                 return BadRequest(new { error = "Username is required" });
 
-            // 1) kijkt of de user bestaat en zo niet geeft een duidelijke error terug
-            var user = await _db.Users
-                                .AsNoTracking()
-                                .FirstOrDefaultAsync(u => u.Username == username);
+            // This endpoint now returns billing information for the currently logged-in user.
+            // The {username} path segment is retained for backward compatibility, but must match.
+            var currentUsername = User?.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(currentUsername)) return Unauthorized();
 
-            if (user is null)
-            {
-                _logger.LogInformation("Billing request for non-existing user: {Username}", username);
-                return NotFound(new { error = "User not found" });
-            }
+            var currentUser = await _db.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Username == currentUsername);
 
-            // Authorization: only the user themselves or Admin/SuperAdmin
-            var currentUser = await _db.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
             if (currentUser is null) return Unauthorized();
-            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && !string.Equals(currentUser.Username, username, StringComparison.OrdinalIgnoreCase))
-            {
+            if (!string.Equals(currentUser.Username, username, StringComparison.OrdinalIgnoreCase))
                 return Forbid();
-            }
 
             // 2) laad alle billing records die met die usernaam zijn geassocieerd zijn. 
             var billings = await _db.BillingInformations
-                                    .Include(b => b.Payment)
+                                    .Include(b => b.Payment!)
                                         .ThenInclude(p => p.InitiatorUser)
                                     .AsNoTracking()
-                                    .Where(b => b.Payment != null && b.Payment.InitiatorId == user.ID)
+                                    .Where(b => b.Payment != null && b.Payment.InitiatorId == currentUser.ID)
                                     .ToListAsync();
 
             // 3) Als er geen billing records zijn, geef een duidelijke response terug
             if (billings.Count == 0)
             {
-                _logger.LogInformation("No billing records found for user: {Username}", username);
+                _logger.LogInformation("No billing records found for user: {Username}", currentUser.Username);
 
                 // returned een 200 met een melding dat er geen billing records zijn
                 return Ok(new List<BillingInfoDto>());
@@ -92,7 +86,7 @@ namespace Mobypark_api_v2.Controllers
         public async Task<IActionResult> GetAll()
         {
             var items = await _db.BillingInformations
-                                .Include(b => b.Payment)
+                                .Include(b => b.Payment!)
                                     .ThenInclude(p => p.InitiatorUser)
                                 .AsNoTracking()
                                 .OrderBy(b => b.Id)
@@ -116,17 +110,3 @@ namespace Mobypark_api_v2.Controllers
     }
 }
 
-// Lightweight DTO for responses
-public sealed class BillingInfoDto
-{
-    public long Id { get; init; }
-    public long PaymentId { get; init; }
-    public string? Transaction { get; init; }
-    public decimal Amount { get; init; }
-    public DateTimeOffset Date { get; init; }
-    public string? Method { get; init; }
-    public string? Issuer { get; init; }
-    public string? Bank { get; init; }
-    public int? InitiatorId { get; init; }
-    public string? InitiatorUsername { get; init; }
-}

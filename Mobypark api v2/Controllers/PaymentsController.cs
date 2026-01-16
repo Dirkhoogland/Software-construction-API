@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models.Enums;
 using Mobypark_api_v2.Services;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Mobypark_api_v2.Controllers
 {
@@ -127,6 +128,14 @@ namespace Mobypark_api_v2.Controllers
             if (await _db.Payments.AnyAsync(p => p.Transaction == dto.Transaction))
                 return Conflict(new { error = "Transaction already exists" });
 
+            // Use an explicit transaction when supported (e.g. SQLite), but avoid the EF InMemory
+            // provider which doesn't support transactions and can fail tests when warnings are treated as errors.
+            IDbContextTransaction? tx = null;
+            if (!_db.Database.IsInMemory())
+            {
+                tx = await _db.Database.BeginTransactionAsync();
+            }
+
             var payment = new Payment
             {
                 // Id left as default so EF will assign it
@@ -147,12 +156,42 @@ namespace Mobypark_api_v2.Controllers
             }
             catch (DbUpdateException ex)
             {
+                if (tx is not null) await tx.RollbackAsync();
                 if (ex.InnerException != null)
                 {
                     return Conflict(new { error = "Database update error", detail = ex.InnerException.Message });
                 }
                 return Conflict(new { error = "Database update error" });
             }
+
+            // Create billing record when payment is completed.
+            // BillingInformation holds receipt-like details (method/issuer/bank are optional).
+            if (payment.Completed)
+            {
+                var billingExists = await _db.BillingInformations
+                    .AsNoTracking()
+                    .AnyAsync(b => b.PaymentId == payment.Id);
+
+                if (!billingExists)
+                {
+                    _db.BillingInformations.Add(new BillingInformation
+                    {
+                        PaymentId = payment.Id,
+                        Amount = payment.Amount,
+                        Date = payment.CreatedAt,
+                        Method = null,
+                        Issuer = null,
+                        Bank = null
+                    });
+
+                    await _db.SaveChangesAsync();
+                }
+
+                // Confirm reserved discount usage once payment is completed
+                await _discountService.ConfirmReservationDiscountAsync(payment.ReservationId);
+            }
+
+            if (tx is not null) await tx.CommitAsync();
 
             var resultDto = new PaymentPostDto
             {
@@ -165,12 +204,6 @@ namespace Mobypark_api_v2.Controllers
                 Completed = payment.Completed,
                 Hash = payment.Hash
             };
-
-            // Confirm reserved discount usage once payment is completed
-            if (payment.Completed)
-            {
-                await _discountService.ConfirmReservationDiscountAsync(payment.ReservationId);
-            }
 
             return Ok(resultDto);
 

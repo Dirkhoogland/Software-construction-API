@@ -4,9 +4,10 @@ using Mobypark_api_v2.Services;
 
 using Xunit;
 
-namespace Mobypark_api_v2.Tests
+namespace Example
 {
-    public class Example
+
+    public class Unit_PriceCalculatorTest
     {
         private static ParkingLot BaseLot() => new ParkingLot
         {
@@ -76,5 +77,6 @@ namespace Mobypark_api_v2.Tests
             Assert.Equal(40.0m, res.Amount);
             Assert.Equal(2, res.BillableDays);
         }
+
     }
 }

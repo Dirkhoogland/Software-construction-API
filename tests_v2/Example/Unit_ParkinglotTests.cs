@@ -10,6 +10,8 @@ using Mobypark_api_v2.Models.Enums;
 using Xunit;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
+using System;
+using System.Collections.Generic;
 
 
 namespace Example
@@ -182,5 +184,192 @@ namespace Example
 
         // Endpoint-focused tests were moved to integration to ensure middleware
         // and request pipeline behavior is covered (authorization, model binding).
+
+        [Fact]
+        public async Task GetParkingLot_ReturnsNotFound_WhenMissing()
+        {
+            var ctx = CreateContext(nameof(GetParkingLot_ReturnsNotFound_WhenMissing));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.GetParkingLot(12345);
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task GetParkingLot_ReturnsOk_WhenExists()
+        {
+            var ctx = CreateContext(nameof(GetParkingLot_ReturnsOk_WhenExists));
+            ctx.ParkingLots.Add(new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            });
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.GetParkingLot(1);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            var lot = Assert.IsType<ParkingLot>(ok.Value);
+            Assert.Equal("Lot", lot.Name);
+        }
+
+        [Fact]
+        public async Task SoftDeleteParkingLot_ReturnsUnauthorized_WhenUserMissing()
+        {
+            var ctx = CreateContext(nameof(SoftDeleteParkingLot_ReturnsUnauthorized_WhenUserMissing));
+            ctx.ParkingLots.Add(new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            });
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            var result = await controller.SoftDeleteParkingLot(1);
+            Assert.IsType<UnauthorizedResult>(result);
+        }
+
+        [Fact]
+        public async Task SoftDeleteParkingLot_ReturnsOk_WhenAlreadyDeleted()
+        {
+            var ctx = CreateContext(nameof(SoftDeleteParkingLot_ReturnsOk_WhenAlreadyDeleted));
+            ctx.ParkingLots.Add(new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m,
+                IsDeleted = true
+            });
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.SoftDeleteParkingLot(1);
+            Assert.IsType<OkObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task SoftDeleteParkingLot_ReturnsConflict_WhenActiveReservationsExist()
+        {
+            var ctx = CreateContext(nameof(SoftDeleteParkingLot_ReturnsConflict_WhenActiveReservationsExist));
+
+            ctx.ParkingLots.Add(new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            });
+            ctx.Users.Add(new User { ID = 1, Username = "admin", Email = "admin@a.com", Password = "x", Role = Role.Admin });
+            ctx.Reservations.Add(new Reservation
+            {
+                ID = 10,
+                UserId = 1,
+                ParkingLotId = 1,
+                StartTime = DateTimeOffset.UtcNow.AddHours(-1),
+                EndTime = DateTimeOffset.UtcNow.AddHours(1),
+                Status = Status.Confirmed,
+                Cost = 5m
+            });
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.SoftDeleteParkingLot(1);
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.NotNull(conflict.Value);
+        }
+
+        [Fact]
+        public async Task SoftDeleteParkingLot_ReturnsConflict_WhenOpenSessionsExist()
+        {
+            var ctx = CreateContext(nameof(SoftDeleteParkingLot_ReturnsConflict_WhenOpenSessionsExist));
+
+            ctx.ParkingLots.Add(new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            });
+            ctx.Users.Add(new User { ID = 1, Username = "admin", Email = "admin@a.com", Password = "x", Role = Role.Admin });
+            ctx.ParkingSessions.Add(new ParkingSession
+            {
+                Id = 50,
+                ParkingLotId = 1,
+                LicensePlate = "AA-12-BB",
+                User = "admin",
+                Started = DateTime.UtcNow.AddHours(-1),
+                Stopped = null
+            });
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.SoftDeleteParkingLot(1);
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.NotNull(conflict.Value);
+        }
+
+        [Fact]
+        public async Task SoftDeleteParkingLot_SetsIsDeleted_WhenNoBlockers()
+        {
+            var ctx = CreateContext(nameof(SoftDeleteParkingLot_SetsIsDeleted_WhenNoBlockers));
+
+            ctx.ParkingLots.Add(new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            });
+            ctx.Users.Add(new User { ID = 1, Username = "admin", Email = "admin@a.com", Password = "x", Role = Role.Admin });
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.SoftDeleteParkingLot(1);
+            Assert.IsType<OkObjectResult>(result);
+
+            var lot = await ctx.ParkingLots.FindAsync(1);
+            Assert.NotNull(lot);
+            Assert.True(lot!.IsDeleted);
+        }
     }
 }
