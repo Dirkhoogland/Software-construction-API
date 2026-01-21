@@ -211,6 +211,7 @@ namespace Mobypark_api_v2.Controllers
         [HttpGet("Refund/{transaction}")]
         public async Task<IActionResult> GetRefund(string transaction)
         {
+            if (string.IsNullOrWhiteSpace(transaction)) return BadRequest("Transaction is required");
             Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
 
             if (payment == null) { return NotFound("Payment not found"); }
@@ -225,6 +226,7 @@ namespace Mobypark_api_v2.Controllers
         [HttpPost("Refund/{transaction}")]
         public async Task<IActionResult> GiveRefund(string transaction)
         {
+            if (string.IsNullOrWhiteSpace(transaction)) return BadRequest("Transaction is required");
             Payment? payment = _db.Payments.FirstOrDefault(p => p.Transaction == transaction);
 
             if (payment == null) { return NotFound("Payment not found"); }
@@ -271,8 +273,7 @@ namespace Mobypark_api_v2.Controllers
             catch (Exception e)
             {
                 reservation.Status = fallback;
-                Console.WriteLine($"Error:\n{e}");
-                return StatusCode(500, $"Error:\n{e}");
+                return StatusCode(500, "An unexpected error occurred while processing the refund");
             }
         }
     }

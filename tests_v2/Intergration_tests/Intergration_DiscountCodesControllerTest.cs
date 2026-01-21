@@ -146,6 +146,29 @@ namespace Intergration_tests
         }
 
         [Fact]
+        public async Task DiscountCodes_Validate_EndBeforeStart_ReturnsBadRequest()
+        {
+            var adminToken = await LoginAsync("Admin", "password");
+            var lotId = await CreateParkingLotAsync(_client, adminToken);
+
+            var start = DateTimeOffset.UtcNow.AddHours(2);
+            var end = start.AddHours(-1);
+
+            var validateReq = new HttpRequestMessage(HttpMethod.Post, "/api/DiscountCodes/validate");
+            validateReq.Headers.Add("Session-Token", adminToken);
+            validateReq.Content = JsonContent.Create(new
+            {
+                Code = "INVALID_CODE",
+                ParkingLotId = lotId,
+                StartTime = start,
+                EndTime = end
+            });
+
+            var response = await _client.SendAsync(validateReq);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
         public async Task DiscountCodes_GetAll_WithAdminToken_ReturnsOk()
         {
             var adminToken = await LoginAsync("Admin", "password");

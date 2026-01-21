@@ -16,10 +16,12 @@ namespace Mobypark_api_v2.Models
 
         // only the user's ID is required from the client
         [Required]
+        [Range(1, int.MaxValue)]
         public int InitiatorId { get; set; }
 
         // reservation being paid for
         [Required]
+        [Range(1, int.MaxValue)]
         public int ReservationId { get; set; }
 
         // optional
