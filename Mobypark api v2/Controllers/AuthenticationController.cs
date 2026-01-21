@@ -25,6 +25,7 @@ namespace Mobypark_api_v2
 		[AllowAnonymous]
 		public async Task<IActionResult> Register([FromBody] RegisterRequest? request)
 		{
+			if (!ModelState.IsValid) return BadRequest(ModelState);
 			if (request is null || string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password) || string.IsNullOrWhiteSpace(request.Name))
 			{
 				return BadRequest("Invalid input");
@@ -81,6 +82,7 @@ namespace Mobypark_api_v2
 		[AllowAnonymous]
 		public async Task<IActionResult> Login([FromBody] LoginRequest? request)
 		{
+			if (!ModelState.IsValid) return BadRequest(ModelState);
 			if (request is null || string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
 			{
 				return BadRequest("Missing credentials");

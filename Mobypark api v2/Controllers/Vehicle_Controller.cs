@@ -86,6 +86,8 @@ namespace Mobypark_api_v2.Controllers
         // }
         public async Task<IActionResult> NewVehicle([FromBody] NewVehicleDTO vehicle)
         {
+            if (vehicle is null) return BadRequest("No payload supplied");
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             var currentUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
             if (currentUser is null) return Unauthorized();
             if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && currentUser.ID != vehicle.UserId)
@@ -138,6 +140,8 @@ namespace Mobypark_api_v2.Controllers
         [HttpPut("EDIT/Vehicle")]
         public async Task<IActionResult> EditVehicle([FromBody] VehicleEditDTO newData)
         {
+            if (newData is null) return BadRequest("No payload supplied");
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             var currentUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
             if (currentUser is null) return Unauthorized();
             string[] format_displays =
@@ -154,10 +158,7 @@ namespace Mobypark_api_v2.Controllers
                 return BadRequest($"Not a valid License Plate format.\nValid formats: \n{string.Join(", \n", format_displays)}");
             }
 
-            if (newData.ID == null)
-            {
-                return BadRequest("The new Vehicle object must have a provided ID of replacement object");
-            }
+            if (newData.ID <= 0) return BadRequest("Vehicle ID must be greater than zero");
             User? user = _context.Users.Find(newData.UserId);
 
             if (user == null) { return NotFound($"No User found with ID {newData.UserId}"); }
@@ -165,14 +166,14 @@ namespace Mobypark_api_v2.Controllers
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.UserId == newData.UserId && v.ID == newData.ID)
                 .FirstOrDefault();
-            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && vehicle.UserId != currentUser.ID)
-            {
-                return Forbid();
-            }
-
             if (vehicle == null)
             {
                 return NotFound($"No matching vehicle found with ID {newData.ID} found at user of {user.ID}.\ncheck if its the right owner.");
+            }
+
+            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && vehicle.UserId != currentUser.ID)
+            {
+                return Forbid();
             }
 
             var oldVehicle = new VehicleEditDTO
@@ -238,12 +239,12 @@ namespace Mobypark_api_v2.Controllers
             Vehicle? vehicle = _context.Vehicles
                 .Where(v => v.ID == id)
                 .FirstOrDefault();
+            if (vehicle == null) { return NotFound("No matching vehicle found to delete"); }
+
             if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && vehicle.UserId != currentUser.ID)
             {
                 return Forbid();
             }
-
-            if (vehicle == null) { return NotFound("No matching vehicle found to delete"); }
 
             try
             {

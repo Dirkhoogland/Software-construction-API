@@ -32,6 +32,14 @@ namespace Intergration_tests
             _factory = factory;
             _client = factory.CreateClient();
         }
+
+        private async Task<string> LoginAsync(string username, string password = "password")
+        {
+            var loginResponse = await _client.PostAsJsonAsync("login", new { Username = username, Password = password });
+            loginResponse.EnsureSuccessStatusCode();
+            var loginJson = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
+            return loginJson.GetProperty("session_token").GetString()!;
+        }
         [Fact]
         public async Task Vehicle_FullLifecycle_WorksCorrectly()
         {
@@ -226,6 +234,58 @@ namespace Intergration_tests
 
             var listJson = await getByUserResponse.Content.ReadFromJsonAsync<JsonElement>();
             listJson.GetArrayLength().Should().Be(3);
+        }
+
+        [Fact]
+        public async Task Vehicle_NewVehicle_InvalidPayload_ReturnsBadRequest()
+        {
+            var token = await LoginAsync("Admin");
+
+            var createRequest = new HttpRequestMessage(HttpMethod.Post, "/api/Vehicle/NEW/Vehicle");
+            createRequest.Headers.Add("Session-Token", token);
+            createRequest.Content = JsonContent.Create(new
+            {
+                UserId = 0,
+                LicensePlate = "",
+                Make = "X",
+                Model = "Y"
+            });
+
+            var resp = await _client.SendAsync(createRequest);
+            resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
+        public async Task Vehicle_Edit_NonExisting_ReturnsNotFound_Not500()
+        {
+            var token = await LoginAsync("Admin");
+            var editRequest = new HttpRequestMessage(HttpMethod.Put, "/api/Vehicle/EDIT/Vehicle");
+            editRequest.Headers.Add("Session-Token", token);
+            editRequest.Content = JsonContent.Create(new
+            {
+                ID = 999999,
+                UserId = 4,
+                Make = "MKDS",
+                Model = "B-Dasher",
+                LicensePlate = "MA-RI-02",
+                Color = "White",
+                Year = 2005
+            });
+
+            var resp = await _client.SendAsync(editRequest);
+            resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        }
+
+        [Fact]
+        public async Task Vehicle_Delete_NonExisting_ReturnsNotFound_Not500()
+        {
+            var token = await LoginAsync("Admin");
+
+            var deleteRequest = new HttpRequestMessage(HttpMethod.Delete, "/api/Vehicle/DELETE/Vehicle/999999");
+            deleteRequest.Headers.Add("Session-Token", token);
+
+            var resp = await _client.SendAsync(deleteRequest);
+            resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
     }
 }

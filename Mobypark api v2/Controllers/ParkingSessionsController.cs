@@ -10,6 +10,7 @@ using Mobypark_api_v2.Services;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 
 namespace Mobypark_api_v2.Controllers
 {
@@ -31,6 +32,7 @@ namespace Mobypark_api_v2.Controllers
         public async Task<IActionResult> StartSession(int lotId, [FromBody] StartSessionRequest request)
         {
             if (request is null) return BadRequest("No update payload supplied");
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             var username = User?.Identity?.Name;
             if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
             if (string.IsNullOrWhiteSpace(request.LicensePlate))
@@ -51,6 +53,7 @@ namespace Mobypark_api_v2.Controllers
         public async Task<IActionResult> StopSession(int lotId, [FromBody] StopSessionDto request)
         {
             if (request is null) return BadRequest("No update payload supplied");
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             var username = User?.Identity?.Name;
             if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
             try
@@ -190,6 +193,8 @@ namespace Mobypark_api_v2.Controllers
 
     public class StopSessionDto
     {
+        [Required]
+        [MaxLength(32)]
         public string LicensePlate { get; set; } = string.Empty;
     }
 

@@ -84,6 +84,62 @@ namespace Intergration_tests
         }
 
         [Fact]
+        public async Task PostPayment_MissingTransaction_ReturnsBadRequest()
+        {
+            var token = await LoginAsync("alice", "password");
+            var userId = 2;
+            var (_, reservationId) = await SeedReservationAsync(userId, cost: 5m);
+
+            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Payments");
+            request.Headers.Add("Session-Token", token);
+            request.Content = JsonContent.Create(new
+            {
+                Transaction = "",
+                Amount = 5m,
+                InitiatorId = userId,
+                ReservationId = reservationId,
+                Completed = true,
+                Hash = "it-hash"
+            });
+
+            var response = await _client.SendAsync(request);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
+        public async Task PostPayment_InvalidInitiatorId_ReturnsBadRequest()
+        {
+            var token = await LoginAsync("alice", "password");
+            var userId = 2;
+            var (_, reservationId) = await SeedReservationAsync(userId, cost: 5m);
+
+            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Payments");
+            request.Headers.Add("Session-Token", token);
+            request.Content = JsonContent.Create(new
+            {
+                Transaction = "it-tx-" + Guid.NewGuid().ToString("N")[..8],
+                Amount = 5m,
+                InitiatorId = 0,
+                ReservationId = reservationId,
+                Completed = true
+            });
+
+            var response = await _client.SendAsync(request);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
+        public async Task GetRefund_EmptyTransaction_ReturnsBadRequest()
+        {
+            var token = await LoginAsync("Admin", "password");
+            var request = new HttpRequestMessage(HttpMethod.Get, "/api/Payments/Refund/%20");
+            request.Headers.Add("Session-Token", token);
+
+            var response = await _client.SendAsync(request);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
         public async Task PostPayment_ReturnsPaymentPostDto_AndOmitsCreatedAt()
         {
             var token = await LoginAsync("alice", "password");

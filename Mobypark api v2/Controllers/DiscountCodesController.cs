@@ -9,6 +9,8 @@ using Mobypark_api_v2.Data;
 using Mobypark_api_v2.Models;
 using Mobypark_api_v2.Models.Enums;
 using Mobypark_api_v2.Services;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Mobypark_api_v2.Controllers
 {
@@ -41,6 +43,7 @@ namespace Mobypark_api_v2.Controllers
         public async Task<IActionResult> Validate([FromBody] DiscountCodeValidateDto dto)
         {
             if (dto is null) return BadRequest(new { error = "No payload supplied" });
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (string.IsNullOrWhiteSpace(dto.Code)) return BadRequest(new { error = "Missing required field: code" });
 
             var currentUser = await GetCurrentUserAsync();
@@ -114,6 +117,7 @@ namespace Mobypark_api_v2.Controllers
         public async Task<IActionResult> Create([FromBody] DiscountCodeCreateDto dto)
         {
             if (dto is null) return BadRequest(new { error = "No payload supplied" });
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (string.IsNullOrWhiteSpace(dto.Code)) return BadRequest(new { error = "Missing required field: code" });
 
             var currentUser = await GetCurrentUserAsync();
@@ -191,6 +195,7 @@ namespace Mobypark_api_v2.Controllers
         public async Task<IActionResult> Update(int id, [FromBody] DiscountCodeUpdateDto dto)
         {
             if (dto is null) return BadRequest(new { error = "No payload supplied" });
+            if (!ModelState.IsValid) return BadRequest(ModelState);
 
             var currentUser = await GetCurrentUserAsync();
             if (currentUser is null) return Unauthorized();
@@ -328,9 +333,12 @@ namespace Mobypark_api_v2.Controllers
 
         public class DiscountCodeCreateDto
         {
+            [Required]
+            [MaxLength(64)]
             public string Code { get; set; } = null!;
 
             // Percentage discount (0..100)
+            [Range(0.0, 100.0)]
             public decimal Percentage { get; set; }
 
             public DateTimeOffset? ValidFrom { get; set; }
@@ -338,7 +346,10 @@ namespace Mobypark_api_v2.Controllers
 
             public bool? IsActive { get; set; }
 
+            [Range(0, int.MaxValue)]
             public int? MaxTotalUses { get; set; }
+
+            [Range(0, int.MaxValue)]
             public int? MaxUsesPerUser { get; set; }
 
             public TimeSpan? DailyWindowStart { get; set; }
@@ -350,7 +361,10 @@ namespace Mobypark_api_v2.Controllers
 
         public class DiscountCodeUpdateDto
         {
+            [MaxLength(64)]
             public string? Code { get; set; }
+
+            [Range(0.0, 100.0)]
             public decimal? Percentage { get; set; }
 
             public DateTimeOffset? ValidFrom { get; set; }
@@ -361,9 +375,11 @@ namespace Mobypark_api_v2.Controllers
 
             public bool? IsActive { get; set; }
 
+            [Range(0, int.MaxValue)]
             public int? MaxTotalUses { get; set; }
             public bool MaxTotalUsesWasProvided { get; set; }
 
+            [Range(0, int.MaxValue)]
             public int? MaxUsesPerUser { get; set; }
             public bool MaxUsesPerUserWasProvided { get; set; }
 
@@ -381,14 +397,31 @@ namespace Mobypark_api_v2.Controllers
         }
 
         public class DiscountCodeValidateDto
+        : IValidatableObject
         {
+            [Required]
+            [MaxLength(64)]
             public string Code { get; set; } = null!;
+
+            [Range(1, int.MaxValue)]
             public int ParkingLotId { get; set; }
+
             public DateTimeOffset StartTime { get; set; }
             public DateTimeOffset EndTime { get; set; }
 
             // Optional: admins can validate for a specific user
+            [Range(1, int.MaxValue)]
             public int? UserId { get; set; }
+
+            public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+            {
+                if (StartTime == default)
+                    yield return new ValidationResult("StartTime is required", new[] { nameof(StartTime) });
+                if (EndTime == default)
+                    yield return new ValidationResult("EndTime is required", new[] { nameof(EndTime) });
+                if (StartTime != default && EndTime != default && EndTime <= StartTime)
+                    yield return new ValidationResult("EndTime must be after StartTime", new[] { nameof(EndTime) });
+            }
         }
 
         public class DiscountCodeListItemDto
