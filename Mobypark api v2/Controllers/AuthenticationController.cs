@@ -26,15 +26,21 @@ namespace Mobypark_api_v2
 		public async Task<IActionResult> Register([FromBody] RegisterRequest? request)
 		{
 			if (!ModelState.IsValid) return BadRequest(ModelState);
-			if (request is null || string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password) || string.IsNullOrWhiteSpace(request.Name))
+			if (request is null || string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password) || string.IsNullOrWhiteSpace(request.Name))
 			{
 				return BadRequest("Invalid input");
 			}
 
 			var username = request.Username.Trim();
+			var email = request.Email.Trim();
 			if (await _users.UsernameExistsAsync(username))
 			{
 				return Conflict("Username already taken");
+			}
+
+			if (await _users.EmailExistsAsync(email))
+			{
+				return Conflict("Email already taken");
 			}
 
 			// Determine target role: default to Customer if none supplied.
@@ -69,7 +75,7 @@ namespace Mobypark_api_v2
 			var user = new User
 			{
 				Username = username,
-				Email = username.Contains('@') ? username : $"{username}@example.local",
+				Email = email,
 				Password = _hasher.Hash(request.Password),
 				Role = targetRole
 			};
