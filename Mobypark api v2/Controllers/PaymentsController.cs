@@ -115,7 +115,7 @@ namespace Mobypark_api_v2.Controllers
             var user = await _db.Users.FindAsync(initiatorId);
             if (user is null) return BadRequest(new { error = "Initiator user not found" });
 
-            // make sure the reservation exists
+            // make sure the reservation exists ssss
             var reservation = await _db.Reservations.FindAsync(dto.ReservationId);
             if (reservation is null) return BadRequest(new { error = "Reservation not found" });
 
