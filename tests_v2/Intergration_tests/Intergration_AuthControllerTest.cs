@@ -18,14 +18,14 @@ namespace Intergration_tests
         [Fact]
         public async Task Register_MissingFields_ReturnsBadRequest()
         {
-            var resp = await _client.PostAsJsonAsync("register", new { Username = "newuser" });
+            var resp = await _client.PostAsJsonAsync("register", new { Username = "newuser", Email = "newuser@example.com" });
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
         [Fact]
         public async Task Register_UsernameTooShort_ReturnsBadRequest()
         {
-            var resp = await _client.PostAsJsonAsync("register", new { Username = "ab", Password = "123456", Name = "Test" });
+            var resp = await _client.PostAsJsonAsync("register", new { Username = "ab", Email = "ab@example.com", Password = "123456", Name = "Test" });
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
