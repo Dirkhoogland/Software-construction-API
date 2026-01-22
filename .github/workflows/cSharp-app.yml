@@ -3,9 +3,9 @@ name: .NET CI
 on:
   push:
 
-    branches: [ "Development", "main", "Solving_ParkingsLotController_Coverage"]
+    branches: ["Development", "main"]
   pull_request:
-    branches: [ "Development", "main", "Solving_ParkingsLotController_Coverage"]
+    branches: ["Development", "main"]
 
 
 jobs:
