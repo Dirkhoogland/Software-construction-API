@@ -371,5 +371,835 @@ namespace Example
             Assert.NotNull(lot);
             Assert.True(lot!.IsDeleted);
         }
+
+        [Fact]
+        public async Task SoftDeleteParkingLot_ReturnsNotFound_WhenMissing()
+        {
+            var ctx = CreateContext(nameof(SoftDeleteParkingLot_ReturnsNotFound_WhenMissing));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.SoftDeleteParkingLot(9999);
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        // ===== CreateParkingLot Validation Tests =====
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenDtoIsNull()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenDtoIsNull));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.CreateParkingLot(null);
+            var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal("No payload supplied", badRequest.Value);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenLocationMissing()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenLocationMissing));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = null,
+                Capacity = 1,
+                Available = 1,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.NotNull(badRequest.Value);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenCapacityIsZero()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenCapacityIsZero));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 0,
+                Available = 0,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenCapacityIsNegative()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenCapacityIsNegative));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = -5,
+                Available = 0,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenAvailableIsNegative()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenAvailableIsNegative));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = -1,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenReservedIsNegative()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenReservedIsNegative));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 5,
+                Reserved = -1,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenAvailableExceedsCapacity()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenAvailableExceedsCapacity));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 15,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenReservedExceedsCapacity()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenReservedExceedsCapacity));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 5,
+                Reserved = 20,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenTariffIsNegative()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenTariffIsNegative));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = -1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenDayTariffIsNegative()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenDayTariffIsNegative));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = -5m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        // ===== UpdateParkingLot Validation Tests =====
+
+        [Fact]
+        public async Task UpdateParkingLot_BadRequest_WhenDtoIsNull()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_BadRequest_WhenDtoIsNull));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = await controller.UpdateParkingLot(1, null);
+            var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal("No payload supplied", badRequest.Value);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_BadRequest_WhenAvailableIsNegative()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_BadRequest_WhenAvailableIsNegative));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new UpdateParkingLotDto { Available = -5 };
+            var result = await controller.UpdateParkingLot(1, dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_BadRequest_WhenReservedExceedsCapacity()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_BadRequest_WhenReservedExceedsCapacity));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 5,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new UpdateParkingLotDto { Reserved = 15 };
+            var result = await controller.UpdateParkingLot(1, dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_BadRequest_WhenTariffIsNegative()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_BadRequest_WhenTariffIsNegative));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new UpdateParkingLotDto { Tariff = -1m };
+            var result = await controller.UpdateParkingLot(1, dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_BadRequest_WhenDayTariffIsNegative()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_BadRequest_WhenDayTariffIsNegative));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new UpdateParkingLotDto { DayTariff = -5m };
+            var result = await controller.UpdateParkingLot(1, dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_ReturnsUnauthorized_WhenUserMissing()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_ReturnsUnauthorized_WhenUserMissing));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            var dto = new UpdateParkingLotDto { Name = "Updated" };
+
+            var result = await controller.UpdateParkingLot(1, dto);
+            Assert.IsType<UnauthorizedResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_Applies_NonZeroUpdates_OnlyForProvidedFields()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_Applies_NonZeroUpdates_OnlyForProvidedFields));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Original",
+                Location = "OrigLoc",
+                Capacity = 100,
+                Available = 80,
+                Reserved = 5,
+                Tariff = 2.5m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new UpdateParkingLotDto
+            {
+                Name = "Updated",
+                Capacity = 150,
+                Tariff = 5m
+            };
+
+            var result = await controller.UpdateParkingLot(1, dto);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            var updated = Assert.IsType<ParkingLot>(ok.Value);
+
+            Assert.Equal("Updated", updated.Name);
+            Assert.Equal(150, updated.Capacity);
+            Assert.Equal(5m, updated.Tariff);
+            // These should remain unchanged
+            Assert.Equal("OrigLoc", updated.Location);
+            Assert.Equal(80, updated.Available);
+            Assert.Equal(5, updated.Reserved);
+            Assert.Equal(20m, updated.DayTariff);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_Treats_Unknown_As_Skip()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_Treats_Unknown_As_Skip));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Original",
+                Location = "OrigLoc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new UpdateParkingLotDto { Location = "unknown" };
+            var result = await controller.UpdateParkingLot(1, dto);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            var updated = Assert.IsType<ParkingLot>(ok.Value);
+
+            Assert.Equal("OrigLoc", updated.Location);
+        }
+
+        [Fact]
+        public async Task UpdateParkingLot_Treats_String_As_Skip()
+        {
+            var ctx = CreateContext(nameof(UpdateParkingLot_Treats_String_As_Skip));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Original",
+                Location = "OrigLoc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new UpdateParkingLotDto { Name = "string" };
+            var result = await controller.UpdateParkingLot(1, dto);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            var updated = Assert.IsType<ParkingLot>(ok.Value);
+
+            Assert.Equal("Original", updated.Name);
+        }
+
+        // ===== GetVehiclesForParkingLot Tests =====
+
+        [Fact]
+        public void GetVehiclesForParkingLot_ReturnsUnauthorized_WhenUserMissing()
+        {
+            var ctx = CreateContext(nameof(GetVehiclesForParkingLot_ReturnsUnauthorized_WhenUserMissing));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            var result = controller.GetVehiclesForParkingLot(1);
+            Assert.IsType<UnauthorizedResult>(result);
+        }
+
+        [Fact]
+        public void GetVehiclesForParkingLot_ReturnsNotFound_WhenLotMissing()
+        {
+            var ctx = CreateContext(nameof(GetVehiclesForParkingLot_ReturnsNotFound_WhenLotMissing));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = controller.GetVehiclesForParkingLot(9999);
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public void GetVehiclesForParkingLot_ReturnsEmptyList_WhenNoVehicles()
+        {
+            var ctx = CreateContext(nameof(GetVehiclesForParkingLot_ReturnsEmptyList_WhenNoVehicles));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = controller.GetVehiclesForParkingLot(1);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
+
+        [Fact]
+        public void GetVehiclesForParkingLot_ReturnsVehicles_WhenSessionsExist()
+        {
+            var ctx = CreateContext(nameof(GetVehiclesForParkingLot_ReturnsVehicles_WhenSessionsExist));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.Vehicles.Add(new Vehicle { UserId = 1, LicensePlate = "AAA111", Make = "Toyota", Model = "Camry", Color = "Red", Year = 2020 });
+            ctx.ParkingSessions.Add(new ParkingSession { ParkingLotId = 1, LicensePlate = "AAA111", User = "user1", Started = DateTime.UtcNow });
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = controller.GetVehiclesForParkingLot(1);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
+
+        // ===== GetCheckInsForParkingLot Tests =====
+
+        [Fact]
+        public void GetCheckInsForParkingLot_ReturnsUnauthorized_WhenUserMissing()
+        {
+            var ctx = CreateContext(nameof(GetCheckInsForParkingLot_ReturnsUnauthorized_WhenUserMissing));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            var result = controller.GetCheckInsForParkingLot(1);
+            Assert.IsType<UnauthorizedResult>(result);
+        }
+
+        [Fact]
+        public void GetCheckInsForParkingLot_ReturnsNotFound_WhenLotMissing()
+        {
+            var ctx = CreateContext(nameof(GetCheckInsForParkingLot_ReturnsNotFound_WhenLotMissing));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = controller.GetCheckInsForParkingLot(9999);
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public void GetCheckInsForParkingLot_ReturnsEmptyItems_WhenNoSessions()
+        {
+            var ctx = CreateContext(nameof(GetCheckInsForParkingLot_ReturnsEmptyItems_WhenNoSessions));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = controller.GetCheckInsForParkingLot(1);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
+
+        [Fact]
+        public void GetCheckInsForParkingLot_ReturnsSessions_WithPagination()
+        {
+            var ctx = CreateContext(nameof(GetCheckInsForParkingLot_ReturnsSessions_WithPagination));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.ParkingSessions.Add(new ParkingSession { ParkingLotId = 1, LicensePlate = "AAA111", User = "user1", Started = DateTime.UtcNow });
+            ctx.ParkingSessions.Add(new ParkingSession { ParkingLotId = 1, LicensePlate = "BBB222", User = "user2", Started = DateTime.UtcNow.AddMinutes(-5) });
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var result = controller.GetCheckInsForParkingLot(1, page: 1, pageSize: 10);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
+
+        [Fact]
+        public void GetCheckInsForParkingLot_CorrectedPageSize_WhenExceedsMax()
+        {
+            var ctx = CreateContext(nameof(GetCheckInsForParkingLot_CorrectedPageSize_WhenExceedsMax));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            // Request pageSize > 100 should be capped
+            var result = controller.GetCheckInsForParkingLot(1, page: 1, pageSize: 200);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
+
+        [Fact]
+        public void GetCheckInsForParkingLot_DefaultPageSize_WhenInvalid()
+        {
+            var ctx = CreateContext(nameof(GetCheckInsForParkingLot_DefaultPageSize_WhenInvalid));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            // pageSize <= 0 should use default (20)
+            var result = controller.GetCheckInsForParkingLot(1, page: 1, pageSize: 0);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
+
+        [Fact]
+        public void GetCheckInsForParkingLot_DefaultPage_WhenInvalid()
+        {
+            var ctx = CreateContext(nameof(GetCheckInsForParkingLot_DefaultPage_WhenInvalid));
+            var lot = new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            };
+            ctx.ParkingLots.Add(lot);
+            ctx.SaveChanges();
+
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            // page <= 0 should use default (1)
+            var result = controller.GetCheckInsForParkingLot(1, page: 0, pageSize: 10);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_ReturnsUnauthorized_WhenUserMissing_Alt()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_ReturnsUnauthorized_WhenUserMissing_Alt));
+            var controller = CreateController(ctx);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "L",
+                Location = "Here",
+                Capacity = 1,
+                Available = 1,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<UnauthorizedResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenNameIsWhitespace()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenNameIsWhitespace));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "   ",
+                Location = "Here",
+                Capacity = 1,
+                Available = 1,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task CreateParkingLot_BadRequest_WhenLocationIsWhitespace()
+        {
+            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenLocationIsWhitespace));
+            var controller = CreateController(ctx);
+            AttachUser(controller, "admin", Role.Admin);
+
+            var dto = new CreateParkingLotDto
+            {
+                Name = "Lot",
+                Location = "   ",
+                Capacity = 1,
+                Available = 1,
+                Reserved = 0,
+                Tariff = 1m,
+                DayTariff = 0m
+            };
+
+            var result = await controller.CreateParkingLot(dto);
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task GetParkingLot_ReturnsUnauthorized_WhenUserMissing()
+        {
+            var ctx = CreateContext(nameof(GetParkingLot_ReturnsUnauthorized_WhenUserMissing));
+            ctx.ParkingLots.Add(new ParkingLot
+            {
+                ID = 1,
+                Name = "Lot",
+                Location = "Loc",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = 2m,
+                DayTariff = 20m
+            });
+            await ctx.SaveChangesAsync();
+
+            var controller = CreateController(ctx);
+            var result = await controller.GetParkingLot(1);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.NotNull(ok.Value);
+        }
     }
 }

@@ -254,44 +254,4 @@ namespace Mobypark_api_v2.Controllers
             return Ok(new { message = $"Parkeerplaats {id} succesvol gedeactiveerd." });
         }
     }
-
-    public class CreateParkingLotDto
-    {
-        public string Name { get; set; } = string.Empty;
-        public string Location { get; set; } = string.Empty;
-        public int Capacity { get; set; } = 0;
-        public int Available { get; set; } = 0;
-        public int Reserved { get; set; } = 0;
-        public decimal Tariff { get; set; } = 0m;
-        public decimal DayTariff { get; set; } = 0m;
-    }
-
-    // Nullable DTO for updates � fields that are null or detected as "default" will be skipped during update
-    public class UpdateParkingLotDto
-    {
-        public string? Name { get; set; }
-        public string? Location { get; set; }
-        public int? Capacity { get; set; }
-        public int? Available { get; set; }
-        public int? Reserved { get; set; }
-        public decimal? Tariff { get; set; }
-        public decimal? DayTariff { get; set; }
-    }
-
-    public class VehicleOverviewDto
-    {
-        public string LicensePlate { get; set; } = string.Empty;
-        public string? Make { get; set; }
-        public string? Model { get; set; }
-        public string? Color { get; set; }
-        public int? Year { get; set; }
-        public DateTime RegisteredAt { get; set; }
-    }
-
-    public class CheckInOverviewDto
-    {
-        public string LicensePlate { get; set; } = string.Empty;
-        public DateTime Started { get; set; }
-        public DateTime? Stopped { get; set; }
-    }
 }
