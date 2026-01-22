@@ -20,9 +20,6 @@ namespace Mobypark_api_v2.Controllers
             _context = context;
         }
 
-        private IActionResult BadRequestError(string message)
-            => BadRequest(new Dictionary<string, object> { ["error"] = message });
-
         // POST /parking-lots
         [HttpPost]
         [Authorize(Roles = "Admin")]
@@ -31,13 +28,13 @@ namespace Mobypark_api_v2.Controllers
             var username = User?.Identity?.Name;
             if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
 
-            if (dto is null) return BadRequestError("No payload supplied");
-            if (string.IsNullOrWhiteSpace(dto.Name)) return BadRequestError("Missing required field: name");
-            if (string.IsNullOrWhiteSpace(dto.Location)) return BadRequestError("Missing required field: location");
-            if (dto.Capacity <= 0) return BadRequestError("Capacity must be greater than zero");
-            if (dto.Available < 0 || dto.Reserved < 0) return BadRequestError("Available and Reserved cannot be negative");
-            if (dto.Available > dto.Capacity || dto.Reserved > dto.Capacity) return BadRequestError("Available/Reserved cannot exceed Capacity");
-            if (dto.Tariff < 0 || dto.DayTariff < 0) return BadRequestError("Tariff values cannot be negative");
+            if (dto is null) return BadRequest("No payload supplied");
+            if (string.IsNullOrWhiteSpace(dto.Name)) return BadRequest(new { error = "Missing required field: name" });
+            if (string.IsNullOrWhiteSpace(dto.Location)) return BadRequest(new { error = "Missing required field: location" });
+            if (dto.Capacity <= 0) return BadRequest(new { error = "Capacity must be greater than zero" });
+            if (dto.Available < 0 || dto.Reserved < 0) return BadRequest(new { error = "Available and Reserved cannot be negative" });
+            if (dto.Available > dto.Capacity || dto.Reserved > dto.Capacity) return BadRequest(new { error = "Available/Reserved cannot exceed Capacity" });
+            if (dto.Tariff < 0 || dto.DayTariff < 0) return BadRequest(new { error = "Tariff values cannot be negative" });
 
             var lot = new ParkingLot
             {
@@ -77,8 +74,6 @@ namespace Mobypark_api_v2.Controllers
                     || s.Trim().Equals("string", StringComparison.OrdinalIgnoreCase)
                     || s.Trim().Equals("default", StringComparison.OrdinalIgnoreCase)
                     || s.Trim().Equals("na", StringComparison.OrdinalIgnoreCase)
-                    || s.Trim().Equals("n/a", StringComparison.OrdinalIgnoreCase)
-                    || s.Trim().Equals("n.a.", StringComparison.OrdinalIgnoreCase)
                     || s.Trim().Equals("unknown", StringComparison.OrdinalIgnoreCase);
 
             // Effective values: if a field is not provided (null) or considered "default" -> keep existing
