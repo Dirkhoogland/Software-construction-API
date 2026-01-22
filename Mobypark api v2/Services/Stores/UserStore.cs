@@ -27,6 +27,11 @@ namespace Mobypark_api_v2
             return await _context.Users.AsNoTracking().AnyAsync(u => u.Username == username);
         }
 
+        public async Task<bool> EmailExistsAsync(string email)
+        {
+            return await _context.Users.AsNoTracking().AnyAsync(u => u.Email == email);
+        }
+
         public async Task AddAsync(User user)
         {
             _context.Users.Add(user);

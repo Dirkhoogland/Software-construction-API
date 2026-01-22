@@ -104,20 +104,23 @@ namespace Mobypark_api_v2.Controllers
             if (!ModelState.IsValid) return BadRequest(ModelState);
             var currentUser = await _db.Users.FirstOrDefaultAsync(u => u.Username == User!.Identity!.Name);
             if (currentUser is null) return Unauthorized();
+            var isAdmin = currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin;
+            var initiatorId = dto.InitiatorId ?? currentUser.ID;
+
             // Non-admins can only create payments for themselves
-            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && currentUser.ID != dto.InitiatorId)
+            if (!isAdmin && currentUser.ID != initiatorId)
                 return Forbid();
 
             // make sure the initiator exists (do not accept a full User payload)
-            var user = await _db.Users.FindAsync(dto.InitiatorId);
+            var user = await _db.Users.FindAsync(initiatorId);
             if (user is null) return BadRequest(new { error = "Initiator user not found" });
 
-            // make sure the reservation exists
+            // make sure the reservation exists ssss
             var reservation = await _db.Reservations.FindAsync(dto.ReservationId);
             if (reservation is null) return BadRequest(new { error = "Reservation not found" });
 
             // Non-admins can only pay for their own reservation
-            if (!(currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin) && reservation.UserId != currentUser.ID)
+            if (!isAdmin && reservation.UserId != currentUser.ID)
                 return Forbid();
 
             // Basic tamper check: amount must match the reservation cost (after discount)
@@ -141,7 +144,7 @@ namespace Mobypark_api_v2.Controllers
                 // Id left as default so EF will assign it
                 Transaction = dto.Transaction,
                 Amount = dto.Amount,
-                InitiatorId = dto.InitiatorId,
+                InitiatorId = initiatorId,
                 ReservationId = dto.ReservationId,
                 // set CreatedAt server-side (not client-controlled)
                 CreatedAt = DateTimeOffset.UtcNow,

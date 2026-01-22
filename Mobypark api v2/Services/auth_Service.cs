@@ -36,8 +36,8 @@ namespace Mobypark_api_v2.Services
             if (request == null)
                 return (false, "Request payload is required.");
 
-            if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
-                return (false, "Username and password are required.");
+            if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+                return (false, "Username, email and password are required.");
 
             var username = request.Username.Trim();
 
@@ -52,7 +52,7 @@ namespace Mobypark_api_v2.Services
             var user = new User
             {
                 Username = username,
-                Email = EnsureEmail(username),
+                Email = string.IsNullOrWhiteSpace(request.Email) ? EnsureEmail(username) : request.Email.Trim(),
                 Password = HashPassword(request.Password),
                 Role = Role.Customer
             };
