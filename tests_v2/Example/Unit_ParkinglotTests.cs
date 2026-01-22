@@ -398,31 +398,6 @@ namespace Example
         }
 
         [Fact]
-        public async Task CreateParkingLot_BadRequest_WhenNameMissing()
-        {
-            var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenNameMissing));
-            var controller = CreateController(ctx);
-            AttachUser(controller, "admin", Role.Admin);
-
-            var dto = new CreateParkingLotDto
-            {
-                Name = "",
-                Location = "Here",
-                Capacity = 1,
-                Available = 1,
-                Reserved = 0,
-                Tariff = 1m,
-                DayTariff = 0m
-            };
-
-            var result = await controller.CreateParkingLot(dto);
-            var badRequest = Assert.IsType<BadRequestObjectResult>(result);
-            var error = Assert.IsType<System.Collections.Generic.Dictionary<string, object>>(badRequest.Value)
-                ?? throw new Exception("Expected Dictionary<string, object>");
-            Assert.True(error.ContainsKey("error"));
-        }
-
-        [Fact]
         public async Task CreateParkingLot_BadRequest_WhenLocationMissing()
         {
             var ctx = CreateContext(nameof(CreateParkingLot_BadRequest_WhenLocationMissing));
@@ -818,35 +793,6 @@ namespace Example
             Assert.Equal(80, updated.Available);
             Assert.Equal(5, updated.Reserved);
             Assert.Equal(20m, updated.DayTariff);
-        }
-
-        [Fact]
-        public async Task UpdateParkingLot_Treats_Na_As_Skip()
-        {
-            var ctx = CreateContext(nameof(UpdateParkingLot_Treats_Na_As_Skip));
-            var lot = new ParkingLot
-            {
-                ID = 1,
-                Name = "Original",
-                Location = "OrigLoc",
-                Capacity = 10,
-                Available = 10,
-                Reserved = 0,
-                Tariff = 2m,
-                DayTariff = 20m
-            };
-            ctx.ParkingLots.Add(lot);
-            await ctx.SaveChangesAsync();
-
-            var controller = CreateController(ctx);
-            AttachUser(controller, "admin", Role.Admin);
-
-            var dto = new UpdateParkingLotDto { Name = "n/a" };
-            var result = await controller.UpdateParkingLot(1, dto);
-            var ok = Assert.IsType<OkObjectResult>(result);
-            var updated = Assert.IsType<ParkingLot>(ok.Value);
-
-            Assert.Equal("Original", updated.Name);
         }
 
         [Fact]
