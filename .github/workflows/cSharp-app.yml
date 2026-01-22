@@ -2,9 +2,17 @@ name: .NET CI
 
 on:
   push:
+<<<<<<< HEAD
     branches: ["Development", "main"]
   pull_request:
     branches: ["Development", "main"]
+=======
+
+    branches: [ "Development", "main"]
+  pull_request:
+    branches: [ "Development", "main"]
+
+>>>>>>> parent of 6b757f1 (TO see github action)
 
 jobs:
   build:
