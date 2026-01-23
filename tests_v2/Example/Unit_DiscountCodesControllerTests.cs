@@ -50,6 +50,12 @@ namespace Example
 
             public Task ApplyToReservationAsync(Reservation reservation, string code, int userId) => Task.CompletedTask;
             public Task ConfirmReservationDiscountAsync(int reservationId) => Task.CompletedTask;
+
+            public Task ApplyToParkingSessionAsync(int parkingSessionId, string code, int userId, decimal originalAmount)
+                => Task.CompletedTask;
+
+            public Task ConfirmParkingSessionDiscountAsync(int parkingSessionId)
+                => Task.CompletedTask;
         }
 
         private static AppDbContext CreateContext(string dbName)

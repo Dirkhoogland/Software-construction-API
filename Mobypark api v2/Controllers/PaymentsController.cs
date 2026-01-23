@@ -46,6 +46,7 @@ namespace Mobypark_api_v2.Controllers
                 Amount = payment.Amount,
                 InitiatorId = payment.InitiatorId,
                 ReservationId = payment.ReservationId,
+                ParkingSessionId = payment.ParkingSessionId,
                 InitiatorUsername = payment.InitiatorUser?.Username,
                 CreatedAt = payment.CreatedAt,
                 Completed = payment.Completed,
@@ -78,6 +79,7 @@ namespace Mobypark_api_v2.Controllers
                 Amount = payment.Amount,
                 InitiatorId = payment.InitiatorId,
                 ReservationId = payment.ReservationId,
+                ParkingSessionId = payment.ParkingSessionId,
                 InitiatorUsername = payment.InitiatorUser?.Username,
                 CreatedAt = payment.CreatedAt,
                 Completed = payment.Completed,
@@ -107,6 +109,12 @@ namespace Mobypark_api_v2.Controllers
             var isAdmin = currentUser.Role == Role.Admin || currentUser.Role == Role.SuperAdmin;
             var initiatorId = dto.InitiatorId ?? currentUser.ID;
 
+            // Must link to exactly one payable entity.
+            var hasReservation = dto.ReservationId.HasValue;
+            var hasParkingSession = dto.ParkingSessionId.HasValue;
+            if (hasReservation == hasParkingSession)
+                return BadRequest(new { error = "Provide exactly one of reservationId or parkingSessionId" });
+
             // Non-admins can only create payments for themselves
             if (!isAdmin && currentUser.ID != initiatorId)
                 return Forbid();
@@ -115,17 +123,50 @@ namespace Mobypark_api_v2.Controllers
             var user = await _db.Users.FindAsync(initiatorId);
             if (user is null) return BadRequest(new { error = "Initiator user not found" });
 
-            // make sure the reservation exists ssss
-            var reservation = await _db.Reservations.FindAsync(dto.ReservationId);
-            if (reservation is null) return BadRequest(new { error = "Reservation not found" });
+            Reservation? reservation = null;
+            ParkingSession? parkingSession = null;
+            decimal computedAmount;
 
-            // Non-admins can only pay for their own reservation
-            if (!isAdmin && reservation.UserId != currentUser.ID)
-                return Forbid();
+            if (hasReservation)
+            {
+                // make sure the reservation exists
+                reservation = await _db.Reservations.FindAsync(dto.ReservationId!.Value);
+                if (reservation is null) return BadRequest(new { error = "Reservation not found" });
 
-            // Basic tamper check: amount must match the reservation cost (after discount)
-            if (dto.Amount != reservation.Cost)
-                return UnprocessableEntity(new { error = "Payment amount must match reservation cost" });
+                // Non-admins can only pay for their own reservation
+                if (!isAdmin && reservation.UserId != currentUser.ID)
+                    return Forbid();
+
+                computedAmount = reservation.Cost;
+
+                // Basic tamper check: if amount is provided it must match the reservation cost (after discount)
+                if (dto.Amount.HasValue && dto.Amount.Value != computedAmount)
+                    return UnprocessableEntity(new { error = "Payment amount must match reservation cost" });
+            }
+            else
+            {
+                // make sure the parking session exists
+                parkingSession = await _db.ParkingSessions.FirstOrDefaultAsync(s => s.Id == dto.ParkingSessionId!.Value);
+                if (parkingSession is null) return BadRequest(new { error = "Parking session not found" });
+
+                // Non-admins can only pay for their own parking session
+                if (!isAdmin && !string.Equals(parkingSession.User, currentUser.Username, StringComparison.OrdinalIgnoreCase))
+                    return Forbid();
+
+                // Only allow paying a stopped session (final amount is known)
+                if (!parkingSession.Stopped.HasValue)
+                    return UnprocessableEntity(new { error = "Parking session must be stopped before it can be paid" });
+
+                var lot = await _db.ParkingLots.FindAsync(parkingSession.ParkingLotId);
+                if (lot is null) return BadRequest(new { error = "Parking lot not found for this session" });
+
+                var originalAmount = CalculateAmount(lot, parkingSession);
+                computedAmount = parkingSession.FinalAmount ?? originalAmount;
+
+                // If client provided amount, ensure it matches computed amount
+                if (dto.Amount.HasValue && dto.Amount.Value != computedAmount)
+                    return UnprocessableEntity(new { error = "Payment amount must match parking session amount" });
+            }
 
             // optional: reject duplicate transaction early
             if (await _db.Payments.AnyAsync(p => p.Transaction == dto.Transaction))
@@ -143,9 +184,10 @@ namespace Mobypark_api_v2.Controllers
             {
                 // Id left as default so EF will assign it
                 Transaction = dto.Transaction,
-                Amount = dto.Amount,
+                Amount = computedAmount,
                 InitiatorId = initiatorId,
-                ReservationId = dto.ReservationId,
+                ReservationId = reservation?.ID,
+                ParkingSessionId = parkingSession?.Id,
                 // set CreatedAt server-side (not client-controlled)
                 CreatedAt = DateTimeOffset.UtcNow,
                 Completed = dto.Completed ?? false,
@@ -190,22 +232,38 @@ namespace Mobypark_api_v2.Controllers
                     await _db.SaveChangesAsync();
                 }
 
-                // Confirm reserved discount usage once payment is completed
-                await _discountService.ConfirmReservationDiscountAsync(payment.ReservationId);
+                // Confirm reserved discount usage once payment is completed (reservation payments only)
+                if (payment.ReservationId.HasValue)
+                    await _discountService.ConfirmReservationDiscountAsync(payment.ReservationId.Value);
+
+                if (payment.ParkingSessionId.HasValue)
+                    await _discountService.ConfirmParkingSessionDiscountAsync(payment.ParkingSessionId.Value);
             }
 
             if (tx is not null) await tx.CommitAsync();
+
+            decimal? originalCost = reservation?.OriginalCost;
+            decimal? discountAmount = reservation?.DiscountAmount;
+            decimal? finalAmount = reservation?.Cost;
+
+            if (parkingSession is not null)
+            {
+                originalCost = parkingSession.OriginalAmount;
+                discountAmount = parkingSession.DiscountAmount;
+                finalAmount = parkingSession.FinalAmount;
+            }
 
             var resultDto = new PaymentPostDto
             {
                 Id = payment.Id,
                 Transaction = payment.Transaction,
                 Amount = payment.Amount,
-                OriginalCost = reservation.OriginalCost,
-                DiscountAmount = reservation.DiscountAmount,
-                FinalAmount = reservation.Cost,
+                OriginalCost = originalCost,
+                DiscountAmount = discountAmount,
+                FinalAmount = finalAmount,
                 InitiatorId = payment.InitiatorId,
                 ReservationId = payment.ReservationId,
+                ParkingSessionId = payment.ParkingSessionId,
                 InitiatorUsername = user.Username,
                 Completed = payment.Completed,
                 Hash = payment.Hash
@@ -237,7 +295,11 @@ namespace Mobypark_api_v2.Controllers
 
             if (payment == null) { return NotFound("Payment not found"); }
 
-            Reservation? reservation = _db.Reservations.FirstOrDefault(r => r.ID == payment.ReservationId);
+            // Refunds are only supported for reservation-linked payments.
+            if (!payment.ReservationId.HasValue)
+                return UnprocessableEntity("Refunds are only supported for reservation payments.");
+
+            Reservation? reservation = _db.Reservations.FirstOrDefault(r => r.ID == payment.ReservationId.Value);
 
             if (reservation == null) { return NotFound("Reservation of Payment not found, refund could not be validated"); }
 
@@ -281,6 +343,43 @@ namespace Mobypark_api_v2.Controllers
                 reservation.Status = fallback;
                 return StatusCode(500, "An unexpected error occurred while processing the refund");
             }
+        }
+
+        /// <summary>
+        /// Calculate amount to charge based on parking lot rates and session duration.
+        /// Same business rules as ParkingSessionsController.
+        /// </summary>
+        private static decimal CalculateAmount(ParkingLot lot, ParkingSession session)
+        {
+            if (lot == null || session == null || !session.Stopped.HasValue)
+                return 0m;
+
+            var duration = session.Stopped.Value - session.Started;
+            var totalHoursCeil = Math.Ceiling(Math.Max(duration.TotalMinutes, 1) / 60.0);
+            if (totalHoursCeil <= 0) totalHoursCeil = 1;
+
+            var totalHours = (int)totalHoursCeil;
+
+            var days = totalHours / 24;
+            var remainderHours = totalHours % 24;
+
+            decimal amount = 0m;
+
+            if (lot.DayTariff > 0 && days > 0)
+            {
+                amount += days * lot.DayTariff;
+            }
+
+            if (remainderHours > 0)
+            {
+                amount += remainderHours * lot.Tariff;
+            }
+            else if (days == 0)
+            {
+                amount += 1 * lot.Tariff;
+            }
+
+            return decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
         }
     }
 }

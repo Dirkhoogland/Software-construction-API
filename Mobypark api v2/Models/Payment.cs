@@ -25,10 +25,17 @@ namespace Mobypark_api_v2.Models
         [ForeignKey(nameof(InitiatorId))]
         public User? InitiatorUser { get; set; }
 
-        [Required]
-        public int ReservationId { get; set;}
+        // A payment can be linked to either a Reservation OR a ParkingSession.
+        public int? ReservationId { get; set; }
+
         [ForeignKey(nameof(ReservationId))]
-        public Reservation? Resevation { get; set; }
+        public Reservation? Reservation { get; set; }
+
+        public int? ParkingSessionId { get; set; }
+
+        [ForeignKey(nameof(ParkingSessionId))]
+        public ParkingSession? ParkingSession { get; set; }
+
         [Required]
         public DateTimeOffset CreatedAt { get; set; }
 
@@ -41,7 +48,7 @@ namespace Mobypark_api_v2.Models
         public override string ToString()
         {
             return $"Transaction: {Transaction},\nAmount: {Amount:C},\nInitiatorId: {InitiatorId},\n"
-            + $"ReservationId: {ReservationId},\nCreatedAt: {CreatedAt:u},\nCompleted: {Completed},";
+            + $"ReservationId: {ReservationId},\nParkingSessionId: {ParkingSessionId},\nCreatedAt: {CreatedAt:u},\nCompleted: {Completed},";
         }
     }
 }

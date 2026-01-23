@@ -83,6 +83,41 @@ namespace Intergration_tests
             return (lot.ID, reservation.ID);
         }
 
+        private async Task<(int ParkingLotId, int ParkingSessionId)> SeedStoppedParkingSessionAsync(string username, decimal tariffPerHour, decimal dayTariff)
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var lot = new ParkingLot
+            {
+                Name = $"IT Lot {Guid.NewGuid():N}"[..16],
+                Location = "IT Center",
+                Capacity = 10,
+                Available = 10,
+                Reserved = 0,
+                Tariff = tariffPerHour,
+                DayTariff = dayTariff
+            };
+            db.ParkingLots.Add(lot);
+            await db.SaveChangesAsync();
+
+            // 61 minutes -> ceil to 2 hours
+            var started = DateTime.UtcNow.AddMinutes(-61);
+            var stopped = DateTime.UtcNow;
+            var session = new ParkingSession
+            {
+                ParkingLotId = lot.ID,
+                LicensePlate = "IT-TEST-123",
+                User = username,
+                Started = started,
+                Stopped = stopped
+            };
+            db.ParkingSessions.Add(session);
+            await db.SaveChangesAsync();
+
+            return (lot.ID, session.Id);
+        }
+
         [Fact]
         public async Task PostPayment_MissingTransaction_ReturnsBadRequest()
         {
@@ -419,6 +454,48 @@ namespace Intergration_tests
             usage.ConfirmedAt.Should().NotBeNull();
             usage.DiscountCodeId.Should().BeGreaterThan(0);
             discountCode.Should().NotBeNullOrWhiteSpace();
+        }
+
+        [Fact]
+        public async Task PostPayment_ForStoppedParkingSession_ComputesAmountServerSide()
+        {
+            var token = await LoginAsync("alice", "password");
+            var userId = 2;
+
+            var (_, parkingSessionId) = await SeedStoppedParkingSessionAsync("alice", tariffPerHour: 5m, dayTariff: 50m);
+            var tx = "it-tx-session-" + Guid.NewGuid().ToString("N")[..8];
+
+            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Payments");
+            request.Headers.Add("Session-Token", token);
+            request.Content = JsonContent.Create(new
+            {
+                Transaction = tx,
+                // Amount omitted -> server computes
+                InitiatorId = userId,
+                ParkingSessionId = parkingSessionId,
+                Completed = true,
+                Hash = "it-hash"
+            });
+
+            var response = await _client.SendAsync(request);
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var dto = await response.Content.ReadFromJsonAsync<PaymentPostDto>(new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
+            dto.Should().NotBeNull();
+            dto!.Transaction.Should().Be(tx);
+            dto.ParkingSessionId.Should().Be(parkingSessionId);
+            dto.ReservationId.Should().BeNull();
+            dto.Amount.Should().Be(10m); // 2 hours * 5m
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var billing = await db.BillingInformations.AsNoTracking().FirstOrDefaultAsync(b => b.PaymentId == dto.Id);
+            billing.Should().NotBeNull();
+            billing!.Amount.Should().Be(10m);
         }
     }
 }

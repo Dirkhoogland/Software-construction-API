@@ -7,5 +7,8 @@ namespace Mobypark_api_v2.Models
         [Required]
         [MaxLength(32)]
         public string LicensePlate { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        public string? DiscountCode { get; set; }
     }
 }

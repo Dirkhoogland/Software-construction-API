@@ -42,6 +42,12 @@ namespace Example
             {
                 throw new NotImplementedException();
             }
+
+            public Task ApplyToParkingSessionAsync(int parkingSessionId, string code, int userId, decimal originalAmount)
+                => Task.CompletedTask;
+
+            public Task ConfirmParkingSessionDiscountAsync(int parkingSessionId)
+                => Task.CompletedTask;
         }
 
         private static AppDbContext CreateInMemoryDb()
