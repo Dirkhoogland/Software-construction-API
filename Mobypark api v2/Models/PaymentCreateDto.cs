@@ -10,18 +10,21 @@ namespace Mobypark_api_v2.Models
         [MaxLength(128)]
         public string Transaction { get; set; } = null!;
 
-        [Required]
+        // For reservation payments: if provided, must match the reservation cost.
+        // For parking-session payments: if omitted, the server computes the amount.
         [Range(0.0, double.MaxValue)]
-        public decimal Amount { get; set; }
+        public decimal? Amount { get; set; }
 
         // only the user's ID is required from the client
         [Range(1, int.MaxValue)]
         public int? InitiatorId { get; set; }
 
-        // reservation being paid for
-        [Required]
+        // Exactly one of ReservationId or ParkingSessionId must be provided.
         [Range(1, int.MaxValue)]
-        public int ReservationId { get; set; }
+        public int? ReservationId { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? ParkingSessionId { get; set; }
 
         // optional
         public bool? Completed { get; set; }

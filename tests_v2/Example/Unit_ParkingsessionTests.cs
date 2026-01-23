@@ -54,6 +54,24 @@ namespace Example
 
     public class ParkingSessionsControllerTests
     {
+        private sealed class NoopDiscountService : IDiscountService
+        {
+            public Task<DiscountValidationResult> ValidateAsync(string code, int userId, int parkingLotId, DateTimeOffset startUtc, DateTimeOffset endUtc, decimal originalAmount)
+                => Task.FromResult(new DiscountValidationResult(true, null, 0m, originalAmount));
+
+            public Task ApplyToReservationAsync(Reservation reservation, string code, int userId)
+                => Task.CompletedTask;
+
+            public Task ConfirmReservationDiscountAsync(int reservationId)
+                => Task.CompletedTask;
+
+            public Task ApplyToParkingSessionAsync(int parkingSessionId, string code, int userId, decimal originalAmount)
+                => Task.CompletedTask;
+
+            public Task ConfirmParkingSessionDiscountAsync(int parkingSessionId)
+                => Task.CompletedTask;
+        }
+
         private static AppDbContext CreateContext(string dbName)
         {
             var options = new DbContextOptionsBuilder<AppDbContext>()
@@ -104,7 +122,7 @@ namespace Example
             // Seed the test service with the session  
             service.Seed(lot.ID, new[] { session });
 
-            var controller = new ParkingSessionsController(service, ctx);
+            var controller = new ParkingSessionsController(service, ctx, new NoopDiscountService());
             AttachUser(controller, "alice", Role.Customer);
 
             // Act
@@ -138,7 +156,7 @@ namespace Example
 
             // Seed the test service with the sessions
             service.Seed(lot.ID, new[] { s1, s2 });
-            var controller = new ParkingSessionsController(service, ctx);
+            var controller = new ParkingSessionsController(service, ctx, new NoopDiscountService());
             AttachUser(controller, "u1", Role.Admin);
 
             // Act
@@ -163,7 +181,7 @@ namespace Example
             // Arrange
             var ctx = CreateContext(nameof(GetAllFromUserSession_Returns_Unauthorized_When_No_User));
             var service = new ParkingsessionsTest(ctx);
-            var controller = new ParkingSessionsController(service, ctx);
+            var controller = new ParkingSessionsController(service, ctx, new NoopDiscountService());
 
             // Act
             var result = await controller.GetAllFromUserSession();
@@ -191,7 +209,7 @@ namespace Example
             await ctx.SaveChangesAsync();
 
             var service = new ParkingsessionsTest(ctx);
-            var controller = new ParkingSessionsController(service, ctx);
+            var controller = new ParkingSessionsController(service, ctx, new NoopDiscountService());
             AttachUser(controller, "bob", Role.Customer);
 
             // Act
@@ -225,7 +243,7 @@ namespace Example
             await ctx.SaveChangesAsync();
 
             var service = new ParkingsessionsTest(ctx);
-            var controller = new ParkingSessionsController(service, ctx);
+            var controller = new ParkingSessionsController(service, ctx, new NoopDiscountService());
             AttachUser(controller, "nobody", Role.Customer);
 
             // Act

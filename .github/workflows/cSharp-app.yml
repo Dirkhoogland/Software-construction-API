@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: ["Development", "main"]
+    branches: ["Development", "main", "Payment-with-parkingsessions"]
   pull_request:
-    branches: ["Development", "main"]
+    branches: ["Development", "main", "Payment-with-parkingsessions"]
 
 jobs:
   build:

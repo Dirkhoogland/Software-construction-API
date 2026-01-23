@@ -21,10 +21,12 @@ namespace Mobypark_api_v2.Controllers
     {
         private readonly ParkingSessionService _service;
         private readonly AppDbContext _context;
-        public ParkingSessionsController(ParkingSessionService service, AppDbContext context)
+        private readonly IDiscountService _discountService;
+        public ParkingSessionsController(ParkingSessionService service, AppDbContext context, IDiscountService discountService)
         {
             _service = service;
             _context = context;
+            _discountService = discountService;
         }
 
         // POST /parking-lots/{lotId}/sessions/start
@@ -40,6 +42,26 @@ namespace Mobypark_api_v2.Controllers
             try
             {
                 var parksession = await _service.StartSessionAsync(lotId, request.LicensePlate, username);
+
+                if (!string.IsNullOrWhiteSpace(request.DiscountCode))
+                {
+                    var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Username == username);
+                    if (user == null) return Unauthorized();
+
+                    var now = DateTimeOffset.UtcNow;
+                    var validation = await _discountService.ValidateAsync(request.DiscountCode!, user.ID, lotId, now, now, 1m);
+                    if (!validation.IsValid)
+                        return BadRequest(new { error = validation.Error ?? "Discount code invalid" });
+
+                    var normalized = request.DiscountCode!.Trim().ToUpperInvariant();
+                    var discount = await _context.DiscountCodes.AsNoTracking().FirstOrDefaultAsync(d => d.Code == normalized);
+                    if (discount == null)
+                        return BadRequest(new { error = "Invalid discount code" });
+
+                    parksession.DiscountCodeId = discount.Id;
+                    await _context.SaveChangesAsync();
+                }
+
                 return Ok(new { message = "Session started", parksession });
             }
             catch (InvalidOperationException ex)
@@ -62,8 +84,46 @@ namespace Mobypark_api_v2.Controllers
                 var lot = await _context.ParkingLots.FindAsync(lotId);
                 if (lot == null)
                     return NotFound(new { error = "Parking lot not found" });
-                var amount = CalculateAmount(lot, parksession);
-                return Ok(new { message = $"Session stopped for: {request.LicensePlate}", amount, session = parksession });
+
+                var originalAmount = CalculateAmount(lot, parksession);
+
+                if (parksession.DiscountCodeId.HasValue)
+                {
+                    var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Username == username);
+                    if (user == null) return Unauthorized();
+
+                    var discount = await _context.DiscountCodes.AsNoTracking().FirstOrDefaultAsync(d => d.Id == parksession.DiscountCodeId.Value);
+                    if (discount != null)
+                    {
+                        try
+                        {
+                            await _discountService.ApplyToParkingSessionAsync(parksession.Id, discount.Code, user.ID, originalAmount);
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // If the discount turns out to be invalid for the full session window,
+                            // keep the session stopped but do not apply any discount.
+                            parksession.DiscountCodeId = null;
+                            parksession.DiscountCode = null;
+                            parksession.OriginalAmount = originalAmount;
+                            parksession.DiscountAmount = null;
+                            parksession.FinalAmount = null;
+                            await _context.SaveChangesAsync();
+                        }
+                    }
+                }
+
+                var finalAmount = parksession.FinalAmount ?? originalAmount;
+                return Ok(new
+                {
+                    message = $"Session stopped for: {request.LicensePlate}",
+                    amount = finalAmount,
+                    originalAmount,
+                    discountAmount = parksession.DiscountAmount,
+                    finalAmount,
+                    discountCodeId = parksession.DiscountCodeId,
+                    session = parksession
+                });
             }
             catch (InvalidOperationException ex)
             {
@@ -86,8 +146,8 @@ namespace Mobypark_api_v2.Controllers
             var result = new List<ParkingSessionResponseDto>();
             foreach (var parksession in sessions)
             {
-                // Calculate amount due based on lot rates and session duration
-                var amount = CalculateAmount(lot, parksession);
+                // For stopped sessions, prefer the persisted final amount (if discount was applied)
+                var amount = parksession.FinalAmount ?? CalculateAmount(lot, parksession);
 
                 result.Add(new ParkingSessionResponseDto
                 {
@@ -112,6 +172,9 @@ namespace Mobypark_api_v2.Controllers
                 return NotFound(new { error = "Parking lot not found" });
 
             var amount = CalculateAmount(lot, parksession);
+
+            if (parksession.FinalAmount.HasValue)
+                amount = parksession.FinalAmount.Value;
 
             var dto = new ParkingSessionResponseDto
             {

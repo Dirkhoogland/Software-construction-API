@@ -12,7 +12,8 @@ namespace Mobypark_api_v2.Models
         public decimal? FinalAmount { get; set; }
 
         public int? InitiatorId { get; set; }
-        public int ReservationId { get; set; }
+        public int? ReservationId { get; set; }
+        public int? ParkingSessionId { get; set; }
         public string? InitiatorUsername { get; set; }
         public bool Completed { get; set; }
         public string? Hash { get; set; }

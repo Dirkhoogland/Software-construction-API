@@ -60,6 +60,18 @@ namespace Mobypark_api_v2.Data
                     .HasForeignKey(p => p.InitiatorId)
                     .OnDelete(DeleteBehavior.SetNull);
 
+                // Optional link to Reservation (payment-by-reservation)
+                b.HasOne(p => p.Reservation)
+                    .WithMany()
+                    .HasForeignKey(p => p.ReservationId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                // Optional link to ParkingSession (payment-by-session)
+                b.HasOne(p => p.ParkingSession)
+                    .WithMany()
+                    .HasForeignKey(p => p.ParkingSessionId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 // One-to-one naar BillingInformation
                 b.HasOne(p => p.BillingInformation)
                     .WithOne(bi => bi.Payment)
@@ -165,6 +177,7 @@ namespace Mobypark_api_v2.Data
             {
                 b.HasKey(u => u.Id);
                 b.HasIndex(u => new { u.DiscountCodeId, u.ReservationId }).IsUnique();
+                b.HasIndex(u => new { u.DiscountCodeId, u.ParkingSessionId }).IsUnique();
                 b.Property(u => u.OriginalAmount).HasPrecision(18, 2);
                 b.Property(u => u.DiscountAmount).HasPrecision(18, 2);
                 b.Property(u => u.FinalAmount).HasPrecision(18, 2);
@@ -182,7 +195,25 @@ namespace Mobypark_api_v2.Data
                 b.HasOne(u => u.Reservation)
                     .WithMany()
                     .HasForeignKey(u => u.ReservationId)
-                    .OnDelete(DeleteBehavior.Cascade);
+
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne(u => u.ParkingSession)
+                    .WithMany()
+                    .HasForeignKey(u => u.ParkingSessionId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<ParkingSession>(b =>
+            {
+                b.HasOne(s => s.DiscountCode)
+                    .WithMany()
+                    .HasForeignKey(s => s.DiscountCodeId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Property(s => s.OriginalAmount).HasPrecision(18, 2);
+                b.Property(s => s.DiscountAmount).HasPrecision(18, 2);
+                b.Property(s => s.FinalAmount).HasPrecision(18, 2);
             });
 
             modelBuilder.Entity<DiscountCodeParkingLot>(b =>

@@ -20,10 +20,13 @@ namespace Mobypark_api_v2.Models
         [ForeignKey(nameof(UserId))]
         public User? User { get; set; }
 
-        [Required]
-        public int ReservationId { get; set; }
+        public int? ReservationId { get; set; }
         [ForeignKey(nameof(ReservationId))]
         public Reservation? Reservation { get; set; }
+
+        public int? ParkingSessionId { get; set; }
+        [ForeignKey(nameof(ParkingSessionId))]
+        public ParkingSession? ParkingSession { get; set; }
 
         public DateTimeOffset UsedAt { get; set; } = DateTimeOffset.UtcNow;
 

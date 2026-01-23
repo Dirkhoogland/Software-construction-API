@@ -17,6 +17,9 @@ namespace Mobypark_api_v2.Services
         Task<DiscountValidationResult> ValidateAsync(string code, int userId, int parkingLotId, DateTimeOffset startUtc, DateTimeOffset endUtc, decimal originalAmount);
         Task ApplyToReservationAsync(Reservation reservation, string code, int userId);
         Task ConfirmReservationDiscountAsync(int reservationId);
+
+        Task ApplyToParkingSessionAsync(int parkingSessionId, string code, int userId, decimal originalAmount);
+        Task ConfirmParkingSessionDiscountAsync(int parkingSessionId);
     }
 
     public class DiscountService : IDiscountService
@@ -180,6 +183,104 @@ namespace Mobypark_api_v2.Services
             await _db.SaveChangesAsync();
 
             _logger.LogInformation("[Discount] Confirmed code {Code} for reservation {ReservationId}", usage.DiscountCode?.Code, reservationId);
+        }
+
+        public async Task ApplyToParkingSessionAsync(int parkingSessionId, string code, int userId, decimal originalAmount)
+        {
+            var normalized = Normalize(code);
+
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                using var tx = await _db.Database.BeginTransactionAsync();
+
+                var session = await _db.ParkingSessions
+                    .FirstOrDefaultAsync(s => s.Id == parkingSessionId);
+
+                if (session is null)
+                    throw new InvalidOperationException("Parking session not found");
+
+                if (!session.Stopped.HasValue)
+                    throw new InvalidOperationException("Parking session must be stopped before applying discount");
+
+                var discount = await _db.DiscountCodes
+                    .Include(d => d.AllowedParkingLots)
+                    .Include(d => d.AllowedUsers)
+                    .FirstOrDefaultAsync(d => d.Code == normalized);
+
+                if (discount is null) throw new InvalidOperationException("Invalid discount code");
+
+                var startUtc = new DateTimeOffset(DateTime.SpecifyKind(session.Started, DateTimeKind.Utc));
+                var endUtc = new DateTimeOffset(DateTime.SpecifyKind(session.Stopped.Value, DateTimeKind.Utc));
+
+                var validation = await ValidateAsync(discount.Code, userId, session.ParkingLotId, startUtc, endUtc, originalAmount);
+                if (!validation.IsValid)
+                    throw new InvalidOperationException(validation.Error ?? "Discount code invalid");
+
+                var existingUsage = await _db.DiscountUsages
+                    .FirstOrDefaultAsync(u => u.DiscountCodeId == discount.Id && u.ParkingSessionId == session.Id);
+
+                session.DiscountCodeId = discount.Id;
+                session.OriginalAmount = originalAmount;
+                session.DiscountAmount = validation.DiscountAmount;
+                session.FinalAmount = validation.FinalAmount;
+
+                if (existingUsage is null)
+                {
+                    var usage = new DiscountUsage
+                    {
+                        DiscountCodeId = discount.Id,
+                        UserId = userId,
+                        ReservationId = null,
+                        ParkingSessionId = session.Id,
+                        UsedAt = DateTimeOffset.UtcNow,
+                        OriginalAmount = originalAmount,
+                        DiscountAmount = validation.DiscountAmount,
+                        FinalAmount = validation.FinalAmount,
+                        Status = DiscountUsageStatus.Reserved
+                    };
+
+                    _db.DiscountUsages.Add(usage);
+                    discount.TotalUses += 1;
+                    discount.TotalDiscountedAmount += validation.DiscountAmount;
+
+                    _logger.LogInformation("[Discount] Reserved code {Code} for user {UserId} parking session {ParkingSessionId}. Discount={DiscountAmount}", discount.Code, userId, session.Id, validation.DiscountAmount);
+                }
+                else
+                {
+                    existingUsage.OriginalAmount = originalAmount;
+                    existingUsage.DiscountAmount = validation.DiscountAmount;
+                    existingUsage.FinalAmount = validation.FinalAmount;
+                }
+
+                try
+                {
+                    await _db.SaveChangesAsync();
+                    await tx.CommitAsync();
+                    return;
+                }
+                catch (DbUpdateConcurrencyException) when (attempt < 3)
+                {
+                    await tx.RollbackAsync();
+                    continue;
+                }
+            }
+
+            throw new InvalidOperationException("Failed to apply discount due to concurrent updates. Try again.");
+        }
+
+        public async Task ConfirmParkingSessionDiscountAsync(int parkingSessionId)
+        {
+            var usage = await _db.DiscountUsages
+                .Include(u => u.DiscountCode)
+                .FirstOrDefaultAsync(u => u.ParkingSessionId == parkingSessionId && u.Status == DiscountUsageStatus.Reserved);
+
+            if (usage is null) return;
+
+            usage.Status = DiscountUsageStatus.Confirmed;
+            usage.ConfirmedAt = DateTimeOffset.UtcNow;
+            await _db.SaveChangesAsync();
+
+            _logger.LogInformation("[Discount] Confirmed code {Code} for parking session {ParkingSessionId}", usage.DiscountCode?.Code, parkingSessionId);
         }
 
         private static string Normalize(string code) => code.Trim().ToUpperInvariant();
