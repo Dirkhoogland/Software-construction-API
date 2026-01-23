@@ -2,9 +2,9 @@ name: .NET CI
 
 on:
   push:
-    branches: ["Development", "main"]
+    branches: ["Development", "main", "Payment-with-parkingsessions"]
   pull_request:
-    branches: ["Development", "main"]
+    branches: ["Development", "main", "Payment-with-parkingsessions"]
 
 jobs:
   build:
@@ -96,6 +96,63 @@ jobs:
         working-directory: ./tests_v2/Example # this directory was used for testing workflow, rename this to diffrent dir if you want.
         continue-on-error: false
 
+      - name: Write unit test summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+
+          TRX_NS = {"trx": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+
+          def _md_escape(text: str) -> str:
+            return (text or "").replace("|", "\\|").replace("\r", "").strip()
+
+          trx_files = sorted(glob.glob("**/TestResults/*.trx", recursive=True))
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+
+          with open(summary_path, "a", encoding="utf-8") as f:
+            f.write("## Unit Test Summary\n\n")
+
+            if not trx_files:
+              f.write("No TRX test result files found (expected `**/TestResults/*.trx`).\n")
+              raise SystemExit(0)
+
+            failed = []
+            total = 0
+            for trx_file in trx_files:
+              try:
+                root = ET.parse(trx_file).getroot()
+              except Exception:
+                continue
+
+              results = root.findall(".//trx:UnitTestResult", TRX_NS)
+              total += len(results)
+              for r in results:
+                if (r.attrib.get("outcome") or "").lower() != "failed":
+                  continue
+
+                test_name = r.attrib.get("testName") or "(unknown test)"
+                msg_el = r.find(".//trx:Output/trx:ErrorInfo/trx:Message", TRX_NS)
+                msg = (msg_el.text or "").strip() if msg_el is not None else ""
+                msg = msg.splitlines()[0] if msg else "Failed"
+                failed.append((test_name, msg))
+
+            if not failed:
+              f.write(f"All tests passed. (TRX files: {len(trx_files)}, results: {total})\n")
+              raise SystemExit(0)
+
+            f.write(f"Failed: {len(failed)} / {total} (TRX files: {len(trx_files)})\n\n")
+            f.write("| Test | Error |\n")
+            f.write("|------|-------|\n")
+            for test_name, msg in failed[:200]:
+              f.write(f"| {_md_escape(test_name)} | {_md_escape(msg)} |\n")
+
+            if len(failed) > 200:
+              f.write(f"\nShowing first 200 failures (of {len(failed)}).\n")
+          PY
+
       - name: Upload test results
         if: always() # Upload even if tests fail
         uses: actions/upload-artifact@v4
@@ -186,6 +243,63 @@ jobs:
       - name: Run tests
         run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
         working-directory: ./tests_v2/Intergration_tests
+
+      - name: Write integration test summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+
+          TRX_NS = {"trx": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+
+          def _md_escape(text: str) -> str:
+            return (text or "").replace("|", "\\|").replace("\r", "").strip()
+
+          trx_files = sorted(glob.glob("**/TestResults/*.trx", recursive=True))
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+
+          with open(summary_path, "a", encoding="utf-8") as f:
+            f.write("## Integration Test Summary\n\n")
+
+            if not trx_files:
+              f.write("No TRX test result files found (expected `**/TestResults/*.trx`).\n")
+              raise SystemExit(0)
+
+            failed = []
+            total = 0
+            for trx_file in trx_files:
+              try:
+                root = ET.parse(trx_file).getroot()
+              except Exception:
+                continue
+
+              results = root.findall(".//trx:UnitTestResult", TRX_NS)
+              total += len(results)
+              for r in results:
+                if (r.attrib.get("outcome") or "").lower() != "failed":
+                  continue
+
+                test_name = r.attrib.get("testName") or "(unknown test)"
+                msg_el = r.find(".//trx:Output/trx:ErrorInfo/trx:Message", TRX_NS)
+                msg = (msg_el.text or "").strip() if msg_el is not None else ""
+                msg = msg.splitlines()[0] if msg else "Failed"
+                failed.append((test_name, msg))
+
+            if not failed:
+              f.write(f"All tests passed. (TRX files: {len(trx_files)}, results: {total})\n")
+              raise SystemExit(0)
+
+            f.write(f"Failed: {len(failed)} / {total} (TRX files: {len(trx_files)})\n\n")
+            f.write("| Test | Error |\n")
+            f.write("|------|-------|\n")
+            for test_name, msg in failed[:200]:
+              f.write(f"| {_md_escape(test_name)} | {_md_escape(msg)} |\n")
+
+            if len(failed) > 200:
+              f.write(f"\nShowing first 200 failures (of {len(failed)}).\n")
+          PY
 
       - name: Upload test results
         if: always()
