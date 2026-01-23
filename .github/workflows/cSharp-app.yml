@@ -139,13 +139,14 @@ jobs:
                 msg = msg.splitlines()[0] if msg else "Failed"
                 failed.append((test_name, msg))
 
+            f.write(f"TRX files: {len(trx_files)}, results: {total}, failed: {len(failed)}\n\n")
+            f.write("| Tests | Error response |\n")
+            f.write("|-------|----------------|\n")
+
             if not failed:
-              f.write(f"All tests passed. (TRX files: {len(trx_files)}, results: {total})\n")
+              f.write("| All tests passed | |\n")
               raise SystemExit(0)
 
-            f.write(f"Failed: {len(failed)} / {total} (TRX files: {len(trx_files)})\n\n")
-            f.write("| Test | Error |\n")
-            f.write("|------|-------|\n")
             for test_name, msg in failed[:200]:
               f.write(f"| {_md_escape(test_name)} | {_md_escape(msg)} |\n")
 
@@ -287,13 +288,14 @@ jobs:
                 msg = msg.splitlines()[0] if msg else "Failed"
                 failed.append((test_name, msg))
 
+            f.write(f"TRX files: {len(trx_files)}, results: {total}, failed: {len(failed)}\n\n")
+            f.write("| Tests | Error response |\n")
+            f.write("|-------|----------------|\n")
+
             if not failed:
-              f.write(f"All tests passed. (TRX files: {len(trx_files)}, results: {total})\n")
+              f.write("| All tests passed | |\n")
               raise SystemExit(0)
 
-            f.write(f"Failed: {len(failed)} / {total} (TRX files: {len(trx_files)})\n\n")
-            f.write("| Test | Error |\n")
-            f.write("|------|-------|\n")
             for test_name, msg in failed[:200]:
               f.write(f"| {_md_escape(test_name)} | {_md_escape(msg)} |\n")
 
